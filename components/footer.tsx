@@ -19,7 +19,7 @@ export function Footer() {
             <div className="site-footer-legal">
               <span>© 2026 assay</span>
               <span>MIT License</span>
-              <span>v0.4.1</span>
+              <span>v0.5.0</span>
             </div>
           </div>
           <nav className="site-footer-nav" aria-label="Footer navigation">

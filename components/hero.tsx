@@ -71,7 +71,7 @@ export function Hero() {
 
     <div className="hero-bottomline">
       <span>Detect <i>↗</i> Measure <i>↗</i> Report <i>↗</i> Harden</span>
-      <span>Open source · MIT · v0.4.1</span>
+      <span>Open source · MIT · v0.5.0</span>
     </div>
   </section>;
 }
