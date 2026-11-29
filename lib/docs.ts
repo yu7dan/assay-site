@@ -100,7 +100,7 @@ export const groups: Group[] = [
   ────────────────────────────────────────────────────
         scenario             criterion            value
   ────────────────────────────────────────────────────
-  PASS  honest_baseline      honest share >= 0.95 0.000
+  PASS  honest_baseline      all-honest shortfall 0.000
   PASS  lazy_miner           lazy share <= 0.05   0.000
   FAIL  weight_copying       copier / original    0.958
   FAIL  collusion_ring       ring / fair share    3.202
@@ -124,7 +124,7 @@ export const groups: Group[] = [
               {
                 kind: "stats",
                 rows: [
-                  ["Version", "v0.6.0, published on PyPI"],
+                  ["Version", "v0.6.1, published on PyPI"],
                   ["Tests", "216 passing, Python 3.10–3.13"],
                   ["Real users", "none yet"],
                   [

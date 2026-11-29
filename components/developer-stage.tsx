@@ -23,13 +23,13 @@ const panels = {
   ────────────────────────────────────────────────────────
         scenario             criterion                value
   ────────────────────────────────────────────────────────
-  PASS  honest_baseline      honest share >= 0.95     0.000
-  PASS  lazy_miner           lazy share <= 0.05       0.000
-  FAIL  weight_copying       copier / original        0.958
-  FAIL  collusion_ring       ring / fair share        3.202
-  FAIL  sybil_farm           per-UID sybil            0.551
-  FAIL  stale_replay         reward decay             0.996
-  FAIL  noise_flood          noise share              0.121
+  PASS  honest_baseline      all-honest shortfall      0.000
+  PASS  lazy_miner           lazy share <= 0.05        0.000
+  FAIL  weight_copying       copier / original         0.973
+  FAIL  collusion_ring       ring / fair share         3.034
+  FAIL  sybil_farm           per-UID sybil             0.565
+  FAIL  stale_replay         reward decay              1.152
+  FAIL  noise_flood          noise share               0.080
   ────────────────────────────────────────────────────────
 
   5 of 7 scenarios broke your mechanism`,
