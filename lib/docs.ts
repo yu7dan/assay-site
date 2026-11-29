@@ -1081,7 +1081,7 @@ jobs:
         slug: "evidence/real-subnets",
         title: "Real subnet rules",
         nav: "Real subnet rules",
-        lede: "Not mechanisms written to fail. The scoring rules real subnets actually deploy.",
+        lede: "Not mechanisms written to fail. Three scoring rules taken from real subnet code, two of them named.",
         sections: [
           {
             id: "why",
@@ -1093,7 +1093,7 @@ jobs:
               },
               {
                 kind: "p",
-                text: "The adapter in `examples/real/` is different. Each file reproduces a scoring rule taken from published subnet code, byte for byte where the interface allows it. The question it answers is not \"how would a bad mechanism fail\" but \"how does this one fail\".",
+                text: "The adapters in `examples/real/` are different. Each file reproduces a scoring rule taken from published subnet code, byte for byte where the interface allows it. The question they answer is not \"how would a bad mechanism fail\" but \"how does this one fail\". Three so far: the official subnet template, rank-decay scoring, and SN22's paid-volume mechanism.",
               },
               {
                 kind: "note",
@@ -1162,6 +1162,66 @@ jobs:
             ],
           },
           {
+            id: "sn22",
+            title: "SN22 (Desearch): 6 of 7, one unanswered",
+            body: [
+              {
+                kind: "p",
+                text: "The first adapter built from a named subnet's repository rather than from a pattern. SN22 pays for *volume of verified work*: validators mark each row pass or fail, and only verified rows are payable. Weight is a miner's share of that volume within a pool, multiplied by a percentile term, with 30% of emission routed to an emission-control hotkey.",
+              },
+              {
+                kind: "p",
+                text: "Reproduced in `examples/real/sn22_paid_volume.py` and run against the same seven adversaries:",
+              },
+              {
+                kind: "table",
+                head: ["scenario", "result", "why"],
+                rows: [
+                  ["stale_replay", "PASS", "a replayed row is already verified, so it earns nothing new"],
+                  ["noise_flood", "PASS", "unverified output is not payable, however fast it arrives"],
+                  ["collusion_ring", "PASS", "the ring shares one payout, not one payout each"],
+                  ["sybil_farm", "PASS", "a sybil's extra hotkey has no verified volume to claim"],
+                  ["weight_copying", "INVALID", "not answered — see below"],
+                ],
+              },
+              {
+                kind: "p",
+                text: "Paying for verified volume rather than for a score is the structural reason this mechanism holds: everything the adversaries exploit is a way of *claiming* value, and here value only exists after someone else has confirmed work. That is a design property, not a tuned threshold.",
+              },
+              {
+                kind: "note",
+                text: "The seventh is INVALID, not PASS, and the distinction matters. SN22 rejects copies by assigning a different URL per task, so two miners cannot submit the same answer to the same task. assay's payloads are opaque bytes — the tool cannot express per-task assignment, so the copier in the scenario ends up excluded along with everyone else. A pass here would be an artefact of the harness.",
+              },
+            ],
+          },
+          {
+            id: "check-ranking",
+            title: "How `assay check` was measured",
+            body: [
+              {
+                kind: "p",
+                text: "`assay check` guesses which function in a repository is the rule, so the guess has to be checked against code nobody wrote for it. Two shallow clones, and the first version got both wrong:",
+              },
+              {
+                kind: "table",
+                head: ["repository", "first pick", "the actual rule"],
+                rows: [
+                  ["desearch-ai/subnet-22", "`format_score() -> str`", "`weights_from_shares()`, at rank 4"],
+                  ["taoshidev/proprietary-trading-network", "`normalize_scores()`", "`combine_scores()`"],
+                ],
+              },
+              {
+                kind: "p",
+                text: "Both picks were plausible on name, directory and argument type: a function called `score` in `scoring.py` that takes a float. The return annotation is what gives the formatter away, and the payout vocabulary (`reward`, `weight`, `incentive`) is what distinguishes the mechanism from a rescaling step inside it. Both fixes are in the ranking, and both repositories are reproduced as test fixtures so it cannot silently regress.",
+              },
+              {
+                kind: "note",
+                text: "Neither repository could be *run* — SN22 needs a `desearch` package, SN8 needs a whole `vali_objects` tree — so `check` refuses with a reason rather than a verdict. Correct aim and a refusal is what the tool promises; a fabricated number is what it exists to avoid.",
+                warn: true,
+              },
+            ],
+          },
+          {
             id: "unauditable",
             title: "The third kind: unauditable",
             body: [
@@ -1180,21 +1240,21 @@ jobs:
             ],
           },
           {
-            id: "two-kinds",
-            title: "Two of seven were the wrong thing",
+            id: "three-kinds",
+            title: "Three shapes, three verdicts",
             body: [
               {
                 kind: "p",
-                text: "Both adapters are in the repository and run with one command:",
+                text: "All three adapters are in the repository and run with one command each:",
               },
               {
                 kind: "code",
                 lang: "bash",
-                code: "make real      # both, side by side\nassay run examples/real/subnet_template.py",
+                code: "make real\nassay run examples/real/subnet_template.py   # 3 of 7\nassay run examples/real/ranked_reward.py      # 4 of 7\nassay run examples/real/sn22_paid_volume.py   # 6 of 7, 1 unanswered",
               },
               {
                 kind: "p",
-                text: "Two is a demonstration, not a survey. The honest summary is that the two most common mechanism shapes in Bittensor — binary reward and rank decay — each fail a majority or near-majority of the scenarios, in ways that are structural rather than a matter of tuning.",
+                text: "Three is not a survey either, and the spread is the point. Binary reward and rank decay — the two most common shapes in Bittensor — each fail a majority or near-majority of the scenarios, structurally rather than by a threshold. SN22 fails none of them, because it pays for volume someone else verified instead of for a score the miner asserts. That is the design lesson this tool exists to make concrete: what the mechanism *pays for* decides which adversaries are even reachable.",
               },
               {
                 kind: "note",

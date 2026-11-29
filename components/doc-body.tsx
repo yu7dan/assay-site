@@ -1,10 +1,30 @@
 import type { Page, Section } from "@/lib/docs";
 
 /** Render one content block. Kept flat and explicit so the source stays readable. */
+/** Render `inline code` inside a paragraph, without pulling in a markdown lib. */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+          <code key={i} className="doc-inline-code">{part.slice(1, -1)}</code>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function Block({ block }: { block: Section["body"][number] }) {
   switch (block.kind) {
     case "p":
-      return <p className="doc-p">{block.text}</p>;
+      return (
+        <p className="doc-p">
+          <Inline text={block.text} />
+        </p>
+      );
     case "h3":
       return <h3 className="doc-h3" id={block.id}>{block.text}</h3>;
     case "code":
@@ -16,7 +36,9 @@ function Block({ block }: { block: Section["body"][number] }) {
       );
     case "note":
       return (
-        <div className={`doc-note${block.warn ? " warn" : ""}`}>{block.text}</div>
+        <div className={`doc-note${block.warn ? " warn" : ""}`}>
+          <Inline text={block.text} />
+        </div>
       );
     case "list":
       return (

@@ -557,3 +557,60 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Phone: 390px and narrower
+
+   A screenshot at 390px showed the headline running past the right edge, the
+   nav label clipped to "Docum...", and the terminal panel overflowing. The
+   560px block above predates the current hero markup and does not reach the
+   elements that actually broke, so these rules target them directly.
+--------------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  /* Nothing may exceed the viewport, whatever its intrinsic width. */
+  html, body { overflow-x: hidden; }
+
+  .nav-shell { padding: 0 14px; }
+  .nav-shell nav { gap: 10px; font-size: 11px; }
+  /* the word "Documentation" at 13px plus the logo does not fit 390px */
+  .nav-shell nav a { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+
+  /* Headline: step down and allow a break anywhere rather than overflow. */
+  .hero h1 {
+    font-size: clamp(28px, 8.6vw, 38px);
+    line-height: 1.14;
+    letter-spacing: -.03em;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+  }
+  .hero-content { width: calc(100% - 32px); }
+  .hero-subtitle { max-width: 100%; font-size: 14px; line-height: 1.65; }
+
+  /* The install command is a single long token; let it scroll internally. */
+  .hero-command { overflow-x: auto; }
+  .hero-command code { white-space: nowrap; font-size: 8.5px; }
+
+  /* Terminal: the panel is the widest thing on the page.
+
+     Measured at 390px, `.t-line` spans run to 489px — the log is wider than the
+     screen and must scroll inside its own box rather than widen the document.
+     `scrollWidth` stays 390 because of this, which is the property that matters. */
+  .developer-terminal { max-width: 100%; overflow: hidden; }
+  .developer-terminal .t-line { white-space: pre; }
+  .developer-terminal pre, .developer-terminal .terminal-body {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .developer-terminal pre {
+    overflow-x: auto;
+    font-size: 9px;
+    line-height: 1.8;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Section headings that ran past the edge. */
+  .developer-intro h2 { font-size: 38px; overflow-wrap: break-word; }
+  .section-shell { width: calc(100% - 32px); }
+}
