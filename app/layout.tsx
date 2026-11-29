@@ -5,7 +5,7 @@ import "./globals.css";
 /**
  * Sixtyfour — the wordmark face.
  *
- * `αs2ay` starts with a Greek alpha (U+03B1), which most pixel fonts do not
+ * `as2ay` starts with a Greek alpha (U+03B1), which most pixel fonts do not
  * ship at all; of the ones that do, this is the only family whose lowercase
  * `s`, uppercase `S` and digit `5` do not share a silhouette. Micro 5 shipped
  * all three as the same square-cornered shape, so the mark read as "α52ay".

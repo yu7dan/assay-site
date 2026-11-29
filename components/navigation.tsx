@@ -4,7 +4,7 @@ import { BrandMark } from "./brand-mark";
 export function Navigation() {
   return <header className="nav-shell">
     <Link className="brand" href="/" aria-label="assay home">
-      <BrandMark size={36} /><span className="brand-word">αs2ay</span>
+      <BrandMark size={48} /><span className="brand-word">as2ay</span>
     </Link>
     <nav aria-label="Primary navigation">
       <Link href="/docs">Documentation</Link>

@@ -9,8 +9,8 @@ export function Footer() {
         <div className="site-footer-top">
           <div className="site-footer-about">
             <Link className="site-footer-brand" href="/" aria-label="assay, back to top">
-              <span className="site-footer-mark"><BrandMark size={34} /></span>
-              <span className="brand-word">αs2ay</span>
+              <span className="site-footer-mark"><BrandMark size={42} /></span>
+              <span className="brand-word">as2ay</span>
             </Link>
             <p>
               Adversarial testing for Bittensor subnet incentive mechanisms. Open source,
