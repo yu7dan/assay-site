@@ -21,8 +21,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .eyebrow { margin: 0; color: var(--accent); font-size: 10px; line-height: 1.2; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 
 /* Navigation */
-.nav-shell { position: sticky; top: 0; z-index: 30; height: 58px; display: flex; align-items: center; padding: 0 max(28px, calc((100vw - 1280px)/2)); background: rgba(255,255,255,.58); border-bottom: 1px solid rgba(28,27,24,.07); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
-.brand { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-family: inherit; font-size: 18px; font-weight: 650; letter-spacing: -.022em; color: var(--ink); }
+.nav-shell { position: sticky; top: 0; z-index: 30; height: 62px; display: flex; align-items: center; padding: 0 max(28px, calc((100vw - 1280px)/2)); background: rgba(255,255,255,.58); border-bottom: 1px solid rgba(28,27,24,.07); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+.brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; color: var(--ink); }
+
+/* The wordmark is set in Micro 5 — a pixel face, to match the mark. `α` is
+   Greek (U+03B1) and most pixel fonts do not ship it, so this family is not
+   interchangeable with the usual suspects. 26px is the smallest size at which
+   its counters stay open. */
+.brand-word { font-family: var(--font-wordmark), ui-monospace, monospace; font-size: 26px; font-weight: 400; letter-spacing: 0; line-height: 1; }
+/* Sixtyfour's stripes sit high in the em box, so the lockup is nudged to the
+   optical centre rather than the metric one. */
+.brand-word { transform: translateY(1px); }
 .brand-mark { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; overflow: visible; transform-style: preserve-3d; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .nav-shell nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 36px); margin-left: auto; color: #6b6963; font-size: 13.5px; }
@@ -30,8 +39,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .nav-shell nav a:hover,.footer-links a:hover { color: var(--accent-deep); }
 
 /* Full-bleed white hero */
-.hero { position: relative; isolation: isolate; width: 100%; min-height: min(calc(100svh - 58px), 820px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0 0; overflow: hidden; background: #fff; }
-.hero,.developer-stage { scroll-margin-top: 58px; }
+.hero { position: relative; isolation: isolate; width: 100%; min-height: min(calc(100svh - 62px), 820px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0 0; overflow: hidden; background: #fff; }
+.hero,.developer-stage { scroll-margin-top: 62px; }
 .hero-dither { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-content { position: relative; z-index: 1; width: min(1180px, calc(100% - 64px)); display: flex; flex-direction: column; align-items: center; text-align: center; margin: auto 0; padding: 24px 0 8px; }
 .status-pill { display: inline-flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 17px; border: 1px solid #e5e3df; border-radius: 999px; color: #6f6d67; background: rgba(255,255,255,.82); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .17em; white-space: nowrap; }
@@ -145,9 +154,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .site-footer-shell { padding-top: 66px; padding-bottom: 22px; }
 .site-footer-top { display: grid; grid-template-columns: minmax(250px, .9fr) minmax(0, 1.6fr); gap: clamp(56px, 10vw, 150px); }
 .site-footer-about { max-width: 390px; }
-.site-footer-brand { display: inline-flex; align-items: center; gap: 10px; color: #f4f1eb; font-family: inherit; font-size: 19px; font-weight: 650; letter-spacing: -.02em; }
+.site-footer-brand { display: inline-flex; align-items: center; gap: 11px; color: #f4f1eb; }
 .site-footer-mark { width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: 9px; background: #f3f0e9; }
-.site-footer-mark .brand-mark { width: 30px!important; height: 30px!important; }
+.site-footer-mark .brand-mark { width: 34px!important; height: 34px!important; }
 .site-footer-about > p { max-width: 365px; margin: 21px 0 0; color: #b5b2ac; font-size: 14px; line-height: 1.75; }
 .site-footer-legal { display: flex; flex-wrap: wrap; gap: 7px 18px; margin-top: 29px; color: #888680; font-size: 11px; }
 .site-footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 4vw, 56px); padding-top: 5px; }
@@ -161,7 +170,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 @media (max-width: 900px) {
   .section-shell { width: min(100% - 44px, 760px); }
-  .nav-shell { height: 56px; padding: 0 20px; }.nav-shell nav { gap: 18px; }
+  .nav-shell { height: 60px; padding: 0 20px; }.nav-shell nav { gap: 18px; }
   .hero { min-height: min(calc(100svh - 56px), 720px); }.hero-content { width: min(100% - 44px, 720px); }.hero h1 { font-size: clamp(34px, 7.4vw, 50px); }
   .hero-bottomline { width: min(100% - 44px, 760px); }
   .developer-stage { grid-template-columns: 1fr; gap: 34px; padding-top: 48px; padding-bottom: 58px; }.developer-intro h2 { max-width: 680px; }
@@ -171,12 +180,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 @media (max-width: 560px) {
   .section-shell { width: calc(100% - 36px); }
-  .nav-shell { height: 54px; padding: 0 16px; }.brand { gap: 6px; font-size: 16px; }.nav-shell nav { gap: 12px; font-size: 11px; }
+  .nav-shell { height: 58px; padding: 0 16px; }.brand { gap: 8px; }.nav-shell nav { gap: 12px; font-size: 11px; }
   .hero,.developer-stage,.closing-story { scroll-margin-top: 62px; }
   .hero { min-height: 0; padding: 56px 0 40px; }.hero-content { width: calc(100% - 36px); }.status-pill { min-height: 34px; gap: 7px; padding: 0 11px; font-size: 7px; letter-spacing: .1em; }.status-pill img { width: 18px; height: 18px; }.status-pill i { width: 2px; height: 2px; }.hero h1 { margin-top: 26px; font-size: clamp(32px, 9vw, 42px); line-height: 1.12; letter-spacing: -.035em; }.hero-subtitle { max-width: 360px; margin-top: 20px; font-size: 15px; }.hero-install { margin-top: 28px; }.install-intro { gap: 10px; font-size: 12px; }.surface-toggle { gap: 1px; }.surface-toggle button { min-width: 39px; height: 24px; font-size: 8px; }.hero-command { min-height: 58px; gap: 8px; padding: 7px 7px 7px 12px; border-radius: 7px; }.hero-command code { font-size: 9px; }.hero-command code span { margin-right: 5px; }.hero-command button { min-width: 63px; height: 42px; font-size: 10px; }.install-note { font-size: 7px; }.hero-bottomline { width: calc(100% - 36px); align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 50px; padding: 13px 0; font-size: 7px; }
   .developer-stage { gap: 28px; padding-top: 42px; padding-bottom: 48px; }.developer-intro h2 { font-size: 48px; }.developer-lede { margin-top: 17px; font-size: 13px; }.integration-types { gap: 7px; margin-top: 19px; font-size: 7px; }.integration-types span { padding: 7px 9px; }.developer-links { gap: 8px; margin-top: 17px; }.developer-links a { min-height: 43px; padding-inline: 6px; font-size: 9px; }.developer-terminal { border-radius: 23px; }.terminal-topbar { min-height: 55px; grid-template-columns: auto 1fr auto; gap: 9px; padding: 0 14px; font-size: 7px; }.terminal-controls { gap: 4px; }.terminal-controls i { width: 7px; height: 7px; }.terminal-topbar button { min-height: 34px; padding: 0 12px; font-size: 8px; }.terminal-tabs { gap: 3px; margin: 12px 14px 0; padding: 3px; }.terminal-tabs button { min-width: 51px; min-height: 33px; padding: 0 12px; font-size: 8px; }.developer-terminal pre { min-height: 245px; padding: 14px 0 18px; font-size: 10px; line-height: 1.85; }.code-line { padding-inline: 13px; }.code-line-number { width: 24px; margin-right: 13px; }.terminal-foot { gap: 8px; padding: 11px 14px 14px; font-size: 6px; letter-spacing: .04em; }
   .closing-story { padding: 14px 0 18px; }.closing-inner { padding: 28px 21px 17px; border-radius: 26px; }.closing-overline { font-size: 7px; }.closing-grid { grid-template-columns: 1fr; gap: 20px; padding: 26px 0 24px; }.closing-kicker { margin-bottom: 10px; font-size: 12px; }.closing-main h2 { font-size: clamp(54px, 15vw, 70px); }.closing-lede { margin-top: 17px; font-size: 12px; }.closing-proof { min-height: 42px; margin-top: 18px; padding: 0 15px; font-size: 10px; }.closing-side { padding: 0; border: 0; }.closing-side-label { margin-bottom: 13px; font-size: 7px; }.closing-statement { font-size: 19px; }
-  .site-footer-shell { padding-top: 43px; padding-bottom: 18px; }.site-footer-top { gap: 33px; }.site-footer-mark { width: 30px; height: 30px; border-radius: 8px; }.site-footer-mark .brand-mark { width: 26px!important; height: 26px!important; }.site-footer-brand { gap: 8px; font-size: 17px; }.site-footer-about > p { margin-top: 17px; font-size: 12px; }.site-footer-legal { margin-top: 21px; font-size: 9px; }.site-footer-nav { gap: 12px; }.site-footer-column { gap: 12px; }.site-footer-column h3 { font-size: 7px; letter-spacing: .14em; }.site-footer-column a { font-size: 10px; overflow-wrap: anywhere; }.site-footer-wordmark { margin-top: 48px; font-size: clamp(76px, 21vw, 140px); }.site-footer-base { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 24px; padding-top: 12px; font-size: 7px; letter-spacing: .08em; }
+  .site-footer-shell { padding-top: 43px; padding-bottom: 18px; }.site-footer-top { gap: 33px; }.site-footer-mark { width: 30px; height: 30px; border-radius: 8px; }.site-footer-mark .brand-mark { width: 26px!important; height: 26px!important; }.site-footer-brand { gap: 9px; } .site-footer-brand .brand-word { font-size: 20px; }.site-footer-about > p { margin-top: 17px; font-size: 12px; }.site-footer-legal { margin-top: 21px; font-size: 9px; }.site-footer-nav { gap: 12px; }.site-footer-column { gap: 12px; }.site-footer-column h3 { font-size: 7px; letter-spacing: .14em; }.site-footer-column a { font-size: 10px; overflow-wrap: anywhere; }.site-footer-wordmark { margin-top: 48px; font-size: clamp(76px, 21vw, 140px); }.site-footer-base { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 24px; padding-top: 12px; font-size: 7px; letter-spacing: .08em; }
 }
 
 
@@ -613,4 +622,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   /* Section headings that ran past the edge. */
   .developer-intro h2 { font-size: 38px; overflow-wrap: break-word; }
   .section-shell { width: calc(100% - 32px); }
+}
+
+@media (max-width: 480px) {
+  /* Phones get a download page rather than a shrunk desktop layout — a separate
+     surface, to be built on its own. Until it exists, hold the lockup together
+     at this width so nothing wraps. */
+  .brand { gap: 7px; }
+  .brand-word { font-size: 24px; }
 }
