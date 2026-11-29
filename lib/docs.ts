@@ -125,7 +125,7 @@ export const groups: Group[] = [
                 kind: "stats",
                 rows: [
                   ["Version", "v0.6.0, published on PyPI"],
-                  ["Tests", "190 passing, Python 3.10–3.13"],
+                  ["Tests", "216 passing, Python 3.10–3.13"],
                   ["Real users", "none yet"],
                   [
                     "Proven",

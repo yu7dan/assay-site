@@ -4,7 +4,7 @@
  */
 const facts = [
   { k: "Version", v: "v0.6.0, published on PyPI" },
-  { k: "Tests", v: "190 passing, Python 3.10–3.13" },
+  { k: "Tests", v: "216 passing, Python 3.10–3.13" },
   { k: "Real users", v: "none yet" },
   {
     k: "Proven",
