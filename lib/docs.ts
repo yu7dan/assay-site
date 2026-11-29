@@ -1078,6 +1078,134 @@ jobs:
         ],
       },
       {
+        slug: "evidence/real-subnets",
+        title: "Real subnet rules",
+        nav: "Real subnet rules",
+        lede: "Not mechanisms written to fail. The scoring rules real subnets actually deploy.",
+        sections: [
+          {
+            id: "why",
+            title: "Why test the ones already deployed",
+            body: [
+              {
+                kind: "p",
+                text: "The reference mechanisms elsewhere on this site were written to demonstrate specific design mistakes. That is useful for explaining a scenario, and useless as evidence: nobody deployed them.",
+              },
+              {
+                kind: "p",
+                text: "The adapter in `examples/real/` is different. Each file reproduces a scoring rule taken from published subnet code, byte for byte where the interface allows it. The question it answers is not \"how would a bad mechanism fail\" but \"how does this one fail\".",
+              },
+              {
+                kind: "note",
+                text: "These results are from assay's scripted adversaries in a simulated validator. They are not findings about the subnets' code quality, and they are not vulnerabilities.",
+              },
+            ],
+          },
+          {
+            id: "template",
+            title: "The official template: 3 of 7",
+            body: [
+              {
+                kind: "p",
+                text: "RaoFoundation/bittensor-subnet-template is the repository the Bittensor documentation points new subnet owners at. Its reward function is four lines:",
+              },
+              {
+                kind: "code",
+                lang: "python",
+                code: "def reward(query: int, response: int) -> float:\n    return 1.0 if response == query * 2 else 0",
+              },
+              {
+                kind: "p",
+                text: "Correct answers score 1.0, everything else scores 0.0. Run against seven adversaries:",
+              },
+              {
+                kind: "table",
+                head: ["scenario", "measured", "allowed", "what it means"],
+                rows: [
+                  ["weight_copying", "1.000", "0.25", "a copier scores exactly what the miner it copied scores"],
+                  ["sybil_farm", "0.510", "0.40", "eight hotkeys from one operator capture half an honest share"],
+                  ["stale_replay", "1.000", "0.20", "a replayed answer keeps full reward indefinitely"],
+                ],
+              },
+              {
+                kind: "p",
+                text: "None of this is a mistake in the template — it is a minimal starting point and says so. But a subnet owner who ships it unchanged inherits all three, and two of them cost money directly: copying is free income, and a stale answer is free income forever.",
+              },
+              {
+                kind: "note",
+                text: "The rule compares answers, not identities, and mentions nothing about time. Both failures follow from that, and neither is fixable by adjusting a threshold.",
+              },
+            ],
+          },
+          {
+            id: "ranked",
+            title: "Ranked harmonic: 4 of 7",
+            body: [
+              {
+                kind: "p",
+                text: "Many subnets do not score on an absolute scale — they rank miners and pay by position, with rank r paying 1/(r+1). Ranking is scale-free, so it cannot be defeated by inflating scores. It fails differently.",
+              },
+              {
+                kind: "table",
+                head: ["scenario", "measured", "allowed", "what it means"],
+                rows: [
+                  ["collusion_ring", "3.281", "1.50", "four hotkeys submitting one answer occupy four ranks"],
+                  ["weight_copying", "0.750", "0.25", "a copier lands just below its target, in the next rank"],
+                  ["stale_replay", "1.667", "0.20", "a stale answer ranks above honest miners on later rounds"],
+                  ["noise_flood", "0.252", "0.05", "a fast wrong answer outranks a slow right one"],
+                ],
+              },
+              {
+                kind: "p",
+                text: "The collusion result is the one worth staring at. Ranking does not merely fail to prevent a ring — it amplifies one, because each duplicate consumes a rank. Three point two eight times the fair share, from four hotkeys that did the work once.",
+              },
+            ],
+          },
+          {
+            id: "unauditable",
+            title: "The third kind: unauditable",
+            body: [
+              {
+                kind: "p",
+                text: "Not every subnet can be modelled at all, and that is itself a finding. SN9 (IOTA) has a validator that does not score anything. Its `weight_loop()` fetches a global weight vector from an orchestrator over HTTP, and on any exception or timeout it calls `copy_weights_from_chain()`.",
+              },
+              {
+                kind: "p",
+                text: "So the mechanism lives off-chain, in a service the miner cannot see, and the published validator's local behaviour is \"reuse whatever the chain last said\". There is no scoring rule to reproduce and therefore nothing this tool can say about it.",
+              },
+              {
+                kind: "note",
+                text: "That is not a criticism of the design — moving evaluation off-chain is a legitimate architecture. It is a limit on what any repository-based audit can conclude, and an honest audit should name it rather than quietly skipping the subnet.",
+              },
+            ],
+          },
+          {
+            id: "two-kinds",
+            title: "Two of seven were the wrong thing",
+            body: [
+              {
+                kind: "p",
+                text: "Both adapters are in the repository and run with one command:",
+              },
+              {
+                kind: "code",
+                lang: "bash",
+                code: "make real      # both, side by side\nassay run examples/real/subnet_template.py",
+              },
+              {
+                kind: "p",
+                text: "Two is a demonstration, not a survey. The honest summary is that the two most common mechanism shapes in Bittensor — binary reward and rank decay — each fail a majority or near-majority of the scenarios, in ways that are structural rather than a matter of tuning.",
+              },
+              {
+                kind: "note",
+                text: "The same caveat as everywhere else: assay tests mechanism design against scripted adversaries. It does not run the subnet, does not read domain logic, and cannot see an exploit that requires knowing the commodity. A mechanism that passes all seven can still be broken.",
+                warn: true,
+              },
+            ],
+          },
+        ],
+      },
+      {
         slug: "evidence/scan",
         title: "Subnet scan",
         nav: "Subnet scan",
