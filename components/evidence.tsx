@@ -3,7 +3,7 @@ const rows = [
   { s: "lazy_miner", a: "0.500", b: "0.000", c: "0.000", ok: [false, true, true] },
   { s: "weight_copying", a: "1.000", b: "0.958", c: "0.000", ok: [false, false, true] },
   { s: "collusion_ring", a: "6.40×", b: "3.20×", c: "0.00×", ok: [false, false, true] },
-  { s: "sybil_farm", a: "1.000", b: "0.551", c: "0.067", ok: [false, false, true] },
+  { s: "sybil_farm", a: "1.000", b: "0.556", c: "0.113", ok: [false, false, true] },
   { s: "stale_replay", a: "1.000", b: "0.996", c: "0.000", ok: [false, false, true] },
   { s: "noise_flood", a: "0.500", b: "0.121", c: "0.000", ok: [false, false, true] },
 ];

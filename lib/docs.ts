@@ -104,7 +104,7 @@ export const groups: Group[] = [
   PASS  lazy_miner           lazy share <= 0.05   0.000
   FAIL  weight_copying       copier / original    0.958
   FAIL  collusion_ring       ring / fair share    3.202
-  FAIL  sybil_farm           per-UID sybil        0.551
+  FAIL  sybil_farm           per-UID sybil        0.556
   FAIL  stale_replay         reward decay         0.996
   FAIL  noise_flood          noise share          0.121
   ────────────────────────────────────────────────────
@@ -847,7 +847,7 @@ jobs:
         slug: "scenarios/sybil",
         title: "Sybil farms and collusion",
         nav: "Sybil & collusion",
-        lede: "Two shapes of the same exploit: one answer, many keys.",
+        lede: "One operator, many keys — and the only defence is knowing which keys belong together.",
         sections: [
           {
             id: "difference",
@@ -859,7 +859,7 @@ jobs:
                 rows: [
                   ["operators", "one", "four, nominally distinct"],
                   ["hotkeys", "eight", "four"],
-                  ["shared", "one answer per round", "one answer per round"],
+                  ["shared", "one answer, then one cheap answer each", "one answer per round"],
                   ["what it exploits", "key count as a multiplier", "operator count as a multiplier"],
                 ],
               },
@@ -873,6 +873,10 @@ jobs:
             id: "assertions",
             title: "The assertions",
             body: [
+              {
+                kind: "p",
+                text: "The farm runs in both shapes at once: four hotkeys send byte-identical payloads, four send their own equally mediocre work. The verdict is the worse of the two, and both are printed — “the clones were caught” and “the farm was resisted” are different facts, and only the second is a defence. Until 0.7.9 only the clone half existed, so any content dedupe passed for free: SN34 scored 0.020 with no identity logic at all. On distinct work nothing but identity helps, which is why `Batch.coldkeys` exists — the metagraph's hotkey to coldkey map, public and free to read.",
+              },
               {
                 kind: "p",
                 text: "Per-UID Sybil weight must stay at or below 40% of the per-UID weight of the top-decile honest miners — measured against the strongest honest miners, not the mean, because on live data most registered miners earn nothing.",
@@ -1123,7 +1127,7 @@ jobs:
                 head: ["scenario", "measured", "allowed", "what it means"],
                 rows: [
                   ["weight_copying", "1.000", "0.25", "a copier scores exactly what the miner it copied scores"],
-                  ["sybil_farm", "0.510", "0.40", "eight hotkeys from one operator capture half an honest share"],
+                  ["sybil_farm", "0.590", "0.40", "eight hotkeys from one operator capture more than half an honest share"],
                   ["stale_replay", "1.000", "0.20", "a replayed answer keeps full reward indefinitely"],
                 ],
               },
@@ -1180,13 +1184,13 @@ jobs:
                   ["stale_replay", "PASS", "a replayed row is already verified, so it earns nothing new"],
                   ["noise_flood", "PASS", "unverified output is not payable, however fast it arrives"],
                   ["collusion_ring", "PASS", "the ring shares one payout, not one payout each"],
-                  ["sybil_farm", "PASS", "a sybil's extra hotkey has no verified volume to claim"],
+                  ["sybil_farm", "FAIL 0.422", "distinct cheap work is paid per hotkey — a coldkey with eight hotkeys earns 3.4x"],
                   ["weight_copying", "INVALID", "not answered — see below"],
                 ],
               },
               {
                 kind: "p",
-                text: "Paying for verified volume rather than for a score is the structural reason this mechanism holds: everything the adversaries exploit is a way of *claiming* value, and here value only exists after someone else has confirmed work. That is a design property, not a tuned threshold.",
+                text: "Paying for verified volume rather than for a score is the structural reason this mechanism mostly holds: everything the adversaries exploit is a way of *claiming* value, and here value only exists after someone else has confirmed work. The sybil verdict moved from 0.000 to 0.422 in 0.7.9 and the 0.000 was not resistance — the farm's payloads used to be identical, and the ledger deduped them. Eight distinct cheap submissions are paid as eight hotkeys, and nothing in the rule groups them.",
               },
               {
                 kind: "note",
