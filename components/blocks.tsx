@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 
 /**
@@ -314,6 +314,93 @@ export function SectionReveal({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   7 · Narrative section
+   Each block arrives as a group, then its children resolve one after another —
+   the reading order the copy already has. `useScroll` gives the section a
+   progress value so the entrance is tied to position rather than to a fixed
+   timeout, which is what makes a long page feel paced rather than assembled.
+--------------------------------------------------------------------------- */
+
+export function NarrativeSection({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 0.92", "start 0.55"],
+  });
+  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [38, 0]);
+  const blur = useTransform(scrollYProgress, [0, 1], ["blur(6px)", "blur(0px)"]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      style={{ opacity, y, filter: blur }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Children resolve in sequence as the block enters. */
+export function Stagger({
+  children,
+  gap = 0.09,
+  className,
+}: {
+  children: React.ReactNode;
+  gap?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-70px" }}
+      variants={{
+        hidden: {},
+        show: { transition: { staggerChildren: gap } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      variants={{
+        hidden: { opacity: 0, y: 18 },
+        show: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+        },
+      }}
     >
       {children}
     </motion.div>

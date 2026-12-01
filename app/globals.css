@@ -2328,3 +2328,142 @@ body {
 .astryx-table-cell:not(:first-child) > * {
   justify-content: flex-end;
 }
+
+/* ── The four checks + the finding (faq-03-moxo geometry) ───────────────── */
+
+.checks {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  gap: 56px;
+  align-items: start;
+  margin-top: 40px;
+}
+
+.checks-intro {
+  position: sticky;
+  top: 104px;
+  display: grid;
+  gap: 12px;
+}
+
+.checks-kicker {
+  margin: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent, #e44a0a);
+}
+
+.checks-title {
+  margin: 0;
+  font-size: clamp(21px, 2.1vw, 27px);
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+  font-weight: 600;
+  color: #17172a;
+  text-wrap: balance;
+}
+
+.checks-body {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #6b6862;
+}
+
+.checks-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.check-card {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.check-card:hover {
+  border-color: #d6cfc2;
+  box-shadow: 0 8px 24px -20px rgba(23, 23, 42, 0.34);
+}
+
+.check-n {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-accent, #e44a0a);
+  padding-top: 2px;
+}
+
+.check-lead {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #17172a;
+}
+
+.check-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5c5952;
+}
+
+.check-verdict {
+  margin: 9px 0 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1c6b3c;
+}
+
+.check-finding {
+  display: grid;
+  gap: 10px;
+  padding: 22px 24px;
+  border: 1px solid #d9cfc1;
+  border-radius: 12px;
+  background: #fdf7f2;
+}
+
+.check-finding-tag {
+  margin: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-accent, #e44a0a);
+}
+
+.check-finding p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: #4d4a45;
+}
+
+.check-finding code {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 0.92em;
+  background: #f4ece2;
+  padding: 0.08em 0.34em;
+  border-radius: 3px;
+}
+
+@media (max-width: 860px) {
+  .checks {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .checks-intro {
+    position: static;
+  }
+}

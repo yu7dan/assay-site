@@ -18,7 +18,16 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
-import { DividedRow, ExpandingRow, FrozenPanel, MetricBar, SectionReveal, StickyFaq } from "@/components/blocks";
+import {
+  DividedRow,
+  ExpandingRow,
+  FrozenPanel,
+  MetricBar,
+  NarrativeSection,
+  Stagger,
+  StaggerItem,
+  StickyFaq,
+} from "@/components/blocks";
 import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
@@ -173,7 +182,7 @@ function SurfacesBlock() {
           One command tests a mechanism. Two more describe a subnet.
         </Heading>
       </div>
-      <SectionReveal>
+      <NarrativeSection>
       <FrozenPanel
         panels={[
           {
@@ -202,7 +211,7 @@ function SurfacesBlock() {
           },
         ]}
       />
-      </SectionReveal>
+      </NarrativeSection>
     </Band>
   );
 }
@@ -221,7 +230,7 @@ function AdversariesBlock() {
           on a real subnet. Hover a card to read what it submits.
         </Prose>
       </div>
-      <SectionReveal>
+      <NarrativeSection>
       <ExpandingRow
         cards={adversaries.map((a) => ({
           id: a.name,
@@ -231,7 +240,7 @@ function AdversariesBlock() {
           tone: a.name === "honest_baseline" ? ("accent" as const) : ("neutral" as const),
         }))}
       />
-      </SectionReveal>
+      </NarrativeSection>
       <p className="block-note">
         The baseline runs first. Every attack assertion is satisfiable by a mechanism that
         pays nobody, so a baseline failure invalidates the whole report.
@@ -254,14 +263,14 @@ function ScanBlock() {
           five look identical on any dashboard that reports emission totals.
         </Prose>
       </div>
-      <SectionReveal>
+      <NarrativeSection>
       <DividedRow
         items={observations.map((o) => ({
           value: o.value,
           label: o.label,
         }))}
       />
-      </SectionReveal>
+      </NarrativeSection>
       <p className="block-note">
         Caveat that travels with every number here: incentive is a per-epoch quantity. A
         zero means “no reward that epoch”, not “permanently unpaid”. The scan ranks where
@@ -274,7 +283,7 @@ function ScanBlock() {
 function ProvenBlock() {
   return (
     <Band divided gap={5} measure={1100}>
-      <SectionReveal>
+      <NarrativeSection>
       <StickyFaq
         eyebrow="status"
         title="What is proven, and what is not."
@@ -304,7 +313,7 @@ function ProvenBlock() {
           },
         ]}
       />
-      </SectionReveal>
+      </NarrativeSection>
     </Band>
   );
 }
@@ -449,24 +458,75 @@ function Evidence() {
 
       <Divider />
 
-      <Grid columns={{ minWidth: 320 }} gap={6}>
-        <VStack gap={2} maxWidth={520}>
-          <Text type="label" display="block">
-            The distance between quality_only and hardened is four checks
-          </Text>
-          <Steps>
-            <Step lead="Freshness">A payload seen in a previous round earns nothing.</Step>
-            <Step lead="Deduplication">One unit of work is paid once, to the earliest submitter.</Step>
-            <Step lead="Quality floor">Work below a threshold earns nothing, however fast it arrived.</Step>
-            <Step lead="Robust sampling">Median of k noisy evaluations instead of one lucky draw.</Step>
-          </Steps>
-        </VStack>
-        <Banner
-          status="info"
-          title="A finding from running the suite on itself"
-          description="The first hardened mechanism used a quality floor of 0.15. noise_flood scored 0.053 and failed: with an evaluator noise band of ±0.12, a 0.10-quality garbage miner still cleared a 0.15 floor in roughly 20% of rounds and collected 5.3% of emission. Raising the floor to 0.30 — clear of the noise band — took it to 0.000."
-        />
-      </Grid>
+      {/* Spec: faq-03-moxo — sticky left intro, right-hand stack of cards. The
+          four checks are the intro; each is a step, and the finding that came out
+          of them is the closing card of the same stack rather than a box floating
+          in the neighbouring column. */}
+      <div className="checks">
+        <div className="checks-intro">
+          <p className="checks-kicker">what separates the two</p>
+          <h3 className="checks-title">
+            The distance between quality_only and hardened is four checks.
+          </h3>
+          <p className="checks-body">
+            Each one closes a specific way a mechanism can be farmed. They were added
+            one at a time, and each was added because the previous suite let something
+            through.
+          </p>
+        </div>
+
+        <div className="checks-stack">
+          {[
+            {
+              n: "01",
+              lead: "Freshness",
+              body: "A payload seen in a previous round earns nothing. Without it, one valid answer submitted once pays forever.",
+              verdict: "closed stale_replay",
+            },
+            {
+              n: "02",
+              lead: "Deduplication",
+              body: "One unit of work is paid once, to the earliest submitter. Without it, eight hotkeys with one answer are paid eight times.",
+              verdict: "closed sybil_farm",
+            },
+            {
+              n: "03",
+              lead: "Quality floor",
+              body: "Work below a threshold earns nothing, however fast it arrived. Without it, latency outranks content.",
+              verdict: "closed lazy_miner",
+            },
+            {
+              n: "04",
+              lead: "Robust sampling",
+              body: "Median of k noisy evaluations instead of one lucky draw. Without it, a mechanism is only as stable as its noisiest round.",
+              verdict: "closed collusion_ring",
+            },
+          ].map((c) => (
+            <div className="check-card" key={c.n}>
+              <span className="check-n">{c.n}</span>
+              <div>
+                <p className="check-lead">{c.lead}</p>
+                <p className="check-body">{c.body}</p>
+                <p className="check-verdict">{c.verdict}</p>
+              </div>
+            </div>
+          ))}
+
+          <div className="check-finding">
+            <p className="check-finding-tag">a finding from running the suite on itself</p>
+            <p>
+              The first hardened mechanism used a quality floor of 0.15.
+              <code>noise_flood</code> scored 0.053 and failed — but with an evaluator
+              noise band of ±0.12, a 0.10-quality garbage miner still cleared a 0.15
+              floor in roughly 20% of rounds and collected 5.3% of emission.
+            </p>
+            <p>
+              Raising the floor to 0.30, clear of the noise band, took it to 0.000.
+              The check was right; its threshold was inside the noise.
+            </p>
+          </div>
+        </div>
+      </div>
     </Band>
   );
 }
