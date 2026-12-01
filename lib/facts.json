@@ -1,6 +1,6 @@
 {
-  "version": "0.9.28",
-  "tests": 526,
+  "version": "0.9.29",
+  "tests": 527,
   "commands": 12,
   "source": "assay/docs/STATUS.md",
   "synced": "2026-12-02"
