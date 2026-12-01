@@ -2707,3 +2707,226 @@ body {
   z-index: 1;
   background: transparent;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Run report — a result card on the site's own surface
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.run {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(23, 23, 42, 0.04),
+    0 20px 48px -32px rgba(23, 23, 42, 0.3);
+}
+
+.run-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #faf8f5;
+}
+
+.run-cmd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.run-prompt {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--color-accent, #e44a0a);
+  user-select: none;
+}
+
+.run-cmd code {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 13px;
+  color: #17172a;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.run-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  appearance: none;
+  cursor: pointer;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: #6f6c66;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.run-copy:hover {
+  color: #17172a;
+  border-color: #d0c9bc;
+}
+
+.run-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a8a49c;
+}
+
+.run-meta b {
+  color: #4d4a45;
+  font-weight: 500;
+  margin-left: 5px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.run-meta .run-bad {
+  color: #b3261e;
+}
+
+.run-rows {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+/* Five columns: mark, scenario, criterion, limit, value. The criterion is the
+   only field that wraps; the numbers stay on the right in tabular figures so a
+   reader can compare 0.958 against 0.25 without moving their eye. */
+.run-row {
+  display: grid;
+  grid-template-columns: 26px minmax(120px, 1fr) minmax(120px, 1.35fr) minmax(52px, auto) minmax(58px, auto);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 16px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  border-bottom: 1px solid #f3efe8;
+}
+
+.run-row:last-child {
+  border-bottom: 0;
+}
+
+.run-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  align-self: center;
+}
+
+.run-row[data-status="PASS"] .run-mark {
+  background: #e8f4ec;
+  color: #1c6b3c;
+}
+
+.run-row[data-status="FAIL"] .run-mark {
+  background: #fbe9e7;
+  color: #b3261e;
+}
+
+.run-scenario {
+  color: #17172a;
+  overflow-wrap: anywhere;
+}
+
+.run-criterion {
+  color: #8a8780;
+}
+
+.run-limit {
+  color: #b3afa7;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.run-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.run-row[data-status="PASS"] .run-value {
+  color: #1c6b3c;
+}
+
+.run-row[data-status="FAIL"] .run-value {
+  color: #b3261e;
+}
+
+/* The verdict gets the accent and the bottom edge: it is the finding, not a line
+   at the end of a scrollback. */
+.run-verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  background: #fdf6f2;
+}
+
+.run-verdict-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #b3261e;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-verdict-count svg {
+  color: #cfc9be;
+  margin: 0 1px;
+}
+
+.run-verdict-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #6b6862;
+}
+
+@media (max-width: 720px) {
+  .run-row {
+    grid-template-columns: 22px 1fr auto;
+    grid-template-areas:
+      "mark scenario value"
+      ". criterion limit";
+    row-gap: 3px;
+    font-size: 12px;
+  }
+
+  .run-mark { grid-area: mark; }
+  .run-scenario { grid-area: scenario; }
+  .run-criterion { grid-area: criterion; }
+  .run-limit { grid-area: limit; }
+  .run-value { grid-area: value; }
+}

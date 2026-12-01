@@ -32,7 +32,7 @@ import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
 import { OutputBlock } from "@/components/output-block";
-import { Terminal } from "@/components/terminal";
+import { RunReport } from "@/components/run-report";
 import { HeroBackground } from "@/components/hero-background";
 import { ASSAY_VERSION } from "@/lib/version";
 import { FACT_COMMANDS, FACT_TESTS } from "@/lib/facts";
@@ -764,10 +764,7 @@ function Closing() {
         </VStack>
 
         <VStack gap={3}>
-          <Terminal
-            title="assay run — quality_only reference mechanism"
-            code={closingRun}
-          />
+          <RunReport mechanism="my-subnet" file="my_subnet.py" />
           <Text type="supporting" color="secondary" display="block">
             That mechanism is honest quality scoring with median-of-three sampling. It
             handles lazy miners and is not fooled by noise, and it still loses five of
