@@ -10,6 +10,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
+import { latestReportLinks } from "@/lib/reports";
 
 export const metadata: Metadata = {
   title: "Reports — as2ay",
@@ -239,11 +240,7 @@ export default function ReportsIndex() {
                 </p>
               </>
             }
-            links={[
-              { label: "Network snapshot", href: "/reports/network-2026-12-01" },
-              { label: "Structure over time", href: "/reports/structure-2026-12-01" },
-              { label: "The raw series", href: "/reports/series-2026-12-01.csv" },
-            ]}
+            links={latestReportLinks()}
           />
         </Band>
 

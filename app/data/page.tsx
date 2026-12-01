@@ -27,6 +27,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { OutputBlock } from "@/components/output-block";
+import { latestReportLinks } from "@/lib/reports";
 
 export const metadata: Metadata = {
   title: "Data — subnet supply structure",
@@ -80,7 +81,7 @@ function PageHeadBlock() {
             { label: "assay scan", href: "/docs/cli" },
             { label: "assay rate", href: "/docs/cli" },
             { label: "assay history", href: "/docs/cli" },
-            { label: "Full network snapshot", href: "/reports/network-2026-12-01" },
+            ...latestReportLinks({ network: true, structure: false, series: false }),
           ]}
         />
       </VStack>
