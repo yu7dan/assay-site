@@ -25,6 +25,7 @@ const items = [
   { label: "Data", href: "/data" },
   { label: "Check", href: "/check" },
   { label: "Reports", href: "/reports" },
+  { label: "Roadmap", href: "/roadmap" },
   { label: "Docs", href: "/docs" },
 ];
 
