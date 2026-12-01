@@ -65,6 +65,12 @@ type Facts = {
   first: string;
   last: string;
   days: number;
+  /** The lowest and highest block in the export. A timestamp is when the
+   * recorder's clock said the read happened; a block is the chain state that
+   * was read, and a reader with a node can return to it. Both are counted from
+   * the rows — neither is typed. */
+  blockFirst: number | null;
+  blockLast: number | null;
 };
 
 /** The shape of the whole series, read out of the newest CSV export.
@@ -97,6 +103,7 @@ function facts(): Facts | null {
 
   const rows = text.trim().split("\n").slice(1);
   const stamps: number[] = [];
+  const blocks: number[] = [];
   const netuids = new Set<string>();
   for (const row of rows) {
     const cols = row.split(",");
@@ -104,6 +111,12 @@ function facts(): Facts | null {
     netuids.add(cols[0]);
     const t = Date.parse(cols[1].replace(" ", "T"));
     if (!Number.isNaN(t)) stamps.push(t);
+    // Block is column 3. Empty when the node reported none — skipped, not
+    // counted as zero, because block 0 is a real height and a missing one is not.
+    // Matched against digits rather than parsed: this split does not understand
+    // quoting, so a subnet name with a comma shifts the row, and a shifted row
+    // must be skipped rather than mined for a plausible-looking integer.
+    if (/^\d+$/.test(cols[2])) blocks.push(Number(cols[2]));
   }
   if (stamps.length === 0 || netuids.size === 0) return null;
 
@@ -115,6 +128,8 @@ function facts(): Facts | null {
     first: new Date(first).toISOString().replace(":00.000Z", "Z"),
     last: new Date(last).toISOString().replace(":00.000Z", "Z"),
     days: Math.round(((last - first) / 86_400_000) * 10) / 10,
+    blockFirst: blocks.length ? Math.min(...blocks) : null,
+    blockLast: blocks.length ? Math.max(...blocks) : null,
   };
 }
 
@@ -186,9 +201,13 @@ export default function ReportsIndex() {
   const citation = (() => {
     if (!shape || !latest) return null;
     const date = latest.date || "undated";
+    const blocks =
+      shape.blockFirst !== null && shape.blockLast !== null
+        ? `, blocks ${shape.blockFirst.toLocaleString("en-US")}–${shape.blockLast.toLocaleString("en-US")}`
+        : "";
     return [
       `assay (${date}). Subnet structure report — ${date}.`,
-      `Observation window ${shape.first}–${shape.last}, ${shape.reads} chain reads`,
+      `Observation window ${shape.first}–${shape.last}${blocks}, ${shape.reads} chain reads`,
       `across ${shape.subnets} subnets.`,
       version ? `assay-bittensor ${version}.` : "",
       `${SITE}/reports/${latest.slug}`,
@@ -222,7 +241,11 @@ export default function ReportsIndex() {
             </Heading>
             <Text type="body" color="secondary" display="block">
               The first read in this store is {shape.first} and the latest is{" "}
-              {shape.last} — {shape.days} days across {shape.subnets} subnets. Each
+              {shape.last} — {shape.days} days across {shape.subnets} subnets
+              {shape.blockFirst !== null && shape.blockLast !== null
+                ? `, blocks ${shape.blockFirst.toLocaleString("en-US")} to ${shape.blockLast.toLocaleString("en-US")}`
+                : ""}
+              . Each
               read is a metagraph pull: who was registered, who was paid, and what
               share of the paid set the largest supplier took. The recorder runs
               twice a day. A read that was not taken at the time cannot be taken
@@ -239,12 +262,14 @@ export default function ReportsIndex() {
               A dated page, not a live dashboard.
             </Heading>
             <Text type="body" color="secondary" display="block">
-              Each report is the series as it stood on its date, and nothing in it
-              is revised afterwards — so a reference to a report stays true to the
-              day it names. The version printed on the page is the one that
-              computed it, and the CSV beside it holds the rows it was computed
-              from.
+              A report describes the store as it stood when it was written, and a
+              later run rewrites it rather than keeping the old copy: the date names
+              the day, not a frozen file. What fixes a number is the block it was
+              read at — printed on the page and in the line below — plus the version
+              that computed it. The CSV beside the page holds the rows it was
+              computed from.
             </Text>
+
             <pre className="cite">{citation}</pre>
           </Band>
         )}
@@ -290,8 +315,9 @@ export default function ReportsIndex() {
             </Heading>
             <Text type="body" color="secondary" display="block">
               One row per chain read: subnet, UTC timestamp, block, the paid-set
-              counts and shares, and the UIDs that were paid. A reading in a report
-              is derived from these rows; the CSV is what you check it against.
+              counts and shares, the UIDs that were paid, and the chain the read
+              came from. A reading in a report is derived from these rows; the CSV
+              is what you check it against.
             </Text>
             <VStack gap={3}>
               {raw.map((r) => (
