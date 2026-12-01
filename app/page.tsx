@@ -35,7 +35,7 @@ import { OutputBlock } from "@/components/output-block";
 import { RunReport } from "@/components/run-report";
 import { HeroBackground } from "@/components/hero-background";
 import { ASSAY_VERSION } from "@/lib/version";
-import { FACT_COMMANDS, FACT_TESTS } from "@/lib/facts";
+import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "@/lib/facts";
 
 export const metadata: Metadata = {
   title: "as2ay — test a Bittensor subnet's incentive mechanism",
@@ -294,7 +294,7 @@ function ProvenBlock() {
         items={[
           {
             q: "Version and test coverage",
-            a: `assay-bittensor 0.9.23 on PyPI, 493 tests passing on Python 3.10 through 3.13, twelve commands, MIT licensed.`,
+            a: `assay-bittensor ${FACT_VERSION} on PyPI, ${FACT_TESTS} tests passing on Python 3.10 through 3.13, ${FACT_COMMANDS} commands, MIT licensed.`,
           },
           {
             q: "The model reproduces on-chain incentive",
