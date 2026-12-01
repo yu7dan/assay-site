@@ -183,7 +183,7 @@ function SurfacesBlock() {
           One command tests a mechanism. Two more describe a subnet.
         </Heading>
       </div>
-      <NarrativeSection>
+      <NarrativeSection mode="rise">
       <FrozenPanel
         panels={[
           {
@@ -231,7 +231,7 @@ function AdversariesBlock() {
           on a real subnet. Hover a card to read what it submits.
         </Prose>
       </div>
-      <NarrativeSection>
+      <NarrativeSection mode="spread">
       <ExpandingRow
         cards={adversaries.map((a) => ({
           id: a.name,
@@ -264,7 +264,7 @@ function ScanBlock() {
           five look identical on any dashboard that reports emission totals.
         </Prose>
       </div>
-      <NarrativeSection>
+      <NarrativeSection mode="drift">
       <DividedRow
         items={observations.map((o) => ({
           value: o.value,
@@ -284,7 +284,7 @@ function ScanBlock() {
 function ProvenBlock() {
   return (
     <Band divided gap={5} measure={1100} bg="rays">
-      <NarrativeSection>
+      <NarrativeSection mode="settle">
       <StickyFaq
         eyebrow="status"
         title="What is proven, and what is not."

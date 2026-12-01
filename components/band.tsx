@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
-import { SectionBg, type BgKind } from "./section-bg";
+import { Scene } from "./scene";
+import type { BgKind } from "./section-bg";
 
 /**
  * One horizontal band of a page: the container owns the padding, the content
@@ -27,21 +28,27 @@ export function Band({
   /** A shader surface behind this band. Omitted bands keep a flat page. */
   bg?: BgKind;
 }) {
-  return (
-    <div className="band-wrap" data-bg={bg ?? undefined}>
-      {bg ? <SectionBg kind={bg} /> : null}
-      <Section
-        variant={variant}
-        paddingInline={6}
-        paddingBlock={8}
-        dividers={divided ? ["top"] : undefined}
-      >
-        <VStack gap={gap} className="mx-auto w-full" maxWidth={measure}>
-          {children}
-        </VStack>
-      </Section>
-    </div>
+  const section = (
+    <Section
+      variant={bg ? "transparent" : variant}
+      paddingInline={6}
+      paddingBlock={8}
+      dividers={divided ? ["top"] : undefined}
+    >
+      <VStack gap={gap} className="mx-auto w-full" maxWidth={measure}>
+        {children}
+      </VStack>
+    </Section>
   );
+
+  // A band with a shader becomes a scene: the background, the content offset and
+  // the section's own reveal are driven by one scroll value, so the surface and
+  // the content move as one object rather than as a picture with text on top.
+  if (bg) {
+    return <Scene bg={bg}>{section}</Scene>;
+  }
+
+  return <div className="band-wrap">{section}</div>;
 }
 
 /** The small uppercase label above a heading. Monospace, because it is a label. */

@@ -50,7 +50,13 @@ const FURNACE = "#e44a0a";
 
 export type BgKind = "dots" | "warp" | "rays" | "cells" | "grain" | "noise";
 
-export function SectionBg({ kind }: { kind: BgKind }) {
+/**
+ * `phase` is the section's position in the viewport, −1 (just entering) → +1
+ * (just leaving). Each shader maps it onto the two or three parameters that make
+ * its own motion legible, so the surface keeps moving across the whole pass
+ * instead of playing once and settling.
+ */
+export function SectionBg({ kind, phase = 0 }: { kind: BgKind; phase?: number }) {
   return (
     <div className="section-bg" aria-hidden>
       {kind === "dots" ? (
@@ -62,27 +68,30 @@ export function SectionBg({ kind }: { kind: BgKind }) {
           colorBack={PAPER}
           colorFill={INK}
           colorStroke={PAPER}
-          size={2}
-          gapX={28}
-          gapY={28}
+          size={2 + Math.abs(phase) * 1.4}
+          gapX={34 - phase * 10}
+          gapY={34 - phase * 10}
           strokeWidth={0}
-          sizeRange={0.35}
-          opacityRange={0.55}
+          sizeRange={0.35 + Math.abs(phase) * 0.2}
+          opacityRange={0.5}
         />
       ) : kind === "warp" ? (
-        /* Fluid, slow, warm — the mechanism section, where the argument is that
-           a rule produces a shape over time. */
-        <Warp
+        /* A soft grain field rather than a fluid. Warp's distortion reads as
+           blobs at any opacity — colour pools in shapes big enough to look like
+           objects behind the cards, which competes with them. GrainGradient is a
+           continuous ground: it reads as paper with a living texture, which is
+           what this section needs behind seven cards that are already the
+           subject. */
+        <GrainGradient
           width="100%"
           height="100%"
-          colors={[PAPER, "#f6efe4", "#f2d3b8", FURNACE]}
-          proportion={0.55}
-          softness={0.85}
-          distortion={0.22}
-          swirl={0.35}
-          swirlIterations={8}
-          shapeScale={1.4}
-          style={{ opacity: 0.72 }}
+          colorBack={PAPER}
+          colors={["#fdfcfa", "#faf5ec", "#f4ece0"]}
+          softness={0.95}
+          intensity={0.3 + Math.abs(phase) * 0.12}
+          noise={0.16 + Math.abs(phase) * 0.06}
+          shape="wave"
+          style={{ opacity: 0.85 }}
         />
       ) : kind === "rays" ? (
         /* Rays from one source — the status section, which is about what this
@@ -106,14 +115,14 @@ export function SectionBg({ kind }: { kind: BgKind }) {
         <Voronoi
           width="100%"
           height="100%"
-          colors={["#efe8db", "#e4dbcb", "#d8ccb8"]}
+          colors={["#f8f4ec", "#f2ece0", "#eae2d3"]}
           colorGap={PAPER}
           colorGlow="#ffffff"
-          gap={0.03}
-          glow={0.2}
-          distortion={0.28}
+          gap={0.015 + Math.abs(phase) * 0.03}
+          glow={0.1 + Math.abs(phase) * 0.1}
+          distortion={0.16 + phase * 0.12}
           stepsPerColor={2}
-          style={{ opacity: 0.6 }}
+          style={{ opacity: 0.62 + Math.abs(phase) * 0.1 }}
         />
       ) : kind === "grain" ? (
         /* Soft grain — the closing CTA, where the page should settle rather than
@@ -123,11 +132,11 @@ export function SectionBg({ kind }: { kind: BgKind }) {
           height="100%"
           colorBack={PAPER}
           colors={["#fdfcfa", "#f6f2ea", "#efe8db"]}
-          softness={0.9}
-          intensity={0.4}
-          noise={0.22}
+          softness={0.86 - Math.abs(phase) * 0.1}
+          intensity={0.34 + phase * 0.16}
+          noise={0.18 + Math.abs(phase) * 0.08}
           shape="wave"
-          style={{ opacity: 0.72 }}
+          style={{ opacity: 0.62 + Math.abs(phase) * 0.14 }}
         />
       ) : (
         /* Neural noise — the adversaries section: interference, which is what an

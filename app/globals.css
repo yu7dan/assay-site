@@ -2930,3 +2930,23 @@ body {
   .run-limit { grid-area: limit; }
   .run-value { grid-area: value; }
 }
+
+/* A scene owns its background, its content and the space between them. The
+   content lifts above the canvas; the Section inside keeps the band rhythm. */
+.scene {
+  position: relative;
+  isolation: isolate;
+}
+
+.scene-content {
+  position: relative;
+  z-index: 1;
+  will-change: transform;
+}
+
+/* The section inside a scene must not paint its own background, or it hides the
+   shader. */
+.scene > .scene-content > .astryx-section,
+.scene .astryx-section {
+  background: transparent;
+}

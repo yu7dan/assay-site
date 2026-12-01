@@ -331,26 +331,34 @@ export function SectionReveal({
 export function NarrativeSection({
   children,
   className,
-  delay = 0,
+  mode = "rise",
 }: {
   children: React.ReactNode;
   className?: string;
-  delay?: number;
+  mode?: NarrativeMode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 0.92", "start 0.55"],
+    offset: ["start 0.95", "start 0.5"],
   });
-  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [38, 0]);
-  const blur = useTransform(scrollYProgress, [0, 1], ["blur(6px)", "blur(0px)"]);
+  const m = MODES[mode];
+
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], m.y as unknown as number[]);
+  const x = useTransform(scrollYProgress, [0, 1], m.x as unknown as number[]);
+  const scale = useTransform(scrollYProgress, [0, 1], m.scale as unknown as number[]);
+  const filter = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [`blur(${m.blur[0]}px)`, `blur(${m.blur[1]}px)`],
+  );
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ opacity, y, filter: blur }}
+      style={{ opacity, y, x, scale, filter }}
     >
       {children}
     </motion.div>
@@ -406,3 +414,19 @@ export function StaggerItem({
     </motion.div>
   );
 }
+
+/* ---------------------------------------------------------------------------
+   8 · Scroll-scrubbed section entrances, in four grammars
+   Each mode maps the same scroll progress onto a different pair of transforms,
+   so consecutive sections resolve differently: one rises, one spreads apart, one
+   drifts sideways, one settles from a slight over-scale.
+--------------------------------------------------------------------------- */
+
+const MODES = {
+  rise: { y: [44, 0], scale: [1, 1], x: [0, 0], blur: [8, 0] },
+  spread: { y: [24, 0], scale: [0.965, 1], x: [0, 0], blur: [4, 0] },
+  drift: { y: [18, 0], scale: [1, 1], x: [34, 0], blur: [6, 0] },
+  settle: { y: [0, 0], scale: [1.035, 1], x: [0, 0], blur: [10, 0] },
+} as const;
+
+export type NarrativeMode = keyof typeof MODES;
