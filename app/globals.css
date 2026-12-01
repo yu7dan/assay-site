@@ -412,6 +412,19 @@ p.eyebrow {
   }
 }
 
+/* A citation is copied, not read: monospace, wrapped, selectable in one drag. */
+.cite {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border-left: 2px solid var(--color-border-default, #e6e2da);
+  background: var(--color-surface-subtle, rgba(0, 0, 0, 0.02));
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* The reports index: a kind tag, a title, a size. Deliberately plain — a report
    is a document, and the index should look like a table of contents rather than
    a card wall. */

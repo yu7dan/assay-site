@@ -18,6 +18,7 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".csv": "text/csv; charset=utf-8",
 };
 
 export async function GET(
@@ -33,7 +34,7 @@ export async function GET(
     return new NextResponse("not found", { status: 404 });
   }
 
-  const name = /\.(html|md|json)$/.test(slug) ? slug : `${slug}.html`;
+  const name = /\.(html|md|json|csv)$/.test(slug) ? slug : `${slug}.html`;
   const path = join(REPORTS, name);
 
   if (!path.startsWith(REPORTS) || !existsSync(path) || !statSync(path).isFile()) {

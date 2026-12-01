@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -25,6 +25,112 @@ type Entry = {
   kind: "network" | "structure";
   size: number;
 };
+
+/** The raw series, newest first. A report is an interpretation; this is what it
+ * interprets. It is listed separately because a reader who wants to check a
+ * number should not have to install anything to find the rows. */
+function series(): Entry[] {
+  const dir = join(process.cwd(), "reports");
+  let files: string[] = [];
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".csv"));
+  } catch {
+    return [];
+  }
+  return files
+    .map((file) => {
+      const slug = file.replace(/\.csv$/, "");
+      const date = slug.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? "";
+      return {
+        slug: `${slug}.csv`,
+        date,
+        kind: "structure" as const,
+        title: `Observation series — ${date}`,
+        size: statSync(join(dir, file)).size,
+      };
+    })
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+type Facts = {
+  reads: number;
+  subnets: number;
+  first: string;
+  last: string;
+  days: number;
+};
+
+/** The shape of the whole series, read out of the newest CSV export.
+ *
+ * The numbers here are counted from the rows, never typed — the same rule the
+ * generated reports follow. A page that advertises its own size by hand drifts
+ * from the file it is describing within a week.
+ *
+ * Returns null when there is no export yet, so the section can be left out
+ * rather than rendered with zeros. */
+function facts(): Facts | null {
+  const dir = join(process.cwd(), "reports");
+  let newest = "";
+  try {
+    newest = readdirSync(dir)
+      .filter((f) => f.endsWith(".csv"))
+      .sort()
+      .pop() ?? "";
+  } catch {
+    return null;
+  }
+  if (!newest) return null;
+
+  let text = "";
+  try {
+    text = readFileSync(join(dir, newest), "utf8");
+  } catch {
+    return null;
+  }
+
+  const rows = text.trim().split("\n").slice(1);
+  const stamps: number[] = [];
+  const netuids = new Set<string>();
+  for (const row of rows) {
+    const cols = row.split(",");
+    if (cols.length < 2 || !cols[0]) continue;
+    netuids.add(cols[0]);
+    const t = Date.parse(cols[1].replace(" ", "T"));
+    if (!Number.isNaN(t)) stamps.push(t);
+  }
+  if (stamps.length === 0 || netuids.size === 0) return null;
+
+  const first = Math.min(...stamps);
+  const last = Math.max(...stamps);
+  return {
+    reads: rows.filter((r) => r.length > 0).length,
+    subnets: netuids.size,
+    first: new Date(first).toISOString().replace(":00.000Z", "Z"),
+    last: new Date(last).toISOString().replace(":00.000Z", "Z"),
+    days: Math.round(((last - first) / 86_400_000) * 10) / 10,
+  };
+}
+
+/** The method version, read off the newest generated report.
+ *
+ * The site is built from this directory alone, so the version cannot be
+ * imported — but every report stamps the version that wrote it in its footer,
+ * which is exactly the string a citation needs. Absent that, the citation
+ * simply leaves the version out instead of asserting one. */
+function methodVersion(): string | null {
+  const dir = join(process.cwd(), "reports");
+  try {
+    const newest = readdirSync(dir)
+      .filter((f) => f.startsWith("structure-") && f.endsWith(".html"))
+      .sort()
+      .pop();
+    if (!newest) return null;
+    const html = readFileSync(join(dir, newest), "utf8");
+    return html.match(/assay-bittensor (\d+\.\d+\.\d+)/)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** Every `.html` report on disk, newest first. */
 function reports(): Entry[] {
@@ -55,8 +161,34 @@ function reports(): Entry[] {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
+const SITE = "https://assay-bittensor.vercel.app";
+
 export default function ReportsIndex() {
   const all = reports();
+  const raw = series();
+  const shape = facts();
+  const version = methodVersion();
+  // The citation names the series report specifically. Picking "newest file"
+  // would cite a network snapshot on any day the two share a date — the two are
+  // different documents with different titles, and the line below says which.
+  const latest = all.find((r) => r.kind === "structure");
+
+  /** One line a reader can paste into a reference list. Every part of it is
+   * either dated on the page it points at or counted from the rows beside it;
+   * the version is the one that wrote that page, not the current release. */
+  const citation = (() => {
+    if (!shape || !latest) return null;
+    const date = latest.date || "undated";
+    return [
+      `assay (${date}). Subnet structure report — ${date}.`,
+      `Observation window ${shape.first}–${shape.last}, ${shape.reads} chain reads`,
+      `across ${shape.subnets} subnets.`,
+      version ? `assay-bittensor ${version}.` : "",
+      `${SITE}/reports/${latest.slug}`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  })();
 
   return (
     <>
@@ -74,6 +206,41 @@ export default function ReportsIndex() {
             cannot state its own coverage is a report you should not trust.
           </Text>
         </Band>
+
+        {shape && (
+          <Band divided gap={4} measure={900}>
+            <BandEyebrow>the series</BandEyebrow>
+            <Heading level={2} type="display-3">
+              {shape.reads} chain reads, and it only moves forward.
+            </Heading>
+            <Text type="body" color="secondary" display="block">
+              The first read in this store is {shape.first} and the latest is{" "}
+              {shape.last} — {shape.days} days across {shape.subnets} subnets. Each
+              read is a metagraph pull: who was registered, who was paid, and what
+              share of the paid set the largest supplier took. The recorder runs
+              twice a day. A read that was not taken at the time cannot be taken
+              later, which is why this is the one part of the project that cannot
+              be copied from the code.
+            </Text>
+          </Band>
+        )}
+
+        {citation && (
+          <Band divided gap={4} measure={900}>
+            <BandEyebrow>citing it</BandEyebrow>
+            <Heading level={2} type="display-3">
+              A dated page, not a live dashboard.
+            </Heading>
+            <Text type="body" color="secondary" display="block">
+              Each report is the series as it stood on its date, and nothing in it
+              is revised afterwards — so a reference to a report stays true to the
+              day it names. The version printed on the page is the one that
+              computed it, and the CSV beside it holds the rows it was computed
+              from.
+            </Text>
+            <pre className="cite">{citation}</pre>
+          </Band>
+        )}
 
         <Band divided gap={4} measure={900}>
           <BandEyebrow>the record</BandEyebrow>
@@ -107,6 +274,39 @@ export default function ReportsIndex() {
             </VStack>
           )}
         </Band>
+
+        {raw.length > 0 && (
+          <Band divided gap={4} measure={900}>
+            <BandEyebrow>the raw series</BandEyebrow>
+            <Heading level={2} type="display-3">
+              The rows the reports are computed from.
+            </Heading>
+            <Text type="body" color="secondary" display="block">
+              One row per chain read: subnet, UTC timestamp, block, the paid-set
+              counts and shares, and the UIDs that were paid. A reading in a report
+              is derived from these rows; the CSV is what you check it against.
+            </Text>
+            <VStack gap={3}>
+              {raw.map((r) => (
+                <HStack
+                  key={r.slug}
+                  gap={3}
+                  vAlign="center"
+                  wrap="wrap"
+                  className="report-row"
+                >
+                  <span className="report-kind">csv</span>
+                  <Link href={`/reports/${r.slug}`} className="report-link">
+                    {r.title}
+                  </Link>
+                  <span className="report-meta">
+                    {(r.size / 1024).toFixed(0)} KB
+                  </span>
+                </HStack>
+              ))}
+            </VStack>
+          </Band>
+        )}
       </main>
       <SiteFooter />
     </>
