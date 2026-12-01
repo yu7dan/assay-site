@@ -1,14 +1,41 @@
+import type { ReactNode } from "react";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Code } from "@astryxdesign/core/Code";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Banner } from "@astryxdesign/core/Banner";
+import { List } from "@astryxdesign/core/List";
+import { Item } from "@astryxdesign/core/Item";
+import { VStack } from "@astryxdesign/core/VStack";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table";
 import type { Page, Section } from "@/lib/docs";
+import { OutputBlock } from "./output-block";
 
-/** Render one content block. Kept flat and explicit so the source stays readable. */
-/** Render `inline code` inside a paragraph, without pulling in a markdown lib. */
+/**
+ * Render one page from lib/docs.ts.
+ *
+ * The content stayed where it was; only the rendering changed. Every block now
+ * resolves to an Astryx primitive, which is what lets a docs page inherit the
+ * site's tokens instead of a second, parallel set of CSS rules — the old version
+ * declared its own table, callout and code styles, and they drifted.
+ *
+ * `Inline` keeps working the way the source expects: text with `code` spans,
+ * without pulling in a markdown parser.
+ */
 function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
   return (
     <>
       {parts.map((part, i) =>
         part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
-          <code key={i} className="doc-inline-code">{part.slice(1, -1)}</code>
+          <Code key={i}>{part.slice(1, -1)}</Code>
         ) : (
           <span key={i}>{part}</span>
         ),
@@ -17,64 +44,115 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-function Block({ block }: { block: Section["body"][number] }) {
+/** Blocks that end in a terminal read as terminal output; the rest as source. */
+function CodeSample({ language, code }: { language: string; code: string }) {
+  if (language === "terminal") {
+    return <OutputBlock code={code} maxHeight={520} />;
+  }
+  return (
+    <CodeBlock
+      code={code}
+      language={language}
+      hasLanguageLabel
+      width="100%"
+      size="sm"
+      maxHeight={520}
+    />
+  );
+}
+
+function Block({ block }: { block: Section["body"][number] }): ReactNode {
   switch (block.kind) {
     case "p":
       return (
-        <p className="doc-p">
+        <Text as="p" type="body" display="block">
           <Inline text={block.text} />
-        </p>
+        </Text>
       );
+
     case "h3":
-      return <h3 className="doc-h3" id={block.id}>{block.text}</h3>;
-    case "code":
       return (
-        <div className="doc-code">
-          <div className="doc-code-cap">{block.lang}</div>
-          <pre><code>{block.code}</code></pre>
-        </div>
+        <Heading level={3} id={block.id}>
+          {block.text}
+        </Heading>
       );
+
+    case "code":
+      return <CodeSample language={block.lang} code={block.code} />;
+
     case "note":
       return (
-        <div className={`doc-note${block.warn ? " warn" : ""}`}>
-          <Inline text={block.text} />
-        </div>
+        <Banner
+          status={block.warn ? "warning" : "info"}
+          title={block.warn ? "Caution" : "Note"}
+          description={<Inline text={block.text} />}
+        />
       );
+
     case "list":
       return (
-        <ul className="doc-list">
-          {block.items.map((it) => <li key={it}>{it}</li>)}
-        </ul>
+        <List listStyle="disc" density="compact">
+          {block.items.map((item) => (
+            <Item key={item} label={<Inline text={item} />} />
+          ))}
+        </List>
       );
+
     case "table":
       return (
-        <div className="doc-table">
-          <table>
-            <thead>
-              <tr>{block.head.map((h) => <th key={h}>{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {block.rows.map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className={j === 0 ? "cell-key" : ""}>{cell}</td>
-                  ))}
-                </tr>
+        <Table density="compact" dividers="rows" textOverflow="wrap">
+          <TableHeader>
+            <TableRow>
+              {block.head.map((h) => (
+                <TableHeaderCell key={h}>{h}</TableHeaderCell>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {block.rows.map((row, i) => (
+              <TableRow key={i}>
+                {row.map((cell, j) => (
+                  <TableCell key={j}>
+                    {j === 0 ? (
+                      <Text type="body">{cell}</Text>
+                    ) : (
+                      <Text type="supporting" color="secondary">
+                        {cell}
+                      </Text>
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       );
+
     case "formula":
-      return <div className="doc-formula">{block.text}</div>;
+      return (
+        <CodeBlock code={block.text} language="plaintext" hasCopyButton={false} width="100%" />
+      );
+
     case "stats":
       return (
-        <dl className="doc-stats">
-          {block.rows.map(([k, v]) => (
-            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
+        <Table density="compact" dividers="rows">
+          <TableBody>
+            {block.rows.map(([k, v]) => (
+              <TableRow key={k}>
+                <TableCell>
+                  <Text type="body">{k}</Text>
+                </TableCell>
+                <TableCell>
+                  <Text type="code" hasTabularNumbers>
+                    {v}
+                  </Text>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       );
+
     default:
       return null;
   }
@@ -82,18 +160,28 @@ function Block({ block }: { block: Section["body"][number] }) {
 
 export function DocBody({ page }: { page: Page }) {
   return (
-    <article className="doc-article">
-      <header className="doc-article-head">
-        <h1>{page.title}</h1>
-        <p className="doc-lede">{page.lede}</p>
-      </header>
+    <article>
+      <VStack gap={3} className="border-b border-default pb-6">
+        <Heading level={1}>{page.title}</Heading>
+        <Text type="large" color="secondary" display="block">
+          {page.lede}
+        </Text>
+      </VStack>
 
-      {page.sections.map((section) => (
-        <section className="doc-sec" id={section.id} key={section.id}>
-          <h2>{section.title}</h2>
-          {section.body.map((block, i) => <Block block={block} key={i} />)}
-        </section>
-      ))}
+      <VStack gap={8} className="pt-8">
+        {page.sections.map((section) => (
+          <VStack gap={4} key={section.id} id={section.id}>
+            <Heading level={2} id={`${section.id}-title`}>
+              {section.title}
+            </Heading>
+            <VStack gap={4}>
+              {section.body.map((block, i) => (
+                <Block block={block} key={i} />
+              ))}
+            </VStack>
+          </VStack>
+        ))}
+      </VStack>
     </article>
   );
 }

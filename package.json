@@ -10,19 +10,27 @@
     "check:mobile": "node scripts/check-mobile.mjs"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
+    "@stylexjs/stylex": "^0.19.2",
     "framer-motion": "^14.1.0",
     "next": "^16.4.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "eslint": "^9.39.1",
     "eslint-config-next": "^16.4.0",
+    "puppeteer-core": "^25.19.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "@astryxdesign/core@0.7.17": true
   }
 }
