@@ -1174,7 +1174,7 @@ jobs:
           },
           {
             id: "sn22",
-            title: "SN22 (Desearch): 6 of 7, one unanswered",
+            title: "SN22 (Desearch): 5 of 7 held, one failed, one unanswered",
             body: [
               {
                 kind: "p",
@@ -1188,6 +1188,8 @@ jobs:
                 kind: "table",
                 head: ["scenario", "result", "why"],
                 rows: [
+                  ["honest_baseline", "PASS", "verified work is paid, and the payout follows it"],
+                  ["lazy_miner", "PASS", "a failed verdict earns nothing, so an empty row is worth zero"],
                   ["stale_replay", "PASS", "a replayed row is already verified, so it earns nothing new"],
                   ["noise_flood", "PASS", "unverified output is not payable, however fast it arrives"],
                   ["collusion_ring", "PASS", "the ring shares one payout, not one payout each"],
@@ -1261,11 +1263,11 @@ jobs:
               {
                 kind: "code",
                 lang: "bash",
-                code: "make real\nassay run examples/real/subnet_template.py   # 3 of 7\nassay run examples/real/ranked_reward.py      # 4 of 7\nassay run examples/real/sn22_paid_volume.py   # 6 of 7, 1 unanswered",
+                code: "make real\nassay run examples/real/subnet_template.py   # 3 of 7, 4 held\nassay run examples/real/ranked_reward.py      # 4 of 7, 3 held\nassay run examples/real/sn22_paid_volume.py   # 1 failed, 1 unanswered, 5 held",
               },
               {
                 kind: "p",
-                text: "Three is not a survey either, and the spread is the point. Binary reward and rank decay — the two most common shapes in Bittensor — each fail a majority or near-majority of the scenarios, structurally rather than by a threshold. SN22 fails none of them, because it pays for volume someone else verified instead of for a score the miner asserts. That is the design lesson this tool exists to make concrete: what the mechanism *pays for* decides which adversaries are even reachable.",
+                text: "Three is not a survey either, and the spread is the point. Binary reward and rank decay — the two most common shapes in Bittensor — each fail a majority of the scenarios, structurally rather than by a threshold. SN22 is the one that mostly holds, and it is worth reading as closely as the two that fail: it loses the Sybil farm, because weight is paid per hotkey against a volume curve and verification is sampled at 2%, and one scenario comes back unanswered rather than passed — the mechanism rejects a copy by assigning each task to one miner, and assay's opaque payloads cannot express that rule, so it refuses to score it. A pass it did not earn would be worse than the refusal.",
               },
               {
                 kind: "note",
