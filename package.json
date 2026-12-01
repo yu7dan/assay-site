@@ -25,6 +25,7 @@
   "devDependencies": {
     "@astryxdesign/cli": "0.7.17",
     "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
