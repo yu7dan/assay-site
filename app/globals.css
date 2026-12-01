@@ -3101,3 +3101,140 @@ body {
 .astryx-section:has(.page-head) {
   padding-bottom: 8px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Output blocks — light, warm, and still unmistakably machine text
+
+   Nine of these were black rectangles with a dark syntax theme imported onto a
+   warm paper page. The word for that is 生硬: a hard-edged dark object in a soft
+   light layout has no relationship to its surroundings.
+
+   Keeping the authority of a terminal does not require a black field. A tinted
+   card with a hairline, a rule on the left edge, and mono text at a readable
+   size reads as machine output and belongs to the page.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.out {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbf9f5;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(23, 23, 42, 0.03);
+}
+
+.out-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 13px;
+  border-bottom: 1px solid var(--line);
+  background: #f5f2ec;
+}
+
+.out-dots {
+  display: inline-flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.out-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ded7cb;
+}
+
+.out-dots i:nth-child(1) { background: #e3b4a8; }
+.out-dots i:nth-child(2) { background: #e3d2a8; }
+.out-dots i:nth-child(3) { background: #b9cdb4; }
+
+.out-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a09b92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.out-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  appearance: none;
+  cursor: pointer;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #a09b92;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  transition: color 130ms ease, background 130ms ease, border-color 130ms ease;
+}
+
+.out-copy:hover {
+  color: #4d4a45;
+  background: #efeae0;
+  border-color: #e2dbcd;
+}
+
+.out-body {
+  padding: 12px 0 14px;
+}
+
+.out-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Numbers in a fixed gutter; text wraps under the text, never under the number. */
+.out-line {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  padding: 0 16px 0 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.out-n {
+  text-align: right;
+  color: #cdc6b9;
+  user-select: none;
+  font-size: 10.5px;
+}
+
+.out-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #4d4a45;
+}
+
+/* Meaning, not syntax. These outputs have four kinds of line and no keywords. */
+.out-line[data-tone="pass"] .out-text { color: #1c6b3c; }
+.out-line[data-tone="fail"] .out-text { color: #b3261e; }
+.out-line[data-tone="warn"] .out-text { color: #8a6100; }
+.out-line[data-tone="head"] .out-text { color: #17172a; font-weight: 500; }
+.out-line[data-tone="dim"]  .out-text { color: #a8a49c; }
+
+@media (max-width: 640px) {
+  .out-line {
+    grid-template-columns: 26px 1fr;
+    gap: 7px;
+    font-size: 11.5px;
+  }
+
+  .out-title {
+    font-size: 9.5px;
+  }
+}
