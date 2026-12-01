@@ -1,22 +1,25 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { BrandLockup } from "./brand-lockup";
 import { ASSAY_VERSION } from "@/lib/version";
 
 /**
- * The masthead.
+ * The masthead, built to the spec of `Animated Top Dock`:
  *
- * Four destinations, then a version and the repository. This was built on
- * Astryx's TopNav, which lays start and end content on the same line with a gap
- * and no rules: measured on the live page the four links ran together as
- * `Data Check Reports Docs`, the wordmark sat hard against the first link, and
- * the version string touched the GitHub link. Nothing separated a navigation
- * item from a label.
+ *   "Sable's proximity-spring menu … the authored centred dock, a modern command
+ *    bar, a fitted pixel-terminal strip."
  *
- * Written directly instead. A link has padding and a hover surface so it reads
- * as a target; a hairline rule separates the destinations from the metadata; the
- * wordmark gets real air after it. Sticky and in a semantic `<header>` — pinning
- * a bar is a page decision, not a component's.
+ * The device that makes a dock feel alive is proximity: an item grows as the
+ * pointer approaches, not only when it is over it. Motion supplies the spring;
+ * this file supplies the distance-to-pointer and the scale curve.
+ *
+ * Structure is a floating pill rather than a full-bleed bar — a dock reads as an
+ * object, a bar reads as a frame — with the brand at the far left, destinations
+ * centred, and the version plus repository at the right.
  */
 const items = [
   { label: "Data", href: "/data" },
@@ -25,41 +28,97 @@ const items = [
   { label: "Docs", href: "/docs" },
 ];
 
-export function SiteNav({ current }: { current?: string }) {
+const SPRING = { stiffness: 320, damping: 26, mass: 0.6 };
+
+function DockItem({
+  href,
+  label,
+  current,
+  pointerX,
+}: {
+  href: string;
+  label: string;
+  current: boolean;
+  pointerX: ReturnType<typeof useMotionValue<number>>;
+}) {
+  const [el, setEl] = useState<HTMLAnchorElement | null>(null);
+  const [centre, setCentre] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setCentre(r.left + r.width / 2);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [el]);
+
+  // Distance from the pointer to this item's centre → a scale between 1 and 1.28.
+  const distance = useTransform(pointerX, (x) =>
+    centre === null ? 999 : x - centre,
+  );
+  const scaleRaw = useTransform(distance, (d) => {
+    const falloff = 120;
+    const near = Math.max(0, 1 - Math.abs(d) / falloff);
+    return 1 + near * 0.28;
+  });
+  const scale = useSpring(scaleRaw, SPRING);
+
   return (
-    <header className="masthead">
-      <div className="masthead-inner">
-        <Link href="/" className="masthead-brand" aria-label="as2ay, home">
-          <BrandLockup size={40} />
+    <motion.a
+      href={href}
+      ref={setEl}
+      className="dock-item"
+      data-current={current}
+      aria-current={current ? "page" : undefined}
+      style={{ scale }}
+    >
+      {label}
+    </motion.a>
+  );
+}
+
+export function SiteNav({ current }: { current?: string }) {
+  // A single pointer position shared by every item: each one reads the same
+  // value and works out its own distance, which is what makes the row feel like
+  // one surface rather than four independent links.
+  const pointerX = useMotionValue(9999);
+
+  return (
+    <header
+      className="dock-wrap"
+      onMouseMove={(e) => pointerX.set(e.clientX)}
+      onMouseLeave={() => pointerX.set(9999)}
+    >
+      <div className="dock">
+        <Link href="/" className="dock-brand" aria-label="as2ay, home">
+          <BrandLockup size={30} />
         </Link>
 
-        <nav className="masthead-links" aria-label="Primary">
+        <nav className="dock-links" aria-label="Primary">
           {items.map((item) => (
-            <Link
+            <DockItem
               key={item.href}
               href={item.href}
-              className="masthead-link hvr-underline-from-left"
-              data-current={current === item.href}
-              aria-current={current === item.href ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
+              label={item.label}
+              current={current === item.href}
+              pointerX={pointerX}
+            />
           ))}
         </nav>
 
-        <div className="masthead-end">
-          <span className="masthead-version">
-            <span className="masthead-pkg">assay-bittensor</span>
-            <span className="masthead-ver">{ASSAY_VERSION}</span>
-          </span>
+        <div className="dock-end">
+          <span className="dock-ver">{ASSAY_VERSION}</span>
           <a
             href="https://github.com/yu7dan/assay"
-            className="masthead-link masthead-repo hvr-underline-from-left"
             target="_blank"
             rel="noreferrer"
+            className="dock-repo"
+            aria-label="Source on GitHub"
           >
-            GitHub
-            <ArrowUpRight size={12} strokeWidth={2} aria-hidden />
+            <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden />
           </a>
         </div>
       </div>

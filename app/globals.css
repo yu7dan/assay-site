@@ -2060,3 +2060,133 @@ body {
   line-height: 1.6;
   color: #8a8780;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dock masthead — spec: "animated-top-dock — proximity-spring menu"
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dock-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 12px 24px 0;
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 7px 10px 7px 14px;
+  border: 1px solid rgba(230, 226, 218, 0.9);
+  border-radius: 999px;
+  background: rgba(253, 252, 250, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    0 1px 2px rgba(23, 23, 42, 0.04),
+    0 12px 28px -18px rgba(23, 23, 42, 0.28);
+}
+
+.dock-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+
+.dock-links {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* The item itself does not move; Motion scales it. Transform only, so the row
+   never reflows as the pointer travels. */
+.dock-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: #5f5c56;
+  text-decoration: none;
+  white-space: nowrap;
+  transform-origin: center bottom;
+  transition: color 140ms ease, background 140ms ease;
+  will-change: transform;
+}
+
+.dock-item:hover {
+  color: #17172a;
+  background: rgba(23, 23, 42, 0.055);
+}
+
+.dock-item[data-current="true"] {
+  color: #17172a;
+  font-weight: 500;
+  background: rgba(23, 23, 42, 0.06);
+}
+
+.dock-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.dock-ver {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #a8a49c;
+  padding: 0 6px;
+}
+
+.dock-repo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #6f6c66;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.dock-repo:hover {
+  color: var(--color-accent, #e44a0a);
+  background: rgba(23, 23, 42, 0.05);
+}
+
+@media (max-width: 860px) {
+  .dock-wrap {
+    padding: 8px 12px 0;
+  }
+
+  .dock {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .dock-ver {
+    display: none;
+  }
+
+  .dock-item {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dock .brand-word {
+    display: none;
+  }
+}
