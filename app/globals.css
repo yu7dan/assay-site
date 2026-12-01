@@ -1030,3 +1030,307 @@ body {
 .astryx-button.astryx-button:active {
   transform: translateY(0.5px);
 }
+
+/* ---------------------------------------------------------------------------
+   Filter bar — counted chips, search, result count
+
+   Structure taken from the reference's listing pages: the chip carries its own
+   count, because the reader decides whether to filter by seeing the size first.
+   An empty category reads as `0`, not as a dead link.
+--------------------------------------------------------------------------- */
+
+.filter-bar {
+  display: grid;
+  gap: 16px;
+  padding: 22px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: var(--color-text-secondary, #5f5c56);
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.filter-chip:hover {
+  background: #f2efe9;
+  color: var(--color-text-primary, #17172a);
+}
+
+.filter-chip[data-active="true"] {
+  background: var(--color-text-primary, #17172a);
+  border-color: var(--color-text-primary, #17172a);
+  color: #fdfcfa;
+  font-weight: 500;
+}
+
+.filter-chip-count {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  /* Quiet by default: the label is what is being read, the count is scale. */
+  color: #a8a49c;
+}
+
+.filter-chip[data-active="true"] .filter-chip-count {
+  color: rgba(253, 252, 250, 0.62);
+}
+
+.filter-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 620px;
+}
+
+.filter-search-icon {
+  position: absolute;
+  left: 14px;
+  color: #a8a49c;
+  pointer-events: none;
+}
+
+.filter-input {
+  width: 100%;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 11px 14px 11px 38px;
+  font-size: 14px;
+  color: var(--color-text-primary, #17172a);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.filter-input::placeholder {
+  color: #a8a49c;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: #b8b2a6;
+  box-shadow: 0 0 0 3px rgba(228, 74, 10, 0.1);
+}
+
+/* Hide the browser's own clear button: it sits on top of the search icon on
+   some engines and looks like a rendering fault. */
+.filter-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.filter-count {
+  margin: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a8a49c;
+}
+
+/* ---------------------------------------------------------------------------
+   Inner-page head
+
+   Breadcrumb, kicker, title, lede, cross-links — the same five-part opening on
+   every inner page, so a reader arriving from anywhere knows where they are
+   before they read a word of content.
+--------------------------------------------------------------------------- */
+
+.page-head {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0 6px;
+}
+
+.page-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #a8a49c;
+}
+
+.page-crumb a {
+  color: #8d8a83;
+  text-decoration: none;
+}
+
+.page-crumb a:hover {
+  color: var(--color-accent, #e44a0a);
+}
+
+.page-crumb span[aria-current] {
+  color: #6f6c66;
+}
+
+.page-kicker {
+  margin: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent, #e44a0a);
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+  color: var(--color-text-primary, #17172a);
+  text-wrap: balance;
+}
+
+.page-lede {
+  max-width: 72ch;
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: #4d4a45;
+}
+
+.page-lede p {
+  margin: 0 0 10px;
+}
+
+.page-lede p:last-child {
+  margin-bottom: 0;
+}
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+}
+
+.page-links a {
+  color: #4d4a45;
+  text-decoration: underline;
+  text-decoration-color: #cfc9be;
+  text-underline-offset: 3px;
+  transition: color 120ms ease, text-decoration-color 120ms ease;
+}
+
+.page-links a:hover {
+  color: var(--color-accent, #e44a0a);
+  text-decoration-color: var(--color-accent, #e44a0a);
+}
+
+.page-links-sep {
+  padding: 0 9px;
+  color: #c9c4ba;
+}
+
+@media (max-width: 640px) {
+  .page-title {
+    font-size: clamp(26px, 7.2vw, 34px);
+  }
+
+  .page-lede {
+    font-size: 15.5px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sections inside one page
+
+   Every band carries 64px top and bottom, so a page built from four bands puts
+   128px between each pair of sections and looks like it lost content between
+   them. The reference site runs its sections as one continuous column with a
+   hairline between, which is what a document does.
+
+   `.stack` is that column: a single band whose children are sections separated
+   by rules, not by empty space.
+--------------------------------------------------------------------------- */
+
+.stack {
+  display: grid;
+  gap: 0;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.stack > section {
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stack > section:first-child {
+  border-top: 0;
+  padding-top: 8px;
+}
+
+.stack > section:last-child {
+  padding-bottom: 8px;
+}
+
+/* The last row of a list inside a section already carries its own hairline;
+   stacked on the section's border it reads as a double rule with a gap. */
+.stack > section :last-child.report-row,
+.stack > section .report-row:last-child {
+  border-bottom: 0;
+}
+
+.stack-kicker {
+  margin: 0 0 10px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent, #e44a0a);
+}
+
+.stack h2 {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  font-weight: 600;
+  color: var(--color-text-primary, #17172a);
+}
+
+.stack p {
+  margin: 0 0 12px;
+  max-width: 76ch;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #4d4a45;
+}
+
+.stack p:last-child {
+  margin-bottom: 0;
+}
+
+/* The stack lives inside one band, so the band supplies the outer rhythm and
+   the stack supplies the rules between sections. */
+.stack-band {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+}
+
+@media (max-width: 640px) {
+  .stack-band {
+    padding: 0 20px 48px;
+  }
+}

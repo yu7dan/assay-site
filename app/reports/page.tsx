@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Band, BandEyebrow } from "@/components/band";
+import { PageHead } from "@/components/page-head";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -220,25 +221,41 @@ export default function ReportsIndex() {
     <>
       <SiteNav current="/reports" />
       <main>
-        <Band gap={5} measure={900}>
-          <BandEyebrow>reports</BandEyebrow>
-          <Heading level={1} type="display-1" textWrap="balance">
-            Measurements, with their coverage attached.
-          </Heading>
-          <Text type="large" color="secondary" display="block">
-            Each report is one read of the chain, rendered as a page that explains
-            itself. Every figure in one traces to a recorded observation, and every
-            page says how much of the network it could actually read — a report that
-            cannot state its own coverage is a report you should not trust.
-          </Text>
+        <Band gap={4} measure={1000}>
+          <PageHead
+            crumb="Reports"
+            kicker="Measurements"
+            title="Measurements, with their coverage attached."
+            lede={
+              <>
+                <p>
+                  Each report is one read of the chain, rendered as a page that explains
+                  itself. Every figure in one traces to a recorded observation, and every
+                  page says how much of the network it could actually read.
+                </p>
+                <p>
+                  A report that cannot state its own coverage is a report you should not
+                  trust. That is why coverage comes before findings on every page here.
+                </p>
+              </>
+            }
+            links={[
+              { label: "Network snapshot", href: "/reports/network-2026-12-01" },
+              { label: "Structure over time", href: "/reports/structure-2026-12-01" },
+              { label: "The raw series", href: "/reports/series-2026-12-01.csv" },
+            ]}
+          />
         </Band>
 
+        <div className="stack-band">
+          <div className="stack">
+
         {shape && (
-          <Band divided gap={4} measure={900}>
-            <BandEyebrow>the series</BandEyebrow>
-            <Heading level={2} type="display-3">
+          <section>
+            <p className="stack-kicker">the series</p>
+            <h2>
               {shape.reads} chain reads, and it only moves forward.
-            </Heading>
+            </h2>
             <Text type="body" color="secondary" display="block">
               The first read in this store is {shape.first} and the latest is{" "}
               {shape.last} — {shape.days} days across {shape.subnets} subnets
@@ -252,15 +269,13 @@ export default function ReportsIndex() {
               later, which is why this is the one part of the project that cannot
               be copied from the code.
             </Text>
-          </Band>
+          </section>
         )}
 
         {citation && (
-          <Band divided gap={4} measure={900}>
-            <BandEyebrow>citing it</BandEyebrow>
-            <Heading level={2} type="display-3">
-              A dated page, not a live dashboard.
-            </Heading>
+          <section>
+            <p className="stack-kicker">citing it</p>
+            <h2>A dated page, not a live dashboard.</h2>
             <Text type="body" color="secondary" display="block">
               A report describes the store as it stood when it was written, and a
               later run rewrites it rather than keeping the old copy: the date names
@@ -271,14 +286,12 @@ export default function ReportsIndex() {
             </Text>
 
             <pre className="cite">{citation}</pre>
-          </Band>
+          </section>
         )}
 
-        <Band divided gap={4} measure={900}>
-          <BandEyebrow>the record</BandEyebrow>
-          <Heading level={2} type="display-3">
-            {all.length} report{all.length === 1 ? "" : "s"}
-          </Heading>
+        <section>
+          <p className="stack-kicker">the record</p>
+          <h2>{all.length} report{all.length === 1 ? "" : "s"}</h2>
           {all.length === 0 ? (
             <Text type="body" color="secondary" display="block">
               None yet. The recorder runs twice a day; reports appear here as they
@@ -305,14 +318,12 @@ export default function ReportsIndex() {
               ))}
             </VStack>
           )}
-        </Band>
+        </section>
 
         {raw.length > 0 && (
-          <Band divided gap={4} measure={900}>
-            <BandEyebrow>the raw series</BandEyebrow>
-            <Heading level={2} type="display-3">
-              The rows the reports are computed from.
-            </Heading>
+          <section>
+            <p className="stack-kicker">the raw series</p>
+            <h2>The rows the reports are computed from.</h2>
             <Text type="body" color="secondary" display="block">
               One row per chain read: subnet, UTC timestamp, block, the paid-set
               counts and shares, the UIDs that were paid, and the chain the read
@@ -343,8 +354,10 @@ export default function ReportsIndex() {
                 </HStack>
               ))}
             </VStack>
-          </Band>
+          </section>
         )}
+          </div>
+        </div>
       </main>
       <SiteFooter />
     </>
