@@ -106,15 +106,21 @@
    measured `overflow: hidden` on the frame, so the terminal output lost the last
    characters of every line. A transcript is read, not skimmed; scrolling keeps
    the text. Tables already scroll; this is the same decision. */
-.astryx-code-block {
+/* Doubled class for the same reason as the section rules: StyleX's atomic
+   selectors load later and a single class loses on order. */
+.astryx-code-block.astryx-code-block {
   padding: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   max-width: 100%;
 }
 
-.astryx-code-block pre {
+.astryx-code-block.astryx-code-block pre,
+.astryx-code-block.astryx-code-block code {
   overflow-x: auto;
   max-width: 100%;
+  white-space: pre;
+  word-break: normal;
 }
 
 .astryx-code-block-header {
@@ -133,6 +139,32 @@
 
 
 /* ---------------------------------------------------------------------------
+   Band padding
+
+   `Band` passes `paddingBlock={8}` / `paddingInline={6}` to Astryx's Section and
+   measured 0px on every rendered section — the spacing layer that supplies
+   padding is absent from the built CSS (the layer supplying `gap` is present, so
+   only padding is missing). Set at the element that renders.
+
+   64px block, 24px inline.
+--------------------------------------------------------------------------- */
+
+/* Doubled class: StyleX emits its layout as single-class atomic selectors that
+   load after this file, so a single-class rule of ours loses on order. Two
+   classes beats one on specificity without needing !important. */
+.astryx-section.astryx-section {
+  padding-block: 64px;
+  padding-inline: 24px;
+}
+
+@media (max-width: 640px) {
+  .astryx-section.astryx-section {
+    padding-block: 44px;
+    padding-inline: 20px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Adjacent bands of the same background
 
    Every band carries 64px above and below, which is right when a band is
@@ -143,10 +175,33 @@
    doubled gap only ever appears between siblings with the same variant.
 --------------------------------------------------------------------------- */
 
-.astryx-section + .astryx-section {
+.astryx-section.astryx-section + .astryx-section.astryx-section {
   padding-top: 40px;
 }
 
-.astryx-section:has(+ .astryx-section) {
+.astryx-section.astryx-section:has(+ .astryx-section) {
   padding-bottom: 40px;
+}
+
+/* ---------------------------------------------------------------------------
+   Item descriptions were set `white-space: nowrap`
+
+   Measured on /data: an Item's description box was 544px wide carrying 613px of
+   text, with `white-space: nowrap` and `text-overflow: ellipsis`. Sixty-nine
+   pixels of a sentence about supply bases were never rendered. The same on
+   /check, twice. This is the "吞字" — not a tight column, a rule that forbids
+   wrapping and then hides the overflow.
+
+   A description is prose. It wraps. Labels stay on one line because they are
+   short, not because a rule forces them.
+--------------------------------------------------------------------------- */
+
+.astryx-item span {
+  white-space: normal;
+}
+
+/* Keep the label itself on one line — a code identifier that wraps mid-token
+   reads as two identifiers. */
+.astryx-item .astryx-text[data-type="code"] {
+  white-space: nowrap;
 }

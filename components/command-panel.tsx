@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Copy, TriangleAlert } from "lucide-react";
 
 /**
  * Install, run, or point it at a file — one command, one click to copy.
@@ -71,27 +72,13 @@ function CopyButton({ value }: { value: string }) {
       <span className="copy-label" aria-hidden="true">
         {state === "done" ? "Copied" : state === "failed" ? "Select it" : "Copy"}
       </span>
-      <svg
-        className="copy-icon"
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {state === "done" ? (
-          <path d="M20 6 9 17l-5-5" />
-        ) : (
-          <>
-            <rect x="9" y="9" width="12" height="12" rx="2.5" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </>
-        )}
-      </svg>
+      {state === "done" ? (
+        <Check className="copy-icon" size={15} strokeWidth={2} aria-hidden />
+      ) : state === "failed" ? (
+        <TriangleAlert className="copy-icon" size={15} strokeWidth={2} aria-hidden />
+      ) : (
+        <Copy className="copy-icon" size={15} strokeWidth={1.7} aria-hidden />
+      )}
     </button>
   );
 }

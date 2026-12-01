@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { BrandLockup } from "./brand-lockup";
 import { ASSAY_VERSION } from "@/lib/version";
 
@@ -58,20 +59,7 @@ export function SiteNav({ current }: { current?: string }) {
             rel="noreferrer"
           >
             GitHub
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M7 17 17 7" />
-              <path d="M9 7h8v8" />
-            </svg>
+            <ArrowUpRight size={12} strokeWidth={2} aria-hidden />
           </a>
         </div>
       </div>

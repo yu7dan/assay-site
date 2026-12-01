@@ -62,7 +62,7 @@ body {
 }
 
 .brand-word--wordmark {
-  font-size: clamp(48px, 7.2vw, 104px);
+  font-size: clamp(36px, 4.6vw, 68px);
   transform: none;
   white-space: nowrap;
 }
@@ -568,18 +568,6 @@ p.eyebrow {
    was asking for: 64px block, 24px inline.
 --------------------------------------------------------------------------- */
 
-.astryx-section {
-  padding-block: 64px;
-  padding-inline: 24px;
-}
-
-@media (max-width: 640px) {
-  .astryx-section {
-    padding-block: 44px;
-    padding-inline: 20px;
-  }
-}
-
 /* The four facts under the install command. They were separated by literal
    middle dots with the component's default gap, so the dots sat closer to one
    neighbour than the other and the row read as noise. A rule between items is
@@ -979,4 +967,66 @@ p.eyebrow {
    top and let each column end where its content ends. */
 .astryx-section .astryx-grid {
   align-items: start;
+}
+
+/* ---------------------------------------------------------------------------
+   Canvas and surface
+
+   Measured a reference site the owner pointed at (motionsites.org): its page
+   canvas is #f6f7f9 — a light grey — and every card is pure #ffffff with a
+   hairline border. That single relationship is most of why its components read
+   as objects: a white card on a white page has no edge, so the eye has nothing
+   to group.
+
+   This site was white on white everywhere, which is why borders and shadows did
+   almost nothing and every block looked like loose text. Now the body is a warm
+   off-white and anything meant to read as a container is pure white.
+
+   The accent stays the furnace orange — the reference's lime is its own brand,
+   not a decision to copy.
+--------------------------------------------------------------------------- */
+
+:root {
+  --paper: #fdfcfa;      /* page canvas: warm, just off white */
+  --surface: #ffffff;    /* anything that should read as a card */
+  --line: #e6e2da;       /* hairline on the canvas */
+  --line-strong: #d5cfc4;
+}
+
+body {
+  background: var(--paper);
+}
+
+/* A band that wants a surface gets one: white card on the canvas. */
+.astryx-section[data-variant="muted"] {
+  background: #f6f4f0;
+}
+
+/* Cards, banners and code blocks all sit on the canvas — give them the surface
+   and an edge so they read as objects rather than as text that happens to be
+   nearby. */
+.astryx-card.astryx-card,
+.astryx-banner.astryx-banner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(23, 23, 42, 0.035);
+}
+
+/* Buttons: outlined by default so they are visibly targets on a canvas that is
+   no longer white. The primary one keeps its fill. */
+.astryx-button.astryx-button {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: background 120ms ease, border-color 120ms ease, transform 60ms ease;
+}
+
+.astryx-button.astryx-button:hover {
+  background: #faf8f5;
+  border-color: #c3bcae;
+}
+
+.astryx-button.astryx-button:active {
+  transform: translateY(0.5px);
 }
