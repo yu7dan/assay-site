@@ -22,6 +22,7 @@ import { ASSAY_VERSION } from "@/lib/version";
  * centred, and the version plus repository at the right.
  */
 const items = [
+  { label: "Network", href: "/network" },
   { label: "Data", href: "/data" },
   { label: "Check", href: "/check" },
   { label: "Reports", href: "/reports" },

@@ -3464,3 +3464,127 @@ body {
   .road-row { grid-template-columns: 1fr; gap: 10px; }
   .road-row > p, .road-row .road-test { grid-column: 1; }
 }
+
+/* Network page — figures, stages, then two tables. The tables are the body of
+   the page, so they get the mono face and no zebra striping: alternating rows
+   on 130 numbers reads as noise, and the eye needs the column, not the band. */
+.net-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0 18px;
+}
+.net-figures > div { display: flex; flex-direction: column; gap: 6px; }
+.net-figures b {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--foreground);
+}
+.net-figures span { font-size: 13px; line-height: 1.45; color: var(--muted, #6b675f); }
+
+.net-note {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted, #6b675f);
+  max-width: 68ch;
+}
+
+.net-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+.net-stage {
+  border: 1px solid var(--line, #e2ded5);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-left-width: 3px;
+}
+.net-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.net-stage-name { font-size: 14px; font-weight: 640; }
+.net-stage-count { font-family: var(--font-mono, ui-monospace, monospace); font-size: 20px; font-weight: 700; }
+.net-stage p { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted, #6b675f); }
+.net-stage-just-launched { border-left-color: #3fb950; }
+.net-stage-open          { border-left-color: #2ea043; }
+.net-stage-nearly-full   { border-left-color: #d29922; }
+.net-stage-new           { border-left-color: #58a6ff; }
+.net-stage-listed        { border-left-color: #e2ded5; }
+.net-stage-held          { border-left-color: #d29922; }
+.net-stage-void          { border-left-color: #f85149; }
+
+.net-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 13.5px;
+}
+.net-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #6b675f);
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--line, #e2ded5);
+}
+.net-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line, #e2ded5);
+  vertical-align: baseline;
+}
+.net-table .num {
+  text-align: right;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.net-table-dense td { padding: 6px 10px; font-size: 13px; }
+.net-id {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--muted, #6b675f);
+  margin-right: 6px;
+}
+.net-of { color: var(--muted, #6b675f); font-size: 11.5px; }
+
+.net-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.net-pill-listed        { background: #f0efe9; color: #4a4740; }
+.net-pill-held          { background: #fdf3d8; color: #7a5b00; }
+.net-pill-void          { background: #fbe9e7; color: #a02a1f; }
+.net-pill-new           { background: #e8f1fb; color: #1f4f8b; }
+.net-pill-open          { background: #e7f5ea; color: #1a6b2b; }
+.net-pill-just-launched { background: #e7f5ea; color: #1a6b2b; }
+.net-pill-nearly-full   { background: #fdf3d8; color: #7a5b00; }
+
+.net-close {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted, #6b675f);
+}
+.net-close code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  background: #f0efe9;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+@media (max-width: 860px) {
+  .net-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .net-stages { grid-template-columns: 1fr; }
+  .net-table { font-size: 12.5px; }
+  .net-table th, .net-table td { padding-left: 6px; padding-right: 6px; }
+}
