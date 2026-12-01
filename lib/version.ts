@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { FACT_VERSION } from "./facts";
 
 /**
  * The version the site says it is.
@@ -18,10 +19,16 @@ function read(): string {
     const pyproject = join(process.cwd(), "..", "assay", "pyproject.toml");
     const text = readFileSync(pyproject, "utf-8");
     const match = text.match(/^version\s*=\s*"([^"]+)"/m);
-    return match?.[1] ?? "unknown";
+    if (match?.[1]) return match[1];
   } catch {
-    return "unknown";
+    // Expected in production: the site is its own repository and there is no
+    // sibling package to read. Falls through to the committed facts file.
   }
+  // `lib/facts.json` is written by scripts/sync-facts.mjs from the generated
+  // STATUS.md and committed, so it is present in any deploy of this repo. The
+  // live page said "unknown, published on PyPI" for want of this fallback —
+  // a blank where the one number the page must not get wrong belongs.
+  return FACT_VERSION || "unknown";
 }
 
 export const ASSAY_VERSION = read();

@@ -23,6 +23,7 @@ import { CommandPanel } from "@/components/command-panel";
 import { OutputBlock } from "@/components/output-block";
 import { HeroBackground } from "@/components/hero-background";
 import { ASSAY_VERSION } from "@/lib/version";
+import { FACT_COMMANDS, FACT_TESTS } from "@/lib/facts";
 
 export const metadata: Metadata = {
   title: "as2ay — test a Bittensor subnet's incentive mechanism",
@@ -475,8 +476,8 @@ function Status() {
 
         <MetadataList label={{ position: "start", width: 130 }}>
           <MetadataListItem label="version">{ASSAY_VERSION}, published on PyPI</MetadataListItem>
-          <MetadataListItem label="tests">284 passing, Python 3.10 – 3.13</MetadataListItem>
-          <MetadataListItem label="commands">12</MetadataListItem>
+          <MetadataListItem label="tests">{FACT_TESTS} passing, Python 3.10 – 3.13</MetadataListItem>
+          <MetadataListItem label="commands">{FACT_COMMANDS}</MetadataListItem>
           <MetadataListItem label="real users">none yet</MetadataListItem>
           <MetadataListItem label="proven">
             the model reproduces on-chain incentive across 17 mainnet subnets, median TVD

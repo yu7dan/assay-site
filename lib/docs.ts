@@ -1,3 +1,5 @@
+import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "./facts";
+
 /**
  * The documentation source.
  *
@@ -124,8 +126,9 @@ export const groups: Group[] = [
               {
                 kind: "stats",
                 rows: [
-                  ["Version", "v0.6.1, published on PyPI"],
-                  ["Tests", "216 passing, Python 3.10–3.13"],
+                  ["Version", `v${FACT_VERSION}, published on PyPI`],
+                  ["Tests", `${FACT_TESTS} passing, Python 3.10–3.13`],
+                  ["Commands", `${FACT_COMMANDS}`],
                   ["Real users", "none yet"],
                   [
                     "Proven",
@@ -308,7 +311,7 @@ cd assay
 uv venv && source .venv/bin/activate
 uv pip install -e ".[chain,dev]"
 
-make test        # 132 tests
+make test        # the whole suite
 make probe       # three reference mechanisms, side by side`,
               },
             ],
