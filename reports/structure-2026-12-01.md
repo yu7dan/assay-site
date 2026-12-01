@@ -9,6 +9,15 @@ What changed in the paid set of the largest Bittensor subnets since the first ob
 - **1** subnet still below three observations: 64 (Chutes, 1 point)
 - observation window: 2026-11-28T16:04Z → 2026-11-30T22:16Z (2.3 days at the widest)
 - **122** chain reads, one per line of the JSONL store
+- **4** recording passes of 30 subnets each, plus 1 smaller ad-hoc record
+
+Which subnets these are: the recorder is invoked as `assay history --record --top 30`, which takes the registered subnets with the most neurons on the chain — netuid 0, the root, excluded. The ranking is size, not anything this project thinks looks interesting, and the same rule picks the panel on every pass.
+
+All 30 subnets were read on every one of the 4 full passes — the panel has not lost or gained a member.
+
+One more subnet is in the store without a full pass behind it: 64 (Chutes, once, 2026-11-28T16:04Z). That is an ad-hoc record taken before the panel was set, not a member of it — which is why the table above gives it a point count and no direction.
+
+A subnet that leaves the top set stops being observed until it returns. It stays in the store and is counted here rather than being dropped, because a panel that silently discards its dropouts is not a longitudinal record.
 
 ## Moving
 
