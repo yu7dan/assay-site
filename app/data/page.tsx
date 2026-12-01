@@ -243,22 +243,24 @@ function Snapshot() {
 
 /* ------------------------------------------------------------- direction --- */
 
-/* Real output, not a sketch: the four observations netuid 2 has in the store
- * behind /reports/series-2026-12-01.csv. The block this replaced showed netuid 64
- * over 21.0 days with 18 -> 11 miners, which no observation in the store
- * produces — a page that invents its own demo is the exact failure this project
- * is about. */
+/* Real output, not a sketch: the five observations netuid 2 has in the store
+ * behind /reports/series-2026-12-01.csv. The block before this one showed four
+ * observations / 1.5 days / 3 → 2 / narrowing, which is what the store said
+ * when it was written — the next pass flipped it. The block before THAT showed
+ * netuid 64 over 21.0 days with 18 -> 11 miners, which no observation in the
+ * store produces; a page that invents its own demo is the exact failure this
+ * project is about. */
 const historyOutput = `  assay history · netuid 2  DaniLabs
   ────────────────────────────────────────────────────────────────
-  4 observations over 1.5 days
+  5 observations over 2.0 days
 
-  paid miners                3 → 2     ↓  -1
-  top-1 share            33.6% → 50.3% ↑  +16.7%
-  gini* (paid set)       0.004 → 0.003 ↓  -0.001
+  paid miners                3 → 10    ↑  +7
+  top-1 share            33.6% → 12.4% ↓  -21.1%
+  gini* (paid set)       0.004 → 0.092 ↑  +0.089
 
-  paid set turnover      2 kept, 0 new
+  paid set turnover      2 kept, 8 new
   ────────────────────────────────────────────────────────────────
-  supply base narrowing on both measures`;
+  supply base widening`;
 
 function Direction() {
   return (
@@ -274,6 +276,14 @@ function Direction() {
             paid set of netuid 2 went from three miners to two while the largest supplier&rsquo;s
             share rose from 33.6% to 50.3% — and that difference is the whole difference
             between a subnet having a bad week and a subnet losing its supply base.
+          </Text>
+          <Text type="body" color="secondary" display="block">
+            That is what this subnet read when the block below was first written. One
+            recording pass later it reads the other way — three paid miners to ten, the
+            top share down from 33.6% to 12.4% — and both are what the store said at the
+            time. A five-read window across two days can flip its own direction on the
+            next read, which is why the report prints the low and high share across every
+            read beside the endpoint pair.
           </Text>
           <Text type="body" color="secondary" display="block">
             Storage is one append-only JSONL file per subnet. No database, no service,

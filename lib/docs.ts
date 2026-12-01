@@ -564,7 +564,11 @@ make probe       # three reference mechanisms, side by side`,
               {
                 kind: "code",
                 lang: "text",
-                code: "  assay history · netuid 2  DaniLabs\n  4 observations over 1.5 days\n\n  paid miners                3 → 2     ↓  -1\n  top-1 share            33.6% → 50.3% ↑  +16.7%\n  gini* (paid set)       0.004 → 0.003 ↓  -0.001\n\n  paid set turnover      2 kept, 0 new\n  supply base narrowing on both measures",
+                code: "  assay history · netuid 2  DaniLabs\n  5 observations over 2.0 days\n\n  paid miners                3 → 10    ↑  +7\n  top-1 share            33.6% → 12.4% ↓  -21.1%\n  gini* (paid set)       0.004 → 0.092 ↑  +0.089\n\n  paid set turnover      2 kept, 8 new\n  supply base widening",
+              },
+              {
+                kind: "p",
+                text: "That is the same block this page showed when it was written, one recording pass later: it read narrowing on both measures (3 → 2 paid miners, 33.6% → 50.3%) over 1.5 days, and now reads the other way over 2.0. Both lines are what the store said at the time. A window of five reads across two days can flip its own direction on the next read, which is why the report prints the low and high share across every read beside the endpoint pair — and says how many reads its longest series holds.",
               },
               {
                 kind: "table",
