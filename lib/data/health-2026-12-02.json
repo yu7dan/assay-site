@@ -5,9 +5,9 @@
   "open": 5,
   "nearly-full": 1,
   "new": 10,
-  "listed": 63,
+  "listed": 65,
   "held": 13,
-  "void": 37
+  "void": 35
  },
  "subnets": [
   {
@@ -24,7 +24,11 @@
    "burn_tao": 1.061973793,
    "age_days": 10.1,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 0.0,
+   "per_miner_tao": 0.0,
+   "alpha_price": 0.004613808,
+   "share_of_network": 0.0
   },
   {
    "netuid": 42,
@@ -40,7 +44,11 @@
    "burn_tao": 0.0005,
    "age_days": 835.6,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 0.279572,
+   "per_miner_tao": 0.046595,
+   "alpha_price": 0.002344239,
+   "share_of_network": 0.0013933248252266238
   },
   {
    "netuid": 90,
@@ -56,7 +64,11 @@
    "burn_tao": 0.0005,
    "age_days": 140.5,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 2.646744,
+   "per_miner_tao": 0.882248,
+   "alpha_price": 0.012640147,
+   "share_of_network": 0.013190784918445391
   },
   {
    "netuid": 117,
@@ -72,7 +84,11 @@
    "burn_tao": 0.05,
    "age_days": 544.3,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 0.693064,
+   "per_miner_tao": 0.026656,
+   "alpha_price": 0.005746801,
+   "share_of_network": 0.003454077220432893
   },
   {
    "netuid": 58,
@@ -88,7 +104,11 @@
    "burn_tao": 0.296505059,
    "age_days": 155.4,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 1.220296,
+   "per_miner_tao": 0.021791,
+   "alpha_price": 0.008150035,
+   "share_of_network": 0.006081684542531971
   },
   {
    "netuid": 30,
@@ -104,7 +124,11 @@
    "burn_tao": 0.999999999,
    "age_days": 886.1,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 0.600184,
+   "per_miner_tao": 0.01429,
+   "alpha_price": 0.003005177,
+   "share_of_network": 0.002991183905769591
   },
   {
    "netuid": 82,
@@ -120,7 +144,11 @@
    "burn_tao": 0.99,
    "age_days": 65.9,
    "sampled": "2026-12-02",
-   "enterable": true
+   "enterable": true,
+   "miner_tao": 3.813981,
+   "per_miner_tao": 0.048278,
+   "alpha_price": 0.015076125,
+   "share_of_network": 0.019008035176064354
   },
   {
    "netuid": 84,
@@ -136,7 +164,11 @@
    "burn_tao": 0.000500944,
    "age_days": 11.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.328752,
+   "per_miner_tao": 1.328752,
+   "alpha_price": 0.005451174,
+   "share_of_network": 0.006622205185674984
   },
   {
    "netuid": 109,
@@ -152,7 +184,11 @@
    "burn_tao": 0.000759186,
    "age_days": 13.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.0,
+   "per_miner_tao": 0.0,
+   "alpha_price": 0.004248228,
+   "share_of_network": 0.0
   },
   {
    "netuid": 130,
@@ -168,7 +204,11 @@
    "burn_tao": 0.009525116,
    "age_days": 3.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.155824,
+   "per_miner_tao": 1.155824,
+   "alpha_price": 0.004501804,
+   "share_of_network": 0.005760370397581794
   },
   {
    "netuid": 129,
@@ -184,7 +224,11 @@
    "burn_tao": 0.026109736,
    "age_days": 5.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.753853,
+   "per_miner_tao": 1.753853,
+   "alpha_price": 0.006794598,
+   "share_of_network": 0.008740814261436016
   },
   {
    "netuid": 35,
@@ -200,7 +244,11 @@
    "burn_tao": 0.1,
    "age_days": 20.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 3.496271,
+   "per_miner_tao": 3.496271,
+   "alpha_price": 0.023687339,
+   "share_of_network": 0.01742463901971554
   },
   {
    "netuid": 47,
@@ -216,7 +264,11 @@
    "burn_tao": 0.1,
    "age_days": 18.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.495102,
+   "per_miner_tao": 1.495102,
+   "alpha_price": 0.005716268,
+   "share_of_network": 0.007451256681091009
   },
   {
    "netuid": 36,
@@ -232,7 +284,11 @@
    "burn_tao": 0.3,
    "age_days": 29.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.189666,
+   "per_miner_tao": 0.198278,
+   "alpha_price": 0.008060021,
+   "share_of_network": 0.00592903141776736
   },
   {
    "netuid": 78,
@@ -248,7 +304,11 @@
    "burn_tao": 0.5,
    "age_days": 22.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.588561,
+   "per_miner_tao": 2.588561,
+   "alpha_price": 0.013693605,
+   "share_of_network": 0.012900813754286746
   },
   {
    "netuid": 26,
@@ -264,7 +324,11 @@
    "burn_tao": 0.999999999,
    "age_days": 16.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.643575,
+   "per_miner_tao": 1.643575,
+   "alpha_price": 0.01113527,
+   "share_of_network": 0.00819121317450191
   },
   {
    "netuid": 113,
@@ -280,7 +344,31 @@
    "burn_tao": 0.999999999,
    "age_days": 14.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.387313,
+   "per_miner_tao": 1.387313,
+   "alpha_price": 0.009399089,
+   "share_of_network": 0.006914060217974701
+  },
+  {
+   "netuid": 1,
+   "name": "Apex",
+   "stage": "listed",
+   "state": "full-paying",
+   "free_slots": 0,
+   "max_slots": 256,
+   "registered": 256,
+   "paid_miners": 3,
+   "top1_share": 0.4013,
+   "emission": 0,
+   "burn_tao": 0.0005,
+   "age_days": 1129.5,
+   "sampled": "2026-12-02",
+   "enterable": false,
+   "miner_tao": 0.215021,
+   "per_miner_tao": 0.043004,
+   "alpha_price": 0.005297368,
+   "share_of_network": 0.001071616961802519
   },
   {
    "netuid": 4,
@@ -296,7 +384,11 @@
    "burn_tao": 0.0005,
    "age_days": 1141.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 11.32875,
+   "per_miner_tao": 2.832187,
+   "alpha_price": 0.051877436,
+   "share_of_network": 0.05645997672794884
   },
   {
    "netuid": 8,
@@ -312,7 +404,11 @@
    "burn_tao": 0.0005,
    "age_days": 1132.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 6.876961,
+   "per_miner_tao": 0.343848,
+   "alpha_price": 0.038241963,
+   "share_of_network": 0.03427324797696231
   },
   {
    "netuid": 12,
@@ -328,7 +424,11 @@
    "burn_tao": 0.0005,
    "age_days": 1024.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.738365,
+   "per_miner_tao": 0.082041,
+   "alpha_price": 0.005002443,
+   "share_of_network": 0.0036798473544505748
   },
   {
    "netuid": 14,
@@ -344,7 +444,11 @@
    "burn_tao": 0.0005,
    "age_days": 664.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.241981,
+   "per_miner_tao": 0.413994,
+   "alpha_price": 0.008414461,
+   "share_of_network": 0.006189757771736038
   },
   {
    "netuid": 25,
@@ -360,7 +464,11 @@
    "burn_tao": 0.0005,
    "age_days": 921.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.578111,
+   "per_miner_tao": 0.04447,
+   "alpha_price": 0.003916721,
+   "share_of_network": 0.002881176970642943
   },
   {
    "netuid": 37,
@@ -376,7 +484,11 @@
    "burn_tao": 0.0005,
    "age_days": 891.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.359961,
+   "per_miner_tao": 0.119987,
+   "alpha_price": 0.002392469,
+   "share_of_network": 0.0017939657670059974
   },
   {
    "netuid": 39,
@@ -392,7 +504,11 @@
    "burn_tao": 0.0005,
    "age_days": 881.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.237944,
+   "per_miner_tao": 0.11254,
+   "alpha_price": 0.008387106,
+   "share_of_network": 0.0061696382593405185
   },
   {
    "netuid": 53,
@@ -408,7 +524,11 @@
    "burn_tao": 0.0005,
    "age_days": 753.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 4.429229,
+   "per_miner_tao": 0.553654,
+   "alpha_price": 0.030008158,
+   "share_of_network": 0.022074294715900354
   },
   {
    "netuid": 54,
@@ -424,7 +544,11 @@
    "burn_tao": 0.0005,
    "age_days": 678.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.636283,
+   "per_miner_tao": 0.008598,
+   "alpha_price": 0.004311171,
+   "share_of_network": 0.0031710933132419266
   },
   {
    "netuid": 56,
@@ -440,7 +564,11 @@
    "burn_tao": 0.0005,
    "age_days": 738.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.982424,
+   "per_miner_tao": 0.220269,
+   "alpha_price": 0.013430979,
+   "share_of_network": 0.009879961417184354
   },
   {
    "netuid": 62,
@@ -456,7 +584,11 @@
    "burn_tao": 0.0005,
    "age_days": 716.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.975685,
+   "per_miner_tao": 0.018763,
+   "alpha_price": 0.006610298,
+   "share_of_network": 0.004862597585241864
   },
   {
    "netuid": 63,
@@ -472,7 +604,11 @@
    "burn_tao": 0.0005,
    "age_days": 658.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.487903,
+   "per_miner_tao": 0.044355,
+   "alpha_price": 0.003305558,
+   "share_of_network": 0.0024316003111990664
   },
   {
    "netuid": 64,
@@ -488,7 +624,11 @@
    "burn_tao": 0.0005,
    "age_days": 708.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 8.741913,
+   "per_miner_tao": 0.51423,
+   "alpha_price": 0.059226721,
+   "share_of_network": 0.04356775500719439
   },
   {
    "netuid": 66,
@@ -504,7 +644,11 @@
    "burn_tao": 0.0005,
    "age_days": 648.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.277409,
+   "per_miner_tao": 0.069352,
+   "alpha_price": 0.001879454,
+   "share_of_network": 0.0013825449130860476
   },
   {
    "netuid": 76,
@@ -520,7 +664,11 @@
    "burn_tao": 0.0005,
    "age_days": 87.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.514377,
+   "per_miner_tao": 0.085729,
+   "alpha_price": 0.002653833,
+   "share_of_network": 0.002563540853968191
   },
   {
    "netuid": 77,
@@ -536,7 +684,11 @@
    "burn_tao": 0.0005,
    "age_days": 625.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.626585,
+   "per_miner_tao": 0.048199,
+   "alpha_price": 0.004245135,
+   "share_of_network": 0.0031227606327336927
   },
   {
    "netuid": 80,
@@ -552,7 +704,11 @@
    "burn_tao": 0.0005,
    "age_days": 344.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.999168,
+   "per_miner_tao": 0.076891,
+   "alpha_price": 0.013544421,
+   "share_of_network": 0.009963409798544414
   },
   {
    "netuid": 81,
@@ -568,7 +724,11 @@
    "burn_tao": 0.0005,
    "age_days": 614.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.644836,
+   "per_miner_tao": 0.009212,
+   "alpha_price": 0.00443739,
+   "share_of_network": 0.003213719567767284
   },
   {
    "netuid": 106,
@@ -584,7 +744,11 @@
    "burn_tao": 0.0005,
    "age_days": 565.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.198474,
+   "per_miner_tao": 0.028353,
+   "alpha_price": 0.001645722,
+   "share_of_network": 0.0009891503847382032
   },
   {
    "netuid": 116,
@@ -600,7 +764,11 @@
    "burn_tao": 0.0005,
    "age_days": 58.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.769359,
+   "per_miner_tao": 0.589786,
+   "alpha_price": 0.011962854,
+   "share_of_network": 0.008818092725445158
   },
   {
    "netuid": 118,
@@ -616,7 +784,11 @@
    "burn_tao": 0.0005,
    "age_days": 542.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.333856,
+   "per_miner_tao": 0.037095,
+   "alpha_price": 0.0022619,
+   "share_of_network": 0.0016638642383745858
   },
   {
    "netuid": 125,
@@ -632,7 +804,11 @@
    "burn_tao": 0.0005,
    "age_days": 527.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.251325,
+   "per_miner_tao": 0.062831,
+   "alpha_price": 0.001702732,
+   "share_of_network": 0.0012525480437958066
   },
   {
    "netuid": 127,
@@ -648,7 +824,11 @@
    "burn_tao": 0.0005,
    "age_days": 525.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.541034,
+   "per_miner_tao": 0.090172,
+   "alpha_price": 0.002333065,
+   "share_of_network": 0.0026963934281389454
   },
   {
    "netuid": 67,
@@ -664,7 +844,11 @@
    "burn_tao": 0.000576578,
    "age_days": 332.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.32503,
+   "per_miner_tao": 0.003652,
+   "alpha_price": 0.002202088,
+   "share_of_network": 0.0016198774124140097
   },
   {
    "netuid": 45,
@@ -680,7 +864,11 @@
    "burn_tao": 0.000940251,
    "age_days": 832.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.251554,
+   "per_miner_tao": 0.001497,
+   "alpha_price": 0.001704301,
+   "share_of_network": 0.0012536893289923816
   },
   {
    "netuid": 105,
@@ -696,7 +884,11 @@
    "burn_tao": 0.002295419,
    "age_days": 387.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.545542,
+   "per_miner_tao": 0.003286,
+   "alpha_price": 0.003697649,
+   "share_of_network": 0.0027188603000435764
   },
   {
    "netuid": 22,
@@ -712,7 +904,11 @@
    "burn_tao": 0.004990951,
    "age_days": 1058.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.387536,
+   "per_miner_tao": 0.001621,
+   "alpha_price": 0.002636521,
+   "share_of_network": 0.001931393449519354
   },
   {
    "netuid": 88,
@@ -728,7 +924,11 @@
    "burn_tao": 0.01,
    "age_days": 601.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.330459,
+   "per_miner_tao": 0.005508,
+   "alpha_price": 0.002238941,
+   "share_of_network": 0.0016469343439956966
   },
   {
    "netuid": 13,
@@ -744,7 +944,11 @@
    "burn_tao": 0.012626322,
    "age_days": 1072.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.522009,
+   "per_miner_tao": 0.002184,
+   "alpha_price": 0.003543185,
+   "share_of_network": 0.002601577048816493
   },
   {
    "netuid": 11,
@@ -760,7 +964,11 @@
    "burn_tao": 0.02,
    "age_days": 932.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.135938,
+   "per_miner_tao": 0.378646,
+   "alpha_price": 0.007696014,
+   "share_of_network": 0.005661262985271345
   },
   {
    "netuid": 102,
@@ -776,7 +984,11 @@
    "burn_tao": 0.023645242,
    "age_days": 248.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.777654,
+   "per_miner_tao": 0.129609,
+   "alpha_price": 0.003395272,
+   "share_of_network": 0.0038756550142245464
   },
   {
    "netuid": 101,
@@ -792,7 +1004,11 @@
    "burn_tao": 0.024271271,
    "age_days": 576.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.43166,
+   "per_miner_tao": 0.001776,
+   "alpha_price": 0.002935126,
+   "share_of_network": 0.002151297676653329
   },
   {
    "netuid": 32,
@@ -808,7 +1024,11 @@
    "burn_tao": 0.02635953,
    "age_days": 988.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.329141,
+   "per_miner_tao": 0.001383,
+   "alpha_price": 0.002248317,
+   "share_of_network": 0.001640365724392701
   },
   {
    "netuid": 89,
@@ -824,7 +1044,11 @@
    "burn_tao": 0.028998809,
    "age_days": 599.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.269001,
+   "per_miner_tao": 0.008406,
+   "alpha_price": 0.002715068,
+   "share_of_network": 0.0013406413063925824
   },
   {
    "netuid": 49,
@@ -840,7 +1064,11 @@
    "burn_tao": 0.05,
    "age_days": 395.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.653254,
+   "per_miner_tao": 0.163314,
+   "alpha_price": 0.004425818,
+   "share_of_network": 0.0032556730122422595
   },
   {
    "netuid": 97,
@@ -856,7 +1084,11 @@
    "burn_tao": 0.05,
    "age_days": 263.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.182285,
+   "per_miner_tao": 0.545571,
+   "alpha_price": 0.009138938,
+   "share_of_network": 0.010876024302217971
   },
   {
    "netuid": 111,
@@ -872,7 +1104,11 @@
    "burn_tao": 0.058901733,
    "age_days": 557.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.830151,
+   "per_miner_tao": 0.207538,
+   "alpha_price": 0.003375506,
+   "share_of_network": 0.004137288415816702
   },
   {
    "netuid": 79,
@@ -888,7 +1124,11 @@
    "burn_tao": 0.066127122,
    "age_days": 618.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.412448,
+   "per_miner_tao": 0.001677,
+   "alpha_price": 0.002812927,
+   "share_of_network": 0.002055549330816643
   },
   {
    "netuid": 24,
@@ -898,13 +1138,17 @@
    "free_slots": 0,
    "max_slots": 1024,
    "registered": 1024,
-   "paid_miners": 942,
-   "top1_share": 0.0072,
+   "paid_miners": 957,
+   "top1_share": 0.0409,
    "emission": 0,
    "burn_tao": 0.1,
    "age_days": 984.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.452573,
+   "per_miner_tao": 0.001518,
+   "alpha_price": 0.012171402,
+   "share_of_network": 0.0072393015801078524
   },
   {
    "netuid": 41,
@@ -920,7 +1164,11 @@
    "burn_tao": 0.1,
    "age_days": 866.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.216035,
+   "per_miner_tao": 0.008161,
+   "alpha_price": 0.007506511,
+   "share_of_network": 0.006060448663830632
   },
   {
    "netuid": 46,
@@ -936,7 +1184,11 @@
    "burn_tao": 0.1,
    "age_days": 793.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.459482,
+   "per_miner_tao": 0.041771,
+   "alpha_price": 0.002076639,
+   "share_of_network": 0.0022899563523699784
   },
   {
    "netuid": 83,
@@ -952,7 +1204,11 @@
    "burn_tao": 0.1,
    "age_days": 610.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.878611,
+   "per_miner_tao": 0.003707,
+   "alpha_price": 0.005952632,
+   "share_of_network": 0.004378802305013339
   },
   {
    "netuid": 96,
@@ -968,7 +1224,11 @@
    "burn_tao": 0.1,
    "age_days": 269.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.492877,
+   "per_miner_tao": 0.035206,
+   "alpha_price": 0.002285898,
+   "share_of_network": 0.002456389623722056
   },
   {
    "netuid": 33,
@@ -984,7 +1244,11 @@
    "burn_tao": 0.110627379,
    "age_days": 928.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.389647,
+   "per_miner_tao": 0.001571,
+   "alpha_price": 0.002639883,
+   "share_of_network": 0.0019419142051960794
   },
   {
    "netuid": 61,
@@ -1000,7 +1264,11 @@
    "burn_tao": 0.116708721,
    "age_days": 718.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.651373,
+   "per_miner_tao": 0.093053,
+   "alpha_price": 0.004413072,
+   "share_of_network": 0.00324629852554026
   },
   {
    "netuid": 15,
@@ -1016,7 +1284,11 @@
    "burn_tao": 0.124926581,
    "age_days": 314.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.205788,
+   "per_miner_tao": 0.029024,
+   "alpha_price": 0.014944494,
+   "share_of_network": 0.010993158040100526
   },
   {
    "netuid": 123,
@@ -1032,7 +1304,11 @@
    "burn_tao": 0.15,
    "age_days": 532.7,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.366738,
+   "per_miner_tao": 0.001467,
+   "alpha_price": 0.001551421,
+   "share_of_network": 0.0018277408315352094
   },
   {
    "netuid": 28,
@@ -1048,7 +1324,11 @@
    "burn_tao": 0.1973,
    "age_days": 659.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 5.997274,
+   "per_miner_tao": 0.047978,
+   "alpha_price": 0.023292075,
+   "share_of_network": 0.029889083126658517
   },
   {
    "netuid": 6,
@@ -1064,7 +1344,11 @@
    "burn_tao": 0.2,
    "age_days": 890.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.276457,
+   "per_miner_tao": 0.001819,
+   "alpha_price": 0.001873005,
+   "share_of_network": 0.0013778003562863116
   },
   {
    "netuid": 5,
@@ -1080,7 +1364,11 @@
    "burn_tao": 0.262238171,
    "age_days": 991.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.757718,
+   "per_miner_tao": 0.007293,
+   "alpha_price": 0.01190859,
+   "share_of_network": 0.008760076563989565
   },
   {
    "netuid": 31,
@@ -1096,7 +1384,11 @@
    "burn_tao": 0.272643899,
    "age_days": 341.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.619772,
+   "per_miner_tao": 0.00254,
+   "alpha_price": 0.004216472,
+   "share_of_network": 0.0030888061521910457
   },
   {
    "netuid": 7,
@@ -1112,7 +1404,11 @@
    "burn_tao": 0.302151203,
    "age_days": 8.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.605429,
+   "per_miner_tao": 0.017807,
+   "alpha_price": 0.004737319,
+   "share_of_network": 0.0030173238221714964
   },
   {
    "netuid": 34,
@@ -1128,7 +1424,11 @@
    "burn_tao": 0.5,
    "age_days": 852.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.705949,
+   "per_miner_tao": 0.852975,
+   "alpha_price": 0.011557858,
+   "share_of_network": 0.008502071352891325
   },
   {
    "netuid": 51,
@@ -1144,7 +1444,11 @@
    "burn_tao": 0.5,
    "age_days": 786.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 18.628729,
+   "per_miner_tao": 0.262376,
+   "alpha_price": 0.113756536,
+   "share_of_network": 0.09284145257078369
   },
   {
    "netuid": 92,
@@ -1160,7 +1464,11 @@
    "burn_tao": 0.5,
    "age_days": 53.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 4.428968,
+   "per_miner_tao": 0.02041,
+   "alpha_price": 0.018146474,
+   "share_of_network": 0.022072993949802947
   },
   {
    "netuid": 114,
@@ -1176,7 +1484,11 @@
    "burn_tao": 0.5,
    "age_days": 321.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.927922,
+   "per_miner_tao": 0.137709,
+   "alpha_price": 0.017001075,
+   "share_of_network": 0.009608335540399478
   },
   {
    "netuid": 124,
@@ -1192,7 +1504,11 @@
    "burn_tao": 0.5,
    "age_days": 530.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.067325,
+   "per_miner_tao": 0.106733,
+   "alpha_price": 0.0072312,
+   "share_of_network": 0.005319311014997948
   },
   {
    "netuid": 38,
@@ -1208,7 +1524,11 @@
    "burn_tao": 0.74,
    "age_days": 325.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.275504,
+   "per_miner_tao": 0.22755,
+   "alpha_price": 0.003854152,
+   "share_of_network": 0.011340607117674458
   },
   {
    "netuid": 50,
@@ -1224,7 +1544,11 @@
    "burn_tao": 0.8,
    "age_days": 675.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.724067,
+   "per_miner_tao": 0.00883,
+   "alpha_price": 0.004905614,
+   "share_of_network": 0.0036085892944478196
   },
   {
    "netuid": 107,
@@ -1240,7 +1564,11 @@
    "burn_tao": 0.99,
    "age_days": 301.7,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.432385,
+   "per_miner_tao": 0.121619,
+   "alpha_price": 0.02034538,
+   "share_of_network": 0.012122467217778824
   },
   {
    "netuid": 18,
@@ -1256,7 +1584,31 @@
    "burn_tao": 0.99999999,
    "age_days": 1114.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.983416,
+   "per_miner_tao": 0.060104,
+   "alpha_price": 0.00268754,
+   "share_of_network": 0.009884905325110131
+  },
+  {
+   "netuid": 3,
+   "name": "Teutonic",
+   "stage": "listed",
+   "state": "full-paying",
+   "free_slots": 0,
+   "max_slots": 256,
+   "registered": 256,
+   "paid_miners": 4,
+   "top1_share": 0.4,
+   "emission": 0,
+   "burn_tao": 0.999999999,
+   "age_days": 758.9,
+   "sampled": "2026-12-02",
+   "enterable": false,
+   "miner_tao": 2.246099,
+   "per_miner_tao": 0.561525,
+   "alpha_price": 0.017331012,
+   "share_of_network": 0.011194059121144802
   },
   {
    "netuid": 19,
@@ -1272,7 +1624,11 @@
    "burn_tao": 0.999999999,
    "age_days": 1065.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 22.517793,
+   "per_miner_tao": 0.608589,
+   "alpha_price": 0.007627936,
+   "share_of_network": 0.11222368476175831
   },
   {
    "netuid": 75,
@@ -1288,7 +1644,11 @@
    "burn_tao": 0.999999999,
    "age_days": 628.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.569735,
+   "per_miner_tao": 0.059761,
+   "alpha_price": 0.017455972,
+   "share_of_network": 0.012806989146816342
   },
   {
    "netuid": 9,
@@ -1304,7 +1664,11 @@
    "burn_tao": 0.0005,
    "age_days": 1130.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 3.58245,
+   "per_miner_tao": 1.791225,
+   "alpha_price": 0.024271207,
+   "share_of_network": 0.017854136036989106
   },
   {
    "netuid": 17,
@@ -1320,7 +1684,11 @@
    "burn_tao": 0.0005,
    "age_days": 943.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.843476,
+   "per_miner_tao": 0.843476,
+   "alpha_price": 0.005714575,
+   "share_of_network": 0.0042036972596785505
   },
   {
    "netuid": 71,
@@ -1336,7 +1704,11 @@
    "burn_tao": 0.0005,
    "age_days": 636.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.520777,
+   "per_miner_tao": 0.260388,
+   "alpha_price": 0.002250958,
+   "share_of_network": 0.0025954370341344825
   },
   {
    "netuid": 121,
@@ -1352,7 +1724,11 @@
    "burn_tao": 0.0005,
    "age_days": 536.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.847676,
+   "per_miner_tao": 0.423838,
+   "alpha_price": 0.003171306,
+   "share_of_network": 0.004224629127912679
   },
   {
    "netuid": 55,
@@ -1368,7 +1744,11 @@
    "burn_tao": 0.00427584,
    "age_days": 684.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.243903,
+   "per_miner_tao": 0.243903,
+   "alpha_price": 0.001652448,
+   "share_of_network": 0.0012155584423592107
   },
   {
    "netuid": 68,
@@ -1384,7 +1764,11 @@
    "burn_tao": 0.025738701,
    "age_days": 646.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.001804,
+   "per_miner_tao": 1.001804,
+   "alpha_price": 0.014740455,
+   "share_of_network": 0.004992768886767389
   },
   {
    "netuid": 98,
@@ -1400,7 +1784,11 @@
    "burn_tao": 0.05,
    "age_days": 581.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.175675,
+   "per_miner_tao": 0.175675,
+   "alpha_price": 0.001456677,
+   "share_of_network": 0.0008755252266739414
   },
   {
    "netuid": 86,
@@ -1416,7 +1804,11 @@
    "burn_tao": 0.099999999,
    "age_days": 47.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.11125,
+   "per_miner_tao": 0.11125,
+   "alpha_price": 0.00075372,
+   "share_of_network": 0.0005544453192968605
   },
   {
    "netuid": 43,
@@ -1432,7 +1824,11 @@
    "burn_tao": 0.1,
    "age_days": 864.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.56666,
+   "per_miner_tao": 0.094443,
+   "alpha_price": 0.003839137,
+   "share_of_network": 0.002824107727036036
   },
   {
    "netuid": 91,
@@ -1448,7 +1844,11 @@
    "burn_tao": 0.1,
    "age_days": 277.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.543499,
+   "per_miner_tao": 0.271749,
+   "alpha_price": 0.002771636,
+   "share_of_network": 0.002708678441281118
   },
   {
    "netuid": 99,
@@ -1464,7 +1864,11 @@
    "burn_tao": 0.5,
    "age_days": 25.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.99095,
+   "per_miner_tao": 0.995475,
+   "alpha_price": 0.009781472,
+   "share_of_network": 0.009922453109699636
   },
   {
    "netuid": 120,
@@ -1480,7 +1884,11 @@
    "burn_tao": 0.811741107,
    "age_days": 539.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 5.146205,
+   "per_miner_tao": 5.146205,
+   "alpha_price": 0.038737738,
+   "share_of_network": 0.025647544039479553
   },
   {
    "netuid": 16,
@@ -1496,23 +1904,11 @@
    "burn_tao": 0.999999,
    "age_days": 32.9,
    "sampled": "2026-12-02",
-   "enterable": false
-  },
-  {
-   "netuid": 1,
-   "name": "Apex",
-   "stage": "void",
-   "state": "idle",
-   "free_slots": 0,
-   "max_slots": 256,
-   "registered": 256,
-   "paid_miners": 0,
-   "top1_share": 0.0,
-   "emission": 0,
-   "burn_tao": 0.0005,
-   "age_days": 1129.5,
-   "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.139451,
+   "per_miner_tao": 0.139451,
+   "alpha_price": 0.000944785,
+   "share_of_network": 0.0006949928469327326
   },
   {
    "netuid": 2,
@@ -1528,7 +1924,11 @@
    "burn_tao": 0.0005,
    "age_days": 957.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.767683,
+   "per_miner_tao": 0.767683,
+   "alpha_price": 0.003033909,
+   "share_of_network": 0.0038259617622810947
   },
   {
    "netuid": 10,
@@ -1544,7 +1944,11 @@
    "burn_tao": 0.0005,
    "age_days": 938.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.557873,
+   "per_miner_tao": 0.557873,
+   "alpha_price": 0.003177,
+   "share_of_network": 0.002780315268423348
   },
   {
    "netuid": 27,
@@ -1560,7 +1964,11 @@
    "burn_tao": 0.0005,
    "age_days": 1097.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.24799,
+   "per_miner_tao": 0.24799,
+   "alpha_price": 0.001680138,
+   "share_of_network": 0.0012359271436622782
   },
   {
    "netuid": 29,
@@ -1576,7 +1984,11 @@
    "burn_tao": 0.0005,
    "age_days": 868.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.297287,
+   "per_miner_tao": 0.297287,
+   "alpha_price": 0.002014126,
+   "share_of_network": 0.001481612455171288
   },
   {
    "netuid": 48,
@@ -1592,7 +2004,11 @@
    "burn_tao": 0.0005,
    "age_days": 801.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.179492,
+   "per_miner_tao": 0.393164,
+   "alpha_price": 0.007991094,
+   "share_of_network": 0.005878326458859259
   },
   {
    "netuid": 59,
@@ -1608,7 +2024,11 @@
    "burn_tao": 0.0005,
    "age_days": 96.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.461285,
+   "per_miner_tao": 0.461285,
+   "alpha_price": 0.003824918,
+   "share_of_network": 0.002298942104376201
   },
   {
    "netuid": 60,
@@ -1624,7 +2044,11 @@
    "burn_tao": 0.0005,
    "age_days": 671.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.337965,
+   "per_miner_tao": 0.112655,
+   "alpha_price": 0.002289721,
+   "share_of_network": 0.001684342582796975
   },
   {
    "netuid": 69,
@@ -1640,7 +2064,11 @@
    "burn_tao": 0.0005,
    "age_days": 207.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.932281,
+   "per_miner_tao": 0.932281,
+   "alpha_price": 0.004114889,
+   "share_of_network": 0.0046462816783765975
   },
   {
    "netuid": 70,
@@ -1656,7 +2084,11 @@
    "burn_tao": 0.0005,
    "age_days": 36.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.190257,
+   "per_miner_tao": 0.190257,
+   "alpha_price": 0.001823512,
+   "share_of_network": 0.0009481986796715758
   },
   {
    "netuid": 72,
@@ -1672,7 +2104,11 @@
    "burn_tao": 0.0005,
    "age_days": 634.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.220371,
+   "per_miner_tao": 0.220371,
+   "alpha_price": 0.001565692,
+   "share_of_network": 0.0010982801749102784
   },
   {
    "netuid": 85,
@@ -1688,7 +2124,11 @@
    "burn_tao": 0.0005,
    "age_days": 607.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.915599,
+   "per_miner_tao": 0.457799,
+   "alpha_price": 0.003136535,
+   "share_of_network": 0.004563142291261899
   },
   {
    "netuid": 94,
@@ -1704,7 +2144,11 @@
    "burn_tao": 0.0005,
    "age_days": 370.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.554969,
+   "per_miner_tao": 0.18499,
+   "alpha_price": 0.003653642,
+   "share_of_network": 0.0027658423766728935
   },
   {
    "netuid": 95,
@@ -1720,7 +2164,11 @@
    "burn_tao": 0.0005,
    "age_days": 587.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 2.808677,
+   "per_miner_tao": 2.808677,
+   "alpha_price": 0.019028872,
+   "share_of_network": 0.013997823065768524
   },
   {
    "netuid": 100,
@@ -1736,7 +2184,11 @@
    "burn_tao": 0.0005,
    "age_days": 407.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.479754,
+   "per_miner_tao": 0.479754,
+   "alpha_price": 0.002422212,
+   "share_of_network": 0.002390987503046706
   },
   {
    "netuid": 103,
@@ -1752,7 +2204,11 @@
    "burn_tao": 0.0005,
    "age_days": 42.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.196903,
+   "per_miner_tao": 0.039381,
+   "alpha_price": 0.001458541,
+   "share_of_network": 0.0009813208692630087
   },
   {
    "netuid": 110,
@@ -1768,7 +2224,11 @@
    "burn_tao": 0.0005,
    "age_days": 558.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 3.327648,
+   "per_miner_tao": 3.327648,
+   "alpha_price": 0.022544912,
+   "share_of_network": 0.016584259396562332
   },
   {
    "netuid": 115,
@@ -1784,7 +2244,11 @@
    "burn_tao": 0.0005,
    "age_days": 548.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.217838,
+   "per_miner_tao": 0.217838,
+   "alpha_price": 0.001806287,
+   "share_of_network": 0.0010856562648538382
   },
   {
    "netuid": 119,
@@ -1800,7 +2264,11 @@
    "burn_tao": 0.0005,
    "age_days": 540.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.22563,
+   "per_miner_tao": 0.22563,
+   "alpha_price": 0.00173199,
+   "share_of_network": 0.0011244898642062979
   },
   {
    "netuid": 122,
@@ -1816,7 +2284,11 @@
    "burn_tao": 0.0005,
    "age_days": 193.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.496674,
+   "per_miner_tao": 0.124168,
+   "alpha_price": 0.002341164,
+   "share_of_network": 0.0024753130293613387
   },
   {
    "netuid": 128,
@@ -1832,7 +2304,11 @@
    "burn_tao": 0.0005,
    "age_days": 524.2,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.429885,
+   "per_miner_tao": 0.047765,
+   "alpha_price": 0.002912482,
+   "share_of_network": 0.002142451470435334
   },
   {
    "netuid": 87,
@@ -1848,7 +2324,11 @@
    "burn_tao": 0.001,
    "age_days": 336.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.335524,
+   "per_miner_tao": 0.335524,
+   "alpha_price": 0.002273201,
+   "share_of_network": 0.0016721771803304255
   },
   {
    "netuid": 93,
@@ -1864,7 +2344,11 @@
    "burn_tao": 0.005,
    "age_days": 591.6,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.406297,
+   "per_miner_tao": 1.406297,
+   "alpha_price": 0.013991452,
+   "share_of_network": 0.007008672262392962
   },
   {
    "netuid": 44,
@@ -1880,7 +2364,11 @@
    "burn_tao": 0.05,
    "age_days": 844.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.0,
+   "per_miner_tao": 0.0,
+   "alpha_price": 0.026322365,
+   "share_of_network": 0.0
   },
   {
    "netuid": 108,
@@ -1896,7 +2384,11 @@
    "burn_tao": 0.05,
    "age_days": 72.0,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.548223,
+   "per_miner_tao": 0.548223,
+   "alpha_price": 0.002297452,
+   "share_of_network": 0.002732221809266362
   },
   {
    "netuid": 21,
@@ -1912,7 +2404,11 @@
    "burn_tao": 0.1,
    "age_days": 899.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.364642,
+   "per_miner_tao": 0.018232,
+   "alpha_price": 0.002470461,
+   "share_of_network": 0.001817294832530749
   },
   {
    "netuid": 23,
@@ -1928,7 +2424,11 @@
    "burn_tao": 0.1,
    "age_days": 1050.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.935094,
+   "per_miner_tao": 0.935094,
+   "alpha_price": 0.004800624,
+   "share_of_network": 0.004660301046315312
   },
   {
    "netuid": 74,
@@ -1944,7 +2444,11 @@
    "burn_tao": 0.15,
    "age_days": 631.1,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.604219,
+   "per_miner_tao": 0.604219,
+   "alpha_price": 0.00335677,
+   "share_of_network": 0.0030112934506088067
   },
   {
    "netuid": 20,
@@ -1960,7 +2464,11 @@
    "burn_tao": 0.2,
    "age_days": 1063.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.20459,
+   "per_miner_tao": 0.20459,
+   "alpha_price": 0.001696438,
+   "share_of_network": 0.0010196311719096152
   },
   {
    "netuid": 65,
@@ -1976,7 +2484,11 @@
    "burn_tao": 0.2,
    "age_days": 649.9,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.435603,
+   "per_miner_tao": 0.217801,
+   "alpha_price": 0.002055711,
+   "share_of_network": 0.0021709487139026547
   },
   {
    "netuid": 126,
@@ -1992,7 +2504,11 @@
    "burn_tao": 0.2,
    "age_days": 292.3,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.481303,
+   "per_miner_tao": 0.481303,
+   "alpha_price": 0.003260842,
+   "share_of_network": 0.0023987073754025787
   },
   {
    "netuid": 73,
@@ -2008,7 +2524,11 @@
    "burn_tao": 0.5,
    "age_days": 620.8,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.228512,
+   "per_miner_tao": 0.228512,
+   "alpha_price": 0.001894796,
+   "share_of_network": 0.001138853112837431
   },
   {
    "netuid": 104,
@@ -2024,7 +2544,11 @@
    "burn_tao": 0.5,
    "age_days": 569.7,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.610228,
+   "per_miner_tao": 0.610228,
+   "alpha_price": 0.004568337,
+   "share_of_network": 0.003041240973518064
   },
   {
    "netuid": 40,
@@ -2040,7 +2564,11 @@
    "burn_tao": 0.99,
    "age_days": 169.5,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.205556,
+   "per_miner_tao": 0.205556,
+   "alpha_price": 0.001392649,
+   "share_of_network": 0.0010244455016034648
   },
   {
    "netuid": 112,
@@ -2056,23 +2584,11 @@
    "burn_tao": 0.99,
    "age_days": 555.1,
    "sampled": "2026-12-02",
-   "enterable": false
-  },
-  {
-   "netuid": 3,
-   "name": "Teutonic",
-   "stage": "void",
-   "state": "idle",
-   "free_slots": 0,
-   "max_slots": 256,
-   "registered": 256,
-   "paid_miners": 0,
-   "top1_share": 0.0,
-   "emission": 0,
-   "burn_tao": 0.999999999,
-   "age_days": 758.9,
-   "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 1.355238,
+   "per_miner_tao": 1.355238,
+   "alpha_price": 0.009181779,
+   "share_of_network": 0.006754205533781921
   },
   {
    "netuid": 52,
@@ -2088,7 +2604,12 @@
    "burn_tao": 0.999999999,
    "age_days": 783.4,
    "sampled": "2026-12-02",
-   "enterable": false
+   "enterable": false,
+   "miner_tao": 0.83508,
+   "per_miner_tao": 0.83508,
+   "alpha_price": 0.005657694,
+   "share_of_network": 0.004161853458322897
   }
- ]
+ ],
+ "network_total_tao": 200.65
 }
