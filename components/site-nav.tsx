@@ -61,13 +61,13 @@ const items: Destination[] = [
       },
       {
         label: "Command reference",
-        href: "/docs/cli",
-        blurb: "The thirteen commands, their exit codes and what they mean",
+        href: "/tools/cli",
+        blurb: "The five commands you will type, plus all thirteen",
       },
       {
         label: "GitHub Action",
-        href: "/docs/ci",
-        blurb: "Run the harness in CI and write the report into the job summary",
+        href: "/tools/ci",
+        blurb: "Paste a workflow, fail the build on a regression",
       },
     ],
   },

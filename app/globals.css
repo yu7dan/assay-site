@@ -3687,3 +3687,156 @@ body {
   line-height: 1.45;
   color: #6b675f;
 }
+
+/* ── tools pages ────────────────────────────────────────────────────────────
+   These pages exist to be copied from. The type is mono where a reader will
+   quote it and sans where they will read it, and the copy control sits in the
+   block it copies rather than floating above it. */
+.copyblock {
+  margin-top: 16px;
+  border: 1px solid var(--line, #e2ded5);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.copyblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--line, #e2ded5);
+  background: #fbfaf7;
+}
+.copyblock-caption {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: #6b675f;
+}
+.copyblock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line, #e2ded5);
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: #17172a;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.copyblock-btn:hover { background: #f6f4ef; border-color: #d6d1c6; }
+.copyblock-body {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #1b1a17;
+  overflow-x: auto;
+}
+.copyblock-body .cm { color: #6b675f; }
+
+.tool-hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b675f;
+}
+.tool-lede {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3d3a34;
+  max-width: 68ch;
+}
+.tool-cmds { display: flex; flex-direction: column; margin-top: 18px; }
+.tool-cmd {
+  padding: 14px 0;
+  border-top: 1px solid var(--line, #e2ded5);
+}
+.tool-cmd:first-child { border-top: none; }
+.tool-cmd code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  color: #e44a0a;
+  background: #fdf4ee;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.tool-cmd p {
+  margin: 7px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #6b675f;
+}
+
+.tool-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13.5px; }
+.tool-table td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--line, #e2ded5);
+  vertical-align: baseline;
+}
+.tool-table-dense td { padding: 7px 10px 7px 0; font-size: 13px; }
+.tool-table code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  color: #1b1a17;
+}
+.tool-table .num { text-align: right; white-space: nowrap; padding-right: 16px; }
+.tool-table .dim { color: #6b675f; }
+.tool-exit {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.tool-exit-ok { background: #e7f5ea; color: #1a6b2b; }
+.tool-exit-warn { background: #fdf3d8; color: #7a5b00; }
+
+.tool-list { margin: 16px 0 0; padding-left: 0; list-style: none; }
+.tool-list li {
+  position: relative;
+  padding: 12px 0 12px 20px;
+  border-top: 1px solid var(--line, #e2ded5);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3d3a34;
+}
+.tool-list li:first-child { border-top: none; }
+.tool-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 20px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e44a0a;
+}
+.tool-list code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  background: #f0efe9;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.tool-close {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #6b675f;
+}
+.tool-close code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  background: #f0efe9;
+  padding: 1px 5px;
+  border-radius: 4px;
+}

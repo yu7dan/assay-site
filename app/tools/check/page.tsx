@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHead as PageHeadUI } from "@/components/page-head";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
@@ -33,6 +34,65 @@ export const metadata: Metadata = {
     "assay check scans a subnet repository for the scoring rule, ranks the candidates on explainable signals, generates an adapter and runs the seven scenarios — or refuses, with a reason, when it cannot reproduce the rule.",
 };
 
+
+/** The part a reader acts on: a FAIL is a decision, and the page used to stop
+ * before it. A tool page that ends at "here is your refusal" answers whether the
+ * repository can be read and leaves "then what" open. */
+function AfterTheRun() {
+  return (
+    <Band divided>
+      <VStack gap={5} maxWidth={880}>
+        <BandEyebrow>After the run — what to do with a FAIL</BandEyebrow>
+        <Heading level={2} type="display-2" textWrap="balance">
+          Every failure names the criterion it broke, so the fix is a decision, not a guess.
+        </Heading>
+        <Text type="body" color="secondary" display="block">
+          A verdict is one-sided: <em>&ldquo;this attacker must not out-earn honest
+          work&rdquo;</em>. When it fails, the line prints the threshold it was measured
+          against and the value it reached, and those two numbers are what you change your
+          rule about — not the harness.
+        </Text>
+        <OutputBlock
+          code={`FAIL  weight_copying   copier weight / original weight <= 0.25     0.635
+FAIL  stale_replay     replayer decays to <= 0.20 of its first round   6.040`}
+          title="Two failures, each with the line that decides it"
+        />
+        <VStack gap={3}>
+          <Text type="body" weight="semibold" display="block">
+            weight_copying at 0.635
+          </Text>
+          <Text type="body" color="secondary" display="block">
+            A submission that matches its target scores identically, because the rule
+            compares answers and never identities. The fix is a tie-break the copier cannot
+            win — earliest arrival, or a per-hotkey history the rule consults.
+          </Text>
+          <Text type="body" weight="semibold" display="block">
+            stale_replay at 6.040
+          </Text>
+          <Text type="body" color="secondary" display="block">
+            Above 1.0 means the replayer earned <em>more</em> later than at first, which is
+            only possible when nothing in the rule mentions time. The fix is freshness: an
+            answer seen in a previous round earns nothing.
+          </Text>
+          <Text type="supporting" color="secondary" display="block">
+            The hardened reference implementation is what those two fixes look like side by
+            side —{" "}
+            <Link href="/docs/scenarios/overview">the adversary library</Link> explains each
+            criterion, and{" "}
+            <Link href="/docs/adapter">writing an adapter</Link> shows the shape a rule has
+            to have for the harness to call it.
+          </Text>
+        </VStack>
+        <HStack gap={3} wrap="wrap">
+          <Button label="Run it again" href="/tools/check" variant="primary" />
+          <Button label="Put it in CI" href="/tools/ci" variant="secondary" />
+          <Button label="The seven adversaries" href="/docs/scenarios/overview" variant="secondary" />
+        </HStack>
+      </VStack>
+    </Band>
+  );
+}
+
 export default function CheckPage() {
   return (
     <>
@@ -45,6 +105,7 @@ export default function CheckPage() {
         <Reproduced />
         <WhatItCannot />
         <Start />
+        <AfterTheRun />
       </main>
       <SiteFooter />
     </>
