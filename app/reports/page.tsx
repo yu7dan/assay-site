@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -24,6 +24,9 @@ type Entry = {
   date: string;
   kind: "network" | "structure";
   size: number;
+  /** The CSV's column dictionary, when one was generated beside it. A file
+   * whose columns are undefined is a file only its author can read. */
+  legend?: string;
 };
 
 /** The raw series, newest first. A report is an interpretation; this is what it
@@ -41,12 +44,16 @@ function series(): Entry[] {
     .map((file) => {
       const slug = file.replace(/\.csv$/, "");
       const date = slug.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? "";
+      const legend = `${slug}.columns.md`;
       return {
         slug: `${slug}.csv`,
         date,
         kind: "structure" as const,
         title: `Observation series — ${date}`,
         size: statSync(join(dir, file)).size,
+        // Only link it if the file is actually on disk: a dead link is a worse
+        // answer than no link, and this directory is populated by hand.
+        legend: existsSync(join(dir, legend)) ? legend : undefined,
       };
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -299,6 +306,11 @@ export default function ReportsIndex() {
                   <Link href={`/reports/${r.slug}`} className="report-link">
                     {r.title}
                   </Link>
+                  {r.legend && (
+                    <Link href={`/reports/${r.legend}`} className="report-meta">
+                      columns
+                    </Link>
+                  )}
                   <span className="report-meta">
                     {(r.size / 1024).toFixed(0)} KB
                   </span>
