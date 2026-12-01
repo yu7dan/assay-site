@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default function CheckPage() {
   return (
     <>
-      <SiteNav current="/check" />
+      <SiteNav current="/tools/check" />
       <main>
         <PageHeadBlock />
         <HowItRuns />

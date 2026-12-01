@@ -89,7 +89,7 @@ const freeAndPaying = rows.filter((r) => r.enterable).length;
 export default function Network() {
   return (
     <>
-      <SiteNav current="/network" />
+      <SiteNav current="/subnets" />
       <main>
         <Band gap={4} measure={1000}>
           <PageHead

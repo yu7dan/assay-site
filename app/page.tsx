@@ -187,19 +187,19 @@ function SurfacesBlock() {
       <FrozenPanel
         panels={[
           {
-            kicker: "/data",
+            kicker: "/subnets/supply",
             title: "Structure, over time",
             body: "Why one subnet pays seven miners and another pays two hundred and thirty-nine — and whether that is widening or narrowing.",
             points: ["assay scan", "assay rate", "assay history"],
-            href: "/data",
+            href: "/subnets/supply",
             cta: "Open the observation surface",
           },
           {
-            kicker: "/check",
+            kicker: "/tools/check",
             title: "Point it at your repo",
             body: "Finds the scoring rule, generates an adapter, runs the seven scenarios. When the rule cannot be reproduced, it says so instead of scoring it.",
             points: ["assay check .", "assay check --install", "exit 0 / 1 / 3 / 4"],
-            href: "/check",
+            href: "/tools/check",
             cta: "Open the repository surface",
           },
           {
@@ -582,7 +582,7 @@ function Snapshots() {
             where to investigate; it does not accuse anyone.
           </Text>
           <HStack gap={3} wrap="wrap">
-            <Button label="The observation surface" href="/data" variant="primary" size="sm" />
+            <Button label="The observation surface" href="/subnets/supply" variant="primary" size="sm" />
             <Button
               label="Command reference"
               href="/docs/cli"
@@ -656,7 +656,7 @@ function Surfaces() {
       </VStack>
 
       <Grid columns={{ minWidth: 380 }} gap={5}>
-        <ClickableCard href="/data" label="Data — the observation surface" padding={6} elevation="low">
+        <ClickableCard href="/subnets/supply" label="Data — the observation surface" padding={6} elevation="low">
           <VStack gap={3}>
             <BandEyebrow>/data</BandEyebrow>
             <Heading level={3}>Structure, over time</Heading>
@@ -676,7 +676,7 @@ function Surfaces() {
           </VStack>
         </ClickableCard>
 
-        <ClickableCard href="/check" label="Check — point it at a repo" padding={6} elevation="low">
+        <ClickableCard href="/tools/check" label="Check — point it at a repo" padding={6} elevation="low">
           <VStack gap={3}>
             <BandEyebrow>/check</BandEyebrow>
             <Heading level={3}>Point it at your repo</Heading>

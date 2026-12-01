@@ -20,8 +20,8 @@ import { ASSAY_VERSION } from "@/lib/version";
  * a wall, and a footer's job is to close the page, not to shout at it.
  */
 const PRODUCT = [
-  { label: "Data — scan, rate, history", href: "/data" },
-  { label: "Check — point it at a repo", href: "/check" },
+  { label: "Data — scan, rate, history", href: "/subnets/supply" },
+  { label: "Check — point it at a repo", href: "/tools/check" },
   { label: "Reports — dated measurements", href: "/reports" },
   { label: "Documentation", href: "/docs" },
 ];

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 export default function DataPage() {
   return (
     <>
-      <SiteNav current="/data" />
+      <SiteNav current="/subnets/supply" />
       <main>
         <PageHeadBlock />
         <WhatAScanReads />

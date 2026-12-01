@@ -159,7 +159,7 @@ export default function Roadmap() {
           <p className="road-close">
             The order is fixed; the timing is not. A stage moves to “shipped” when
             its test passes, not when a date arrives — and the{" "}
-            <Link href="/data">network page</Link> is where that test is visible.
+            <Link href="/subnets/supply">network page</Link> is where that test is visible.
           </p>
         </Band>
       </main>
