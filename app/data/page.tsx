@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead as PageHeadUI } from "@/components/page-head";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -37,7 +38,7 @@ export default function DataPage() {
     <>
       <SiteNav current="/data" />
       <main>
-        <PageHead />
+        <PageHeadBlock />
         <WhatAScanReads />
         <Snapshot />
         <Direction />
@@ -52,29 +53,35 @@ export default function DataPage() {
 
 /* ------------------------------------------------------------------ head --- */
 
-function PageHead() {
+function PageHeadBlock() {
   return (
     <Section paddingInline={6} paddingBlock={8} dividers={["bottom"]}>
-      <VStack gap={5} className="mx-auto w-full max-w-6xl">
-        <Eyebrow>assay scan · assay rate · assay history</Eyebrow>
-        <VStack gap={4} maxWidth={900}>
-          <Heading level={1} type="display-1" textWrap="balance">
-            What a subnet&apos;s supply looks like.
-          </Heading>
-          <Text type="large" color="secondary" display="block">
-            A subnet&apos;s incentive mechanism decides not only who gets paid but how many
-            miners there are to pay. These three commands read that shape off the chain and
-            write it down: how many miners earn anything, how much of the reward the largest
-            one takes, and whether that is changing.
-          </Text>
-        </VStack>
-        <HStack gap={4} wrap="wrap" className="font-mono text-2xs uppercase tracking-widest text-secondary">
-          <span>24 subnets read · 2026-11-28</span>
-          <span aria-hidden="true">·</span>
-          <span>structural only</span>
-          <span aria-hidden="true">·</span>
-          <span>no forecast</span>
-        </HStack>
+      <VStack className="mx-auto w-full max-w-5xl">
+        <PageHeadUI
+          crumb="Data"
+          kicker="assay scan · assay rate · assay history"
+          title="What a subnet's supply looks like."
+          lede={
+            <>
+              <p>
+                A subnet&apos;s incentive mechanism decides not only who gets paid but how
+                many miners there are to pay. These three commands read that shape off the
+                chain and write it down.
+              </p>
+              <p>
+                How many miners earn anything, how much of the reward the largest one
+                takes, and whether that is changing. Structural only — no forecast, and
+                nothing here is a price signal.
+              </p>
+            </>
+          }
+          links={[
+            { label: "assay scan", href: "/docs/cli" },
+            { label: "assay rate", href: "/docs/cli" },
+            { label: "assay history", href: "/docs/cli" },
+            { label: "Full network snapshot", href: "/reports/network-2026-12-01" },
+          ]}
+        />
       </VStack>
     </Section>
   );

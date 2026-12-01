@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead as PageHeadUI } from "@/components/page-head";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -37,7 +38,7 @@ export default function CheckPage() {
     <>
       <SiteNav current="/check" />
       <main>
-        <PageHead />
+        <PageHeadBlock />
         <HowItRuns />
         <Exits />
         <Refusals />
@@ -52,29 +53,36 @@ export default function CheckPage() {
 
 /* ------------------------------------------------------------------ head --- */
 
-function PageHead() {
+function PageHeadBlock() {
   return (
     <Section paddingInline={6} paddingBlock={8} dividers={["bottom"]}>
-      <VStack gap={5} className="mx-auto w-full max-w-6xl">
-        <Eyebrow>assay check</Eyebrow>
-        <VStack gap={4} maxWidth={900}>
-          <Heading level={1} type="display-1" textWrap="balance">
-            Point it at your repo.
-          </Heading>
-          <Prose type="large">
-            Writing an adapter is small work for someone who already believes their mechanism
-            is worth testing, and enormous for someone merely curious. `assay check` closes
-            that gap: it finds the scoring rule in a repository, generates an adapter that
-            calls it, and runs the seven scenarios.
-          </Prose>
-        </VStack>
-        <VStack gap={3} maxWidth={820}>
-          <OutputBlock
-            code={`$ git clone https://github.com/your-org/your-subnet && cd your-subnet
-$ assay check .              # a whole repo
-$ assay check hparams/rewards.py   # or the one file you already suspect`}
-          />
-        </VStack>
+      <VStack className="mx-auto w-full max-w-5xl">
+        <PageHeadUI
+          crumb="Check"
+          kicker="assay check"
+          title="Point it at your repo."
+          lede={
+            <>
+              <p>
+                Writing an adapter is small work for someone who already believes their
+                mechanism is worth testing, and enormous for someone merely curious.
+                <code> assay check </code>
+                closes that gap: it finds the scoring rule in a repository, generates an
+                adapter that calls it, and runs the seven scenarios.
+              </p>
+              <p>
+                When the rule cannot be reproduced it says so, and writes a scaffold with
+                the real signature and one TODO per argument it could not supply. A
+                refusal is a result.
+              </p>
+            </>
+          }
+          links={[
+            { label: "How a refusal looks", href: "/docs/check" },
+            { label: "Environments", href: "/docs/environments" },
+            { label: "Command reference", href: "/docs/cli" },
+          ]}
+        />
       </VStack>
     </Section>
   );

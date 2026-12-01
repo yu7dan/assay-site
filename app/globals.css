@@ -3088,3 +3088,16 @@ body {
     color: #b3261e;
   }
 }
+
+/* A page head is followed immediately by its first content band. Both carry 64px
+   of block padding, so the seam gets 128px and the heading floats away from what
+   it introduces. The head keeps its bottom half; the next band keeps half of its
+   top. */
+.astryx-section:has(.page-head) + .astryx-section,
+.astryx-section:has(.page-head) + .band-wrap > .astryx-section {
+  padding-top: 8px;
+}
+
+.astryx-section:has(.page-head) {
+  padding-bottom: 8px;
+}
