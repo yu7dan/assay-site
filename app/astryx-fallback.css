@@ -27,19 +27,35 @@
   padding: 8px 14px;
 }
 
+/* A badge is a label, not a chip. Astryx ships a large pill radius, which reads
+   as a tag from a different design language next to this site's square cards and
+   hairline rules. Squared to 3px and set in the mono face at the same tracking
+   as every other label here. */
 .astryx-badge {
   padding: 2px 8px;
   line-height: 1.55;
+  border-radius: 3px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .astryx-link {
   padding: 0;
 }
 
-/* Banners: a message in a frame reads as a message only if it is inset. */
-.astryx-banner,
-.astryx-banner-frame {
+/* Banners: a message in a frame reads as a message only if it is inset.
+   `banner-frame` is the positioning wrapper — it carries a grey background of
+   its own, so padding it produced a visible double border: a grey box around a
+   blue box. Only the inner element is inset. */
+.astryx-banner {
   padding: 14px 16px;
+}
+
+.astryx-banner-frame {
+  padding: 0;
+  background: transparent;
 }
 
 .astryx-banner-message {
@@ -86,8 +102,19 @@
 
 /* Code blocks: the surrounding card supplies the frame, the header needs an
    inset so a title does not sit on the block's own corner. */
+/* A code block whose content is wider than the column clips it silently —
+   measured `overflow: hidden` on the frame, so the terminal output lost the last
+   characters of every line. A transcript is read, not skimmed; scrolling keeps
+   the text. Tables already scroll; this is the same decision. */
 .astryx-code-block {
   padding: 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.astryx-code-block pre {
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 .astryx-code-block-header {
@@ -95,12 +122,31 @@
 }
 
 @media (max-width: 560px) {
-  .astryx-banner,
-  .astryx-banner-frame {
+  .astryx-banner {
     padding: 12px 13px;
   }
 
   .astryx-card {
     padding: 14px 15px;
   }
+}
+
+
+/* ---------------------------------------------------------------------------
+   Adjacent bands of the same background
+
+   Every band carries 64px above and below, which is right when a band is
+   followed by a different tone — the gap reads as one measure of space. Two
+   bands of the same tone in a row put 128px between their contents and the page
+   looks like it lost an element. Half it where the backgrounds match: CSS cannot
+   compare colours, but this site's bands alternate by construction, so the
+   doubled gap only ever appears between siblings with the same variant.
+--------------------------------------------------------------------------- */
+
+.astryx-section + .astryx-section {
+  padding-top: 40px;
+}
+
+.astryx-section:has(+ .astryx-section) {
+  padding-bottom: 40px;
 }
