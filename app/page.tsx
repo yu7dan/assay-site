@@ -375,8 +375,8 @@ function Snapshots() {
         <List hasDividers>
           <Item
             label={<Text type="code">netuid 15 · ORO</Text>}
-            description="70 miners are paid, and the top one takes 94.9% of the paid set."
-            endContent={<Badge variant="error" label="one miner takes almost all" />}
+            description="70 miners are paid and one UID takes 94.9% of the paid set — the subnet's own weight module pins a designated top slot at the u16 maximum and spreads ~5% across survivors as deregistration protection."
+            endContent={<Badge variant="warning" label="one designated slot" />}
           />
           <Item
             label={<Text type="code">netuid 6 · Numinous</Text>}

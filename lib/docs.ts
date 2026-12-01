@@ -1302,7 +1302,7 @@ jobs:
                 kind: "table",
                 head: ["netuid", "subnet", "paid", "top-1", "gini*", "reading"],
                 rows: [
-                  ["15", "ORO", "70", "94.9%", "0.950", "one miner takes almost all"],
+                  ["15", "ORO", "70", "94.9%", "0.950", "one designated slot"],
                   ["6", "Numinous", "163", "7.6%", "0.895", "long tail, most earn crumbs"],
                   ["4", "Targon", "2", "71.5%", "0.215", "thin supply"],
                   ["24", "ms.computer", "958", "0.8%", "0.598", "1024 slots, 93.6% paid"],
@@ -1323,6 +1323,27 @@ jobs:
               {
                 kind: "p",
                 text: "Ranking on gini_all produced four identical verdicts from four different subnets. That metric had quietly become a constant.",
+              },
+              {
+                kind: "h3",
+                id: "sn15",
+                text: "Why 94.9% on netuid 15 is a design, not a capture",
+              },
+              {
+                kind: "p",
+                text: "A concentration number describes a payout split. It does not say whether a miner won that share or was handed it. For 15 the difference is decisive, and both halves are checkable.",
+              },
+              {
+                kind: "p",
+                text: "Chain read, block 9623724 (2026-12-01): 78 UIDs paid. UID 77 holds 94.85% of them (emission 139.914). The other 77 share 5.15%, a ladder from 0.1358% down to 0.00153%. UID 0 — the burn slot — is at exactly 0.0.",
+              },
+              {
+                kind: "p",
+                text: "ORO\u2019s own subnet/validator/weight_distribution.py builds the weight vector from three parts: the top slot goes to the admin-designated \u201ccurrent top for emissions\u201d and is pinned at U16_MAX = 65535; the burn slot is uid 0 and gets what the tail does not consume, clamped at zero; the tail is the survivor set weighted M, M-1, \u2026, 1 in rank order, kept positive so survivors are not pruned between races. In the low-burn branch that normalises to 65535 / (65535 + tail_sum) \u2014 94.85% against a 5.15% tail, which is what the read shows.",
+              },
+              {
+                kind: "p",
+                text: "What it does not establish: the deployed burn rate is not recoverable from on-chain incentive (the repo comments 0.75/0.25, the vector reads ~0.95/0.05), the exact integers do not survive Yuma consensus, and nobody can tell from a weight vector who operates uid 77. What survives is that 94.9% is one slot the mechanism puts there on purpose \u2014 and reading that as a miner capturing a pool is a claim about intent the data cannot support.",
               },
             ],
           },
