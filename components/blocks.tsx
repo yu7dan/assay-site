@@ -343,10 +343,21 @@ export function NarrativeSection({
     offset: ["start 0.95", "start 0.5"],
   });
   const m = MODES[mode];
+  // A horizontal entrance is a desktop gesture: on a phone the same offset
+  // pushes content past the viewport edge and the document scrolls sideways.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const apply = () => setNarrow(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   const opacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
   const y = useTransform(scrollYProgress, [0, 1], m.y as unknown as number[]);
-  const x = useTransform(scrollYProgress, [0, 1], m.x as unknown as number[]);
+  const xRaw = useTransform(scrollYProgress, [0, 1], m.x as unknown as number[]);
+  const x = narrow ? 0 : xRaw;
   const scale = useTransform(scrollYProgress, [0, 1], m.scale as unknown as number[]);
   const filter = useTransform(
     scrollYProgress,

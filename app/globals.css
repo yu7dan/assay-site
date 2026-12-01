@@ -2950,3 +2950,141 @@ body {
 .scene .astryx-section {
   background: transparent;
 }
+
+/* The hairline row is a grid that flows into columns. Its own media query turns
+   it into rows at 900px, but `grid-auto-flow: row` with `grid-auto-columns: 1fr`
+   still laid four cells across, because auto-columns keeps applying. Reset the
+   columns as well as the flow. */
+@media (max-width: 900px) {
+  .divided-row {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Metric rows have the same shape and the same failure mode. */
+@media (max-width: 800px) {
+  .metric-bar {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A comparison table cannot fit four numeric columns in 390px, and squeezing it
+   costs the figures. It scrolls inside its own box instead of pushing the page:
+   the band is 390 wide, the table keeps its natural width and the reader swipes.
+   `max-width` on the table itself does not work — Astryx's wrapper sizes to
+   content — so the wrapper is what gets constrained. */
+@media (max-width: 760px) {
+  /* The wrapper carries `style="overflow: visible"` inline — set by Astryx at
+     render time, so no stylesheet rule can outrank it. This is the one place in
+     the codebase where `!important` is the correct tool: the alternative is a
+     table that pushes the document 29px wide on every phone. */
+  .astryx-table-scroll-wrapper {
+    max-width: 100% !important;
+    /* `min-width: auto` on a flex child means "at least as wide as my content",
+       which is what let a 420px table widen a 350px wrapper and then the page.
+       Zero is the fix; the scroll container does the rest. */
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .astryx-table {
+    min-width: 420px;
+  }
+
+  /* Every ancestor of the table needs the same relief, or the widening just
+     moves up one level. */
+  .astryx-section,
+  .astryx-stack,
+  .astryx-grid,
+  .scene,
+  .scene-content,
+  .band-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* A four-column comparison cannot be shown on a phone without either shrinking
+   the figures or scrolling them sideways. Neither is acceptable for the one
+   block that carries the argument, so below 760px the table becomes one card per
+   scenario: name, then the three mechanisms stacked. Same numbers, same order,
+   no horizontal movement. */
+.tier-mobile {
+  display: none;
+}
+
+.tier-desktop {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 760px) {
+  .tier-desktop {
+    display: none;
+  }
+
+  .tier-mobile {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .tier-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .tier-card-name {
+    margin: 0;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #faf8f5;
+    font-family: var(--font-family-code), ui-monospace, monospace;
+    font-size: 13px;
+    color: #17172a;
+  }
+
+  .tier-card-cells {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tier-card-cell {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border-left: 1px solid #f1ece4;
+  }
+
+  .tier-card-cell:first-child {
+    border-left: 0;
+  }
+
+  .tier-card-label {
+    font-family: var(--font-family-code), ui-monospace, monospace;
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #a8a49c;
+  }
+
+  .tier-card-value {
+    font-family: var(--font-family-code), ui-monospace, monospace;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: #1c6b3c;
+  }
+
+  .tier-card-cell[data-held="false"] .tier-card-value {
+    color: #b3261e;
+  }
+}

@@ -444,7 +444,28 @@ function Evidence() {
         ]}
       />
 
-      <TierTable />
+      <div className="tier-mobile" aria-hidden={false}>
+        {tiers.map((row) => (
+          <div className="tier-card" key={row.scenario}>
+            <p className="tier-card-name">{row.scenario}</p>
+            <div className="tier-card-cells">
+              {["naive_flat", "quality_only", "hardened"].map((label, i) => {
+                const cell = row.cells[i];
+                return (
+                  <div className="tier-card-cell" key={label} data-held={cell.held}>
+                    <span className="tier-card-label">{label}</span>
+                    <span className="tier-card-value">{cell.value}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="tier-desktop">
+        <TierTable />
+      </div>
 
       <HStack gap={4} wrap="wrap" className="font-mono text-2xs uppercase tracking-widest">
         <HStack gap={2} vAlign="center">
