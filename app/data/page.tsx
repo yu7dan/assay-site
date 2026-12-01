@@ -243,15 +243,20 @@ function Snapshot() {
 
 /* ------------------------------------------------------------- direction --- */
 
-const historyOutput = `  assay history · netuid 64  Chutes
+/* Real output, not a sketch: the four observations netuid 2 has in the store
+ * behind /reports/series-2026-12-01.csv. The block this replaced showed netuid 64
+ * over 21.0 days with 18 -> 11 miners, which no observation in the store
+ * produces — a page that invents its own demo is the exact failure this project
+ * is about. */
+const historyOutput = `  assay history · netuid 2  DaniLabs
   ────────────────────────────────────────────────────────────────
-  4 observations over 21.0 days
+  4 observations over 1.5 days
 
-  paid miners               18 → 11    ↓  -7
-  top-1 share             8.7% → 24.1% ↑  +15.4%
-  gini* (paid set)       0.240 → 0.440 ↑  +0.200
+  paid miners                3 → 2     ↓  -1
+  top-1 share            33.6% → 50.3% ↑  +16.7%
+  gini* (paid set)       0.004 → 0.003 ↓  -0.001
 
-  paid set turnover      3 kept, 8 new
+  paid set turnover      2 kept, 0 new
   ────────────────────────────────────────────────────────────────
   supply base narrowing on both measures`;
 
@@ -265,10 +270,10 @@ function Direction() {
             A snapshot answers what. Only history answers which way.
           </Heading>
           <Text type="body" color="secondary" display="block">
-            A scan can tell you sixteen subnets have thin supply today. It cannot tell you
-            that netuid 64 paid eighteen miners three weeks ago and eleven now — and that
-            difference is the whole difference between a subnet having a bad week and a
-            subnet losing its supply base.
+            A scan can tell you what supply looks like today. It cannot tell you that the
+            paid set of netuid 2 went from three miners to two while the largest supplier&rsquo;s
+            share rose from 33.6% to 50.3% — and that difference is the whole difference
+            between a subnet having a bad week and a subnet losing its supply base.
           </Text>
           <Text type="body" color="secondary" display="block">
             Storage is one append-only JSONL file per subnet. No database, no service,
@@ -282,7 +287,7 @@ function Direction() {
         </VStack>
 
         <VStack gap={5}>
-          <OutputBlock code={historyOutput} title="assay history --netuid 64" />
+          <OutputBlock code={historyOutput} title="assay history --netuid 2" />
           <VStack gap={2}>
             <Text type="label" display="block">
               Recording an observation

@@ -564,7 +564,7 @@ make probe       # three reference mechanisms, side by side`,
               {
                 kind: "code",
                 lang: "text",
-                code: "  assay history · netuid 64  Chutes\n  4 observations over 21.0 days\n\n  paid miners               18 → 11    ↓  -7\n  top-1 share             8.7% → 24.1% ↑  +15.4%\n  gini* (paid set)       0.240 → 0.440 ↑  +0.200\n\n  paid set turnover      3 kept, 8 new\n  supply base narrowing on both measures",
+                code: "  assay history · netuid 2  DaniLabs\n  4 observations over 1.5 days\n\n  paid miners                3 → 2     ↓  -1\n  top-1 share            33.6% → 50.3% ↑  +16.7%\n  gini* (paid set)       0.004 → 0.003 ↓  -0.001\n\n  paid set turnover      2 kept, 0 new\n  supply base narrowing on both measures",
               },
               {
                 kind: "table",
