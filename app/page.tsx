@@ -18,7 +18,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
-import { DividedRow, ExpandingRow, FrozenPanel, StickyFaq } from "@/components/blocks";
+import { DividedRow, ExpandingRow, FrozenPanel, MetricBar, SectionReveal, StickyFaq } from "@/components/blocks";
 import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
@@ -173,6 +173,7 @@ function SurfacesBlock() {
           One command tests a mechanism. Two more describe a subnet.
         </Heading>
       </div>
+      <SectionReveal>
       <FrozenPanel
         panels={[
           {
@@ -201,6 +202,7 @@ function SurfacesBlock() {
           },
         ]}
       />
+      </SectionReveal>
     </Band>
   );
 }
@@ -219,6 +221,7 @@ function AdversariesBlock() {
           on a real subnet. Hover a card to read what it submits.
         </Prose>
       </div>
+      <SectionReveal>
       <ExpandingRow
         cards={adversaries.map((a) => ({
           id: a.name,
@@ -228,6 +231,7 @@ function AdversariesBlock() {
           tone: a.name === "honest_baseline" ? ("accent" as const) : ("neutral" as const),
         }))}
       />
+      </SectionReveal>
       <p className="block-note">
         The baseline runs first. Every attack assertion is satisfiable by a mechanism that
         pays nobody, so a baseline failure invalidates the whole report.
@@ -250,12 +254,14 @@ function ScanBlock() {
           five look identical on any dashboard that reports emission totals.
         </Prose>
       </div>
+      <SectionReveal>
       <DividedRow
         items={observations.map((o) => ({
           value: o.value,
           label: o.label,
         }))}
       />
+      </SectionReveal>
       <p className="block-note">
         Caveat that travels with every number here: incentive is a per-epoch quantity. A
         zero means “no reward that epoch”, not “permanently unpaid”. The scan ranks where
@@ -268,6 +274,7 @@ function ScanBlock() {
 function ProvenBlock() {
   return (
     <Band divided gap={5} measure={1100}>
+      <SectionReveal>
       <StickyFaq
         eyebrow="status"
         title="What is proven, and what is not."
@@ -297,6 +304,7 @@ function ProvenBlock() {
           },
         ]}
       />
+      </SectionReveal>
     </Band>
   );
 }
@@ -418,6 +426,14 @@ function Evidence() {
         </Text>
       </VStack>
 
+      <MetricBar
+        metrics={[
+          { value: 6, label: "of seven scenarios broke the naive baseline", tone: "bad" },
+          { value: 5, label: "of seven broke a mechanism with honest quality scoring", tone: "bad" },
+          { value: 0, label: "of seven broke the hardened reference", tone: "good" },
+        ]}
+      />
+
       <TierTable />
 
       <HStack gap={4} wrap="wrap" className="font-mono text-2xs uppercase tracking-widest">
@@ -429,9 +445,6 @@ function Evidence() {
           <StatusDot variant="error" label="broke" />
           <Text type="supporting" color="secondary">broke</Text>
         </HStack>
-        <Text type="supporting" color="secondary">
-          naive_flat: 6 of 7 broke · quality_only: 5 of 7 broke · hardened: 0 of 7 broke
-        </Text>
       </HStack>
 
       <Divider />
@@ -651,8 +664,16 @@ const closingRun = `$ assay run my_subnet.py -f markdown
 
 function Closing() {
   return (
-    <Band divided>
-      <Grid columns={{ minWidth: 380 }} gap={8}>
+    <Band divided measure={1100}>
+      {/* Spec: "cta-luminioal — a bottom-of-page call-to-action section with a
+          framed bordered container with plus-marker intersections, an animated
+          sparkle badge, and an interactive import line." */}
+      <div className="cta-frame">
+        <span className="cta-corner cta-corner-tl" aria-hidden />
+        <span className="cta-corner cta-corner-tr" aria-hidden />
+        <span className="cta-corner cta-corner-bl" aria-hidden />
+        <span className="cta-corner cta-corner-br" aria-hidden />
+        <Grid columns={{ minWidth: 380 }} gap={8}>
         <VStack gap={4} maxWidth={520}>
           <BandEyebrow>Start</BandEyebrow>
           <Heading level={2} type="display-2" textWrap="balance">
@@ -685,6 +706,7 @@ function Closing() {
           </Text>
         </VStack>
       </Grid>
+      </div>
     </Band>
   );
 }

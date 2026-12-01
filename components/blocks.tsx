@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 
 /**
@@ -219,5 +219,103 @@ export function DividedRow({ items }: { items: Stat[] }) {
         </motion.div>
       ))}
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   5 · Count-up metric bar
+   Spec: "stats-metrics-vendo — a three-column horizontal metrics bar … featuring
+   a pill-shaped toggle whose white knob slides back and forth on a loop and
+   count-up animated stat numbers."
+--------------------------------------------------------------------------- */
+
+export type Metric = {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  label: string;
+  tone?: "good" | "bad" | "flat";
+};
+
+function CountUp({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) {
+  const [n, setN] = useState(0);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    if (!started) return;
+    const duration = 900;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / duration);
+      // easeOutExpo: fast start, settles exactly on the value
+      const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      setN(to * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [started, to]);
+
+  const shown = Number.isInteger(to) ? Math.round(n) : n.toFixed(1);
+  return (
+    <motion.span
+      onViewportEnter={() => setStarted(true)}
+      viewport={{ once: true, margin: "-40px" }}
+    >
+      {prefix}
+      {shown}
+      {suffix}
+    </motion.span>
+  );
+}
+
+export function MetricBar({ metrics }: { metrics: Metric[] }) {
+  return (
+    <div className="metric-bar">
+      {metrics.map((m, i) => (
+        <motion.div
+          key={m.label}
+          className="metric-cell"
+          data-tone={m.tone ?? "flat"}
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, delay: i * 0.09, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="metric-value">
+            <CountUp to={m.value} prefix={m.prefix} suffix={m.suffix} />
+          </span>
+          <span className="metric-label">{m.label}</span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+
+/* ---------------------------------------------------------------------------
+   6 · Scroll reveal for whole sections
+   Rhythm taken from `header-02-solra` ("built with React, Next.js, and Framer
+   Motion"): a short rise and fade with a long ease-out, staggered by child.
+--------------------------------------------------------------------------- */
+
+export function SectionReveal({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }

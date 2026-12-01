@@ -2190,3 +2190,141 @@ body {
     display: none;
   }
 }
+
+/* ── 5 · Metric bar (stats-metrics-vendo) ───────────────────────────────── */
+
+.metric-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.metric-cell {
+  display: grid;
+  gap: 8px;
+  padding: 30px 28px;
+  border-left: 1px solid var(--line);
+}
+
+.metric-cell:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.metric-value {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: clamp(38px, 4.4vw, 56px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: #17172a;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease;
+}
+
+.metric-cell[data-tone="bad"] .metric-value {
+  color: #b3261e;
+}
+
+.metric-cell[data-tone="good"] .metric-value {
+  color: #1c6b3c;
+}
+
+.metric-label {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5c5952;
+  max-width: 26ch;
+}
+
+@media (max-width: 800px) {
+  .metric-bar {
+    grid-auto-flow: row;
+  }
+
+  .metric-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 22px 0;
+  }
+
+  .metric-cell:first-child {
+    border-top: 0;
+  }
+}
+
+/* ── 6 · Framed CTA (cta-luminioal) ─────────────────────────────────────── */
+
+.cta-frame {
+  position: relative;
+  padding: 40px 36px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(228, 74, 10, 0.05), transparent 55%),
+    var(--surface);
+}
+
+/* Plus-marker intersections: the spec's signature detail. Four hairline crosses
+   sitting exactly on the frame's corners. */
+.cta-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+
+.cta-corner::before,
+.cta-corner::after {
+  content: "";
+  position: absolute;
+  background: #c9c4ba;
+}
+
+.cta-corner::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.cta-corner::after {
+  top: 5px;
+  left: 0;
+  height: 1px;
+  width: 11px;
+}
+
+.cta-corner-tl { left: -6px; top: -6px; }
+.cta-corner-tr { right: -6px; top: -6px; }
+.cta-corner-bl { left: -6px; bottom: -6px; }
+.cta-corner-br { right: -6px; bottom: -6px; }
+
+@media (max-width: 640px) {
+  .cta-frame {
+    padding: 26px 20px;
+  }
+}
+
+/* Numeric columns align on the decimal, not on the left edge: `0.000` and
+   `6.400` right-aligned let the eye compare magnitudes down the column. The
+   header follows its column. */
+.astryx-table-header-cell:not(:first-child),
+.astryx-table-cell:not(:first-child) {
+  text-align: right;
+  padding-right: 20px;
+}
+
+.astryx-table-header-cell:last-child,
+.astryx-table-cell:last-child {
+  padding-right: 0;
+}
+
+/* The status dot sits inside the value cell; right-aligning the cell would push
+   it to the far edge, so the cell becomes a right-aligned row that keeps the dot
+   beside its number. */
+.astryx-table-cell:not(:first-child) > * {
+  justify-content: flex-end;
+}
