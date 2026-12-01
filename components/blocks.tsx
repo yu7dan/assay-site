@@ -1,0 +1,223 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useState } from "react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
+
+/**
+ * Blocks built to the specifications published by the reference's free section
+ * library. Each one names the spec it implements, because the point of this file
+ * is that the layout decisions are someone else's and only the content is mine.
+ */
+
+/* ---------------------------------------------------------------------------
+   1 · Expanding card row
+   Spec: "testimonial-02-halo — an interactive horizontal expanding-card
+   'Success Stories' section … where hovering a card springs it wide to reveal a
+   dark quote panel while the others compress."
+--------------------------------------------------------------------------- */
+
+export type ExpandingCard = {
+  id: string;
+  label: string;
+  title: string;
+  body: string;
+  tone?: "accent" | "neutral";
+};
+
+export function ExpandingRow({ cards }: { cards: ExpandingCard[] }) {
+  const [openId, setOpenId] = useState<string | null>(cards[0]?.id ?? null);
+
+  return (
+    <div className="expand-row" role="list">
+      {cards.map((c) => {
+        const open = openId === c.id;
+        return (
+          <motion.div
+            key={c.id}
+            role="listitem"
+            className="expand-card"
+            data-open={open}
+            data-tone={c.tone ?? "neutral"}
+            onMouseEnter={() => setOpenId(c.id)}
+            onFocus={() => setOpenId(c.id)}
+            onClick={() => setOpenId(c.id)}
+            tabIndex={0}
+            animate={{ flexGrow: open ? 2.6 : 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 32 }}
+          >
+            <div className="expand-head">
+              <span className="expand-label">{c.label}</span>
+              <h3 className="expand-title">{c.title}</h3>
+            </div>
+            <motion.div
+              className="expand-body"
+              initial={false}
+              animate={{ opacity: open ? 1 : 0, height: open ? "auto" : 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p>{c.body}</p>
+            </motion.div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   2 · Three-column frosted panel
+   Spec: "pricing-06-kelo — a 3-column section with a layered glassmorphism
+   panel: a background photo behind a frosted white inner panel that holds three
+   plan columns separated by hairline dividers."
+--------------------------------------------------------------------------- */
+
+export type Panel = {
+  kicker: string;
+  title: string;
+  body: string;
+  points: string[];
+  href: string;
+  cta: string;
+};
+
+export function FrozenPanel({ panels }: { panels: Panel[] }) {
+  return (
+    <div className="frost">
+      <div className="frost-glare" aria-hidden />
+      <div className="frost-inner">
+        {panels.map((p, i) => (
+          <motion.a
+            key={p.href}
+            href={p.href}
+            className="frost-col"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.42, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <span className="frost-kicker">{p.kicker}</span>
+            <h3 className="frost-title">{p.title}</h3>
+            <p className="frost-body">{p.body}</p>
+            <ul className="frost-points">
+              {p.points.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+            <span className="frost-cta">
+              {p.cta}
+              <ArrowRight size={13} strokeWidth={2.2} aria-hidden />
+            </span>
+          </motion.a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   3 · Sticky intro + accordion stack
+   Spec: "faq-03-moxo — a two-column section pairing a sticky left-hand intro
+   (eyebrow pill, headline, paragraph, arrow CTA) with a right-hand stack of
+   soft accordion cards whose circular Plus icon animates."
+--------------------------------------------------------------------------- */
+
+export type QA = { q: string; a: string };
+
+export function StickyFaq({
+  eyebrow,
+  title,
+  body,
+  cta,
+  ctaHref,
+  items,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta: string;
+  ctaHref: string;
+  items: QA[];
+}) {
+  const [open, setOpen] = useState<number | null>(0);
+
+  return (
+    <div className="faq">
+      <div className="faq-intro">
+        <span className="faq-pill">{eyebrow}</span>
+        <h2 className="faq-title">{title}</h2>
+        <p className="faq-body">{body}</p>
+        <a className="faq-cta" href={ctaHref}>
+          {cta}
+          <ArrowRight size={14} strokeWidth={2.2} aria-hidden />
+        </a>
+      </div>
+
+      <div className="faq-stack">
+        {items.map((item, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={item.q} className="faq-card" data-open={isOpen}>
+              <button
+                type="button"
+                className="faq-q"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : i)}
+              >
+                <span>{item.q}</span>
+                <motion.span
+                  className="faq-plus"
+                  animate={{ rotate: isOpen ? 135 : 0 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {isOpen ? (
+                    <Minus size={14} strokeWidth={2.2} aria-hidden />
+                  ) : (
+                    <Plus size={14} strokeWidth={2.2} aria-hidden />
+                  )}
+                </motion.span>
+              </button>
+              <motion.div
+                className="faq-a"
+                initial={false}
+                animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <p>{item.a}</p>
+              </motion.div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   4 · Hairline-divided card row
+   Spec: "team-03-pixa — a single horizontal row of cards separated by hairline
+   vertical dividers, framed top and bottom."
+--------------------------------------------------------------------------- */
+
+export type Stat = { value: string; label: string; note?: string };
+
+export function DividedRow({ items }: { items: Stat[] }) {
+  return (
+    <div className="divided-row">
+      {items.map((s, i) => (
+        <motion.div
+          key={s.label}
+          className="divided-cell"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="divided-value">{s.value}</span>
+          <span className="divided-label">{s.label}</span>
+          {s.note ? <span className="divided-note">{s.note}</span> : null}
+        </motion.div>
+      ))}
+    </div>
+  );
+}

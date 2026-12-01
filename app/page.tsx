@@ -18,6 +18,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
+import { DividedRow, ExpandingRow, FrozenPanel, StickyFaq } from "@/components/blocks";
 import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
@@ -36,11 +37,11 @@ export default function Home() {
       <SiteNav current="/" />
       <main>
         <Hero />
-        <Adversaries />
+        <SurfacesBlock />
+        <AdversariesBlock />
         <Evidence />
-        <Snapshots />
-        <Surfaces />
-        <Status />
+        <ScanBlock />
+        <ProvenBlock />
         <Closing />
       </main>
       <SiteFooter />
@@ -157,6 +158,145 @@ function Adversaries() {
           </Text>
         </VStack>
       </Grid>
+    </Band>
+  );
+}
+
+/* ---------------------------------------------------------------- blocks ---- */
+
+function SurfacesBlock() {
+  return (
+    <Band divided gap={5} measure={1100}>
+      <div className="block-head">
+        <BandEyebrow>three surfaces</BandEyebrow>
+        <Heading level={2} type="display-2" textWrap="balance">
+          One command tests a mechanism. Two more describe a subnet.
+        </Heading>
+      </div>
+      <FrozenPanel
+        panels={[
+          {
+            kicker: "/data",
+            title: "Structure, over time",
+            body: "Why one subnet pays seven miners and another pays two hundred and thirty-nine — and whether that is widening or narrowing.",
+            points: ["assay scan", "assay rate", "assay history"],
+            href: "/data",
+            cta: "Open the observation surface",
+          },
+          {
+            kicker: "/check",
+            title: "Point it at your repo",
+            body: "Finds the scoring rule, generates an adapter, runs the seven scenarios. When the rule cannot be reproduced, it says so instead of scoring it.",
+            points: ["assay check .", "assay check --install", "exit 0 / 1 / 3 / 4"],
+            href: "/check",
+            cta: "Open the repository surface",
+          },
+          {
+            kicker: "/reports",
+            title: "Dated measurements",
+            body: "One read of the chain, rendered as a page that explains itself and states how much of the network it could read.",
+            points: ["network snapshot", "structure over time", "raw CSV"],
+            href: "/reports",
+            cta: "Open the reports",
+          },
+        ]}
+      />
+    </Band>
+  );
+}
+
+function AdversariesBlock() {
+  return (
+    <Band divided gap={5} measure={1100}>
+      <div className="block-head">
+        <BandEyebrow>what it measures</BandEyebrow>
+        <Heading level={2} type="display-2" textWrap="balance">
+          Seven scripted adversaries, one suite.
+        </Heading>
+        <Prose>
+          Wrap the reward function your validator already runs. as2ay hands it responses
+          and a noisy quality estimate — it never sees which miners are honest, exactly as
+          on a real subnet. Hover a card to read what it submits.
+        </Prose>
+      </div>
+      <ExpandingRow
+        cards={adversaries.map((a) => ({
+          id: a.name,
+          label: a.name === "honest_baseline" ? "baseline" : "adversary",
+          title: a.name,
+          body: a.what,
+          tone: a.name === "honest_baseline" ? ("accent" as const) : ("neutral" as const),
+        }))}
+      />
+      <p className="block-note">
+        The baseline runs first. Every attack assertion is satisfiable by a mechanism that
+        pays nobody, so a baseline failure invalidates the whole report.
+      </p>
+    </Band>
+  );
+}
+
+function ScanBlock() {
+  return (
+    <Band divided variant="muted" gap={5} measure={1100}>
+      <div className="block-head">
+        <BandEyebrow>assay scan · 24 subnets · 2026-11-28</BandEyebrow>
+        <Heading level={2} type="display-2" textWrap="balance">
+          Most subnets are not shaped the way their dashboards look.
+        </Heading>
+        <Prose>
+          Five shapes in one sample: subnets that pay validators and nobody else, subnets
+          with a handful of paid miners, and a few that are simply healthy. Four of those
+          five look identical on any dashboard that reports emission totals.
+        </Prose>
+      </div>
+      <DividedRow
+        items={observations.map((o) => ({
+          value: o.value,
+          label: o.label,
+        }))}
+      />
+      <p className="block-note">
+        Caveat that travels with every number here: incentive is a per-epoch quantity. A
+        zero means “no reward that epoch”, not “permanently unpaid”. The scan ranks where
+        to investigate; it does not accuse anyone.
+      </p>
+    </Band>
+  );
+}
+
+function ProvenBlock() {
+  return (
+    <Band divided gap={5} measure={1100}>
+      <StickyFaq
+        eyebrow="status"
+        title="What is proven, and what is not."
+        body="A tool that audits incentive design only earns trust by being equally strict with its own claims. These are the claims it will defend, and the ones it will not."
+        cta="Read the full status"
+        ctaHref="/docs"
+        items={[
+          {
+            q: "Version and test coverage",
+            a: `assay-bittensor 0.9.23 on PyPI, 493 tests passing on Python 3.10 through 3.13, twelve commands, MIT licensed.`,
+          },
+          {
+            q: "The model reproduces on-chain incentive",
+            a: "Across 17 mainnet subnets the simulation's weights-into-rewards model matches the chain, median TVD 0.001. The btauth/1 conformance vectors match byte for byte.",
+          },
+          {
+            q: "What it has not proven",
+            a: "That any subnet has been made safer by this tool. There are no real users yet, and no subnet has changed a rule because of a report produced here. That is the honest state.",
+          },
+          {
+            q: "What a scan reading cannot say",
+            a: "Incentive is per-epoch. A zero means no reward that epoch, not proof of idleness or capture. A high top-1 share is not misbehaviour — one operator can legitimately be most of a small subnet.",
+          },
+          {
+            q: "What has never produced a verdict",
+            a: "Most third-party repositories. assay check refuses rather than guesses when the rule needs a data model it cannot invent, and an empty-submission probe is a lower bound, not a verdict on the mechanism.",
+          },
+        ]}
+      />
     </Band>
   );
 }
