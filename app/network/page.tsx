@@ -160,7 +160,7 @@ export default function Network() {
 
         <Band divided gap={5} measure={1000}>
           <BandEyebrow>enterable today · free slots and at least two miners paid</BandEyebrow>
-          <table className="net-table">
+          <div className="net-scroll"><table className="net-table">
             <thead>
               <tr>
                 <th>subnet</th>
@@ -190,7 +190,7 @@ export default function Network() {
                   </tr>
                 ))}
             </tbody>
-          </table>
+          </table></div>
           <p className="net-note">
             &ldquo;Burn&rdquo; is what registering one UID costs at the moment of the
             read — it floats with demand, so it is a snapshot, not a price list.
@@ -201,7 +201,7 @@ export default function Network() {
           <BandEyebrow>
             the rest · every subnet, in stage order
           </BandEyebrow>
-          <table className="net-table net-table-dense">
+          <div className="net-scroll"><table className="net-table net-table-dense">
             <thead>
               <tr>
                 <th>subnet</th>
@@ -232,7 +232,7 @@ export default function Network() {
                   </tr>
                 ))}
             </tbody>
-          </table>
+          </table></div>
         </Band>
 
         <Band gap={4} measure={1000}>

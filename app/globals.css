@@ -2191,6 +2191,31 @@ body {
   }
 }
 
+/* Six nav items no longer fit beside the brand and the repo link at a real
+   phone width — the row overflowed the document by 52px at 390. The items keep
+   their names (a hamburger hides the only map of the site) and lose padding and
+   the wordmark instead, which buys about 60px. */
+@media (max-width: 470px) {
+  .dock-wrap {
+    padding: 6px 6px 0;
+  }
+  .dock {
+    padding: 5px 6px;
+    gap: 0;
+  }
+  .dock-links {
+    gap: 0;
+  }
+  .dock-item {
+    padding: 6px 5px;
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+  }
+  .dock-repo {
+    display: none;
+  }
+}
+
 /* ── 5 · Metric bar (stats-metrics-vendo) ───────────────────────────────── */
 
 .metric-bar {
@@ -3588,3 +3613,13 @@ body {
   .net-table { font-size: 12.5px; }
   .net-table th, .net-table td { padding-left: 6px; padding-right: 6px; }
 }
+/* A six-column table cannot fit a phone without either shrinking the type to
+   nothing or dropping a column, and dropping a column drops the argument. So the
+   table scrolls inside its own box: the page still fits 390px, and the reader
+   can push the numbers sideways without the whole document moving. */
+.net-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 20px;
+}
+.net-scroll .net-table { margin-top: 0; min-width: 520px; }
