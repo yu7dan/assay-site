@@ -22,6 +22,7 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "./astryx-fallback.css";
 
 html {
   scroll-behavior: smooth;
@@ -242,43 +243,6 @@ body {
   min-height: 72px;
 }
 
-/* The command chooser. Three short labels above a code block; the selected one
-   is filled, the others are quiet. Written here rather than with Astryx's
-   SegmentedControl because that component renders its items as bare text in
-   this build — no pill, no state. */
-.surface-toggle {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--color-border-default, #e8e5df);
-  border-radius: 999px;
-  background: var(--color-background-body, #fff);
-}
-
-.surface-toggle button {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  min-width: 54px;
-  height: 26px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-text-secondary, #696762);
-  font-family: var(--font-family-code), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.surface-toggle button:hover {
-  color: var(--color-text-primary, #17172a);
-}
-
-.surface-toggle button[data-active="true"] {
-  background: var(--color-text-primary, #17172a);
-  color: var(--color-background-body, #fff);
-}
 
 /* Inline code inside prose. Small, monospaced, on a tint — enough to separate a
    command name from the sentence around it without turning the paragraph into
@@ -649,4 +613,370 @@ p.eyebrow {
 .hero-meta > span:last-child {
   border-right: 0;
   padding-right: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Install command — one card, not two floating pieces
+
+   Was: a pill button group, then a white block resting directly on the halftone
+   background with no border. Its left edge had no padding, so the command
+   touched the frame; its right edge dissolved into the dither; the copy icon sat
+   pinned far right like a patch. The two elements shared no container, so
+   nothing said they belonged together.
+
+   Now a single card with a hairline border and a shallow shadow — the border is
+   what makes a white surface legible on a background that is not white. The tab
+   strip is part of the card's top edge; the command and its copy control share
+   one row; the note sits inside the card so it reads as a caption rather than as
+   page text that happens to be nearby.
+--------------------------------------------------------------------------- */
+
+.command-panel {
+  width: 100%;
+  margin: 0 auto;
+  border: 1px solid var(--color-border-default, #e2ddd4);
+  border-radius: 10px;
+  background: var(--color-background-surface, #ffffff);
+  box-shadow:
+    0 1px 2px rgba(23, 23, 42, 0.04),
+    0 8px 24px -12px rgba(23, 23, 42, 0.16);
+  overflow: hidden;
+}
+
+.command-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px 0;
+  border-bottom: 1px solid var(--color-border-default, #eae5dc);
+  background: var(--color-background-muted, #faf8f5);
+}
+
+.command-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px 16px 10px;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary, #6f6c66);
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.command-tab:hover {
+  color: var(--color-text-primary, #17172a);
+  background: rgba(23, 23, 42, 0.035);
+}
+
+.command-tab[data-active="true"] {
+  color: var(--color-text-primary, #17172a);
+  background: var(--color-background-surface, #ffffff);
+  font-weight: 500;
+}
+
+/* The active tab joins the panel below it: a 1px rule that covers the strip's
+   own border, so the tab reads as part of the body rather than as a chip. */
+.command-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-background-surface, #ffffff);
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px 16px 18px;
+}
+
+.command-prompt {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 14px;
+  color: var(--color-accent, #e44a0a);
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.command-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary, #17172a);
+  overflow-x: auto;
+  white-space: pre;
+  scrollbar-width: thin;
+}
+
+/* Copy sits inside the row, aligned with the command's baseline, and only
+   asserts itself on hover or keyboard focus. At rest it is quiet — a reader who
+   wants it will look in the one place a copy control ever lives. */
+.copy-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  cursor: pointer;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary, #8a8780);
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.copy-button:hover {
+  color: var(--color-text-primary, #17172a);
+  background: var(--color-background-muted, #f4f1eb);
+  border-color: var(--color-border-default, #e2ddd4);
+}
+
+.copy-button:focus-visible {
+  outline: 2px solid var(--color-accent, #e44a0a);
+  outline-offset: 1px;
+}
+
+.copy-button[data-state="done"] {
+  color: #1c6b3c;
+  border-color: rgba(28, 107, 60, 0.28);
+  background: rgba(28, 107, 60, 0.07);
+}
+
+.copy-button[data-state="failed"] {
+  color: #8a6100;
+}
+
+.copy-label {
+  /* The word is there for the eye, not for the layout: it appears on hover and
+     after a copy, so the control is never wider than its icon at rest. */
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 140ms ease, opacity 140ms ease;
+}
+
+.copy-button:hover .copy-label,
+.copy-button:focus-visible .copy-label,
+.copy-button[data-state="done"] .copy-label,
+.copy-button[data-state="failed"] .copy-label {
+  max-width: 90px;
+  opacity: 1;
+}
+
+.copy-icon {
+  flex: 0 0 auto;
+}
+
+.command-note {
+  margin: 0;
+  padding: 0 18px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #77746d);
+}
+
+@media (max-width: 560px) {
+  .command-row {
+    padding: 14px 10px 14px 14px;
+    gap: 8px;
+  }
+
+  .command-text {
+    font-size: 12.5px;
+  }
+
+  .command-tab {
+    padding: 7px 12px 9px;
+    font-size: 11.5px;
+  }
+
+  .command-note {
+    padding: 0 14px 13px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Masthead
+
+   Replaces Astryx TopNav, which put four links and two metadata bits on one line
+   with a single gap between the groups and nothing between the items. On the live
+   page that rendered as `Data Check Reports Docs` — four words, no targets — with
+   the wordmark touching the first of them.
+
+   Each item now has padding, a hover surface and a selected rule, so it looks
+   like something you can click. A hairline divides the destinations from the
+   version and the repository link.
+--------------------------------------------------------------------------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--color-background-body, #ffffff) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--color-border-default, #e6e2da);
+}
+
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 68px;
+}
+
+.masthead-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  text-decoration: none;
+  margin-right: 4px;
+}
+
+.masthead-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.masthead-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--color-text-secondary, #5c5952);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.masthead-link:hover {
+  color: var(--color-text-primary, #17172a);
+  background: rgba(23, 23, 42, 0.05);
+}
+
+.masthead-link[data-current="true"] {
+  color: var(--color-text-primary, #17172a);
+  font-weight: 500;
+}
+
+.masthead-link[data-current="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent, #e44a0a);
+}
+
+.masthead-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding-left: 20px;
+  border-left: 1px solid var(--color-border-default, #e6e2da);
+}
+
+.masthead-version {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-right: 8px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #8a8780);
+  white-space: nowrap;
+}
+
+.masthead-ver {
+  color: var(--color-text-secondary, #6f6c66);
+}
+
+.masthead-repo {
+  font-size: 13.5px;
+}
+
+@media (max-width: 900px) {
+  .masthead-version {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .masthead-inner {
+    gap: 14px;
+    padding: 0 16px;
+    height: 60px;
+  }
+
+  .masthead-links {
+    gap: 0;
+  }
+
+  .masthead-link {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .masthead-end {
+    padding-left: 10px;
+  }
+
+  .masthead-repo {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* The wordmark is what gives way: the mark alone identifies the site and the
+     four destinations are the reason the bar exists. */
+  .masthead .brand-word {
+    display: none;
+  }
+}
+
+/* The adversary rows: my `.astryx-item { padding: 10px 0 }` fallback is what
+   separated the rows, but it exposed an alignment fault underneath — the status
+   dot is laid out on the item's first baseline, and with a multi-line
+   description beside it the dot drifts to the bottom of that line's box. It
+   should sit on the cap line of the first line of the code label. */
+.astryx-item [class*="astryx-status-dot"],
+.astryx-item [class*="status-dot"] {
+  align-self: flex-start;
+  margin-top: 7px;
+}
+
+/* A two-column band whose columns have different amounts of content: letting the
+   grid stretch them leaves the shorter one with a tall blank block under its last
+   line, which reads as a missing element rather than as whitespace. Align to the
+   top and let each column end where its content ends. */
+.astryx-section .astryx-grid {
+  align-items: start;
 }

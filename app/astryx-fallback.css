@@ -1,0 +1,106 @@
+/* ---------------------------------------------------------------------------
+   Astryx spacing fallback
+
+   Measured on the built page: every Astryx component that takes a spacing prop
+   renders with `padding: 0px`. Buttons, badges, banners, table cells, cards,
+   metadata rows — all zero, while the same components carry a `gap` (8px, 12px,
+   4px) that did arrive. So the token layer that supplies *padding* is missing
+   from the built CSS and the token layer that supplies *gap* is present.
+
+   The visible consequence is the one the owner described as 生硬 — hard-edged:
+   a button whose text touches its own border, a badge that is only a coloured
+   rectangle behind a word, a banner whose body text starts at the frame, table
+   cells with no air between the rules. None of that is a design opinion; it is
+   padding that evaluates to nothing.
+
+   This file puts it back, keyed to the same rhythm the props were asking for
+   (Astryx's spacing scale is 4px-based, so 2 → 8px, 3 → 12px, 4 → 16px).
+
+   Deliberately narrow: padding only, on the components that visibly need it.
+   Nothing here changes colour, type, layout or behaviour, so if a future Astryx
+   build starts shipping the real values, this file is harmless — it agrees with
+   them.
+--------------------------------------------------------------------------- */
+
+/* Controls: a target needs an interior or it looks like a label. */
+.astryx-button {
+  padding: 8px 14px;
+}
+
+.astryx-badge {
+  padding: 2px 8px;
+  line-height: 1.55;
+}
+
+.astryx-link {
+  padding: 0;
+}
+
+/* Banners: a message in a frame reads as a message only if it is inset. */
+.astryx-banner,
+.astryx-banner-frame {
+  padding: 14px 16px;
+}
+
+.astryx-banner-message {
+  padding: 0;
+}
+
+.astryx-banner-title {
+  margin-bottom: 4px;
+}
+
+/* The description is the long part; 12px on a 20px line at this measure reads
+   as a wall. Give it a little more size and air. */
+.astryx-banner-description {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Tables: a cell with no padding puts the header rule through the cap height. */
+.astryx-table-header-cell {
+  padding: 0 12px 8px 0;
+}
+
+.astryx-table-cell {
+  padding: 9px 12px 9px 0;
+}
+
+.astryx-table-header-cell:last-child,
+.astryx-table-cell:last-child {
+  padding-right: 0;
+}
+
+/* Cards and metadata rows. */
+.astryx-card {
+  padding: 18px 20px;
+}
+
+.astryx-metadata-list-item {
+  padding: 7px 0;
+}
+
+.astryx-item {
+  padding: 10px 0;
+}
+
+/* Code blocks: the surrounding card supplies the frame, the header needs an
+   inset so a title does not sit on the block's own corner. */
+.astryx-code-block {
+  padding: 0;
+}
+
+.astryx-code-block-header {
+  padding: 8px 14px;
+}
+
+@media (max-width: 560px) {
+  .astryx-banner,
+  .astryx-banner-frame {
+    padding: 12px 13px;
+  }
+
+  .astryx-card {
+    padding: 14px 15px;
+  }
+}

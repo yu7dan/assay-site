@@ -128,6 +128,11 @@ function Adversaries() {
             “you must earn exactly Y”. The suite constrains exploitation without dictating
             a design.
           </Text>
+          <Text type="supporting" color="secondary" display="block">
+            Each adversary is a policy, not a bug. A mechanism can be exploitable by a
+            collusion ring while being perfectly safe against a lazy miner, which is why
+            one row is not a verdict — the seven are run together and reported together.
+          </Text>
         </VStack>
 
         <VStack gap={4}>
