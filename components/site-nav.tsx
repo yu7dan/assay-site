@@ -38,7 +38,7 @@ export function SiteNav({ current }: { current?: string }) {
             <Link
               key={item.href}
               href={item.href}
-              className="masthead-link"
+              className="masthead-link hvr-underline-from-left"
               data-current={current === item.href}
               aria-current={current === item.href ? "page" : undefined}
             >
@@ -54,7 +54,7 @@ export function SiteNav({ current }: { current?: string }) {
           </span>
           <a
             href="https://github.com/yu7dan/assay"
-            className="masthead-link masthead-repo"
+            className="masthead-link masthead-repo hvr-underline-from-left"
             target="_blank"
             rel="noreferrer"
           >

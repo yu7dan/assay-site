@@ -305,10 +305,10 @@ export default function ReportsIndex() {
                   gap={3}
                   vAlign="center"
                   wrap="wrap"
-                  className="report-row"
+                  className="report-row hvr-float"
                 >
                   <span className="report-kind">{r.kind}</span>
-                  <Link href={`/reports/${r.slug}`} className="report-link">
+                  <Link href={`/reports/${r.slug}`} className="report-link hvr-underline-from-left">
                     {r.title}
                   </Link>
                   <span className="report-meta">
@@ -337,10 +337,10 @@ export default function ReportsIndex() {
                   gap={3}
                   vAlign="center"
                   wrap="wrap"
-                  className="report-row"
+                  className="report-row hvr-float"
                 >
                   <span className="report-kind">csv</span>
-                  <Link href={`/reports/${r.slug}`} className="report-link">
+                  <Link href={`/reports/${r.slug}`} className="report-link hvr-underline-from-left">
                     {r.title}
                   </Link>
                   {r.legend && (

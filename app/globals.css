@@ -22,6 +22,14 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/* Real libraries, used as they ship. hover.css gives ~100 hover effects and
+   animate.css 97 entrance animations, both authored by people who do this for a
+   living — the reference site's "CSS 动效" section lists exactly these class
+   names (Sweep To Top, Rectangle Out, Fade In Down). Writing my own keyframes is
+   what produced a dozen rounds of transitions that never sat right. */
+@import "hover.css/css/hover.css";
+@import "animate.css/animate.css";
 @import "./astryx-fallback.css";
 
 html {
@@ -860,9 +868,11 @@ p.eyebrow {
   transition: color 120ms ease, background 120ms ease;
 }
 
+/* No background wash on hover: hover.css owns the affordance now (a rule that
+   sweeps in from the left). Two hover treatments on one target fight each other
+   and the result is neither. */
 .masthead-link:hover {
   color: var(--color-text-primary, #17172a);
-  background: rgba(23, 23, 42, 0.05);
 }
 
 .masthead-link[data-current="true"] {
@@ -1333,4 +1343,58 @@ body {
   .stack-band {
     padding: 0 20px 48px;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   hover.css, recoloured
+
+   `hvr-underline-from-left` ships with a hardcoded #2098d1 underline. Only the
+   colour is overridden — the sweep, its easing and its timing are the library's.
+   Same for the effect's own stacking: it needs `overflow:hidden` and a
+   positioned box, which it sets itself, so the only thing to remove is the
+   selected-state rule I had written before, now redundant.
+--------------------------------------------------------------------------- */
+
+.masthead-link.hvr-underline-from-left {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+/* Only the colour and the inset. The sweep, its duration and its curve are
+   hover.css's own — hand-writing the transition here is how the effect gets
+   replaced by something subtly worse that still looks like it works. */
+.masthead-link.hvr-underline-from-left::before {
+  background: var(--color-accent, #e44a0a);
+  height: 2px;
+  left: 12px;
+  right: 100%;
+}
+
+.masthead-link.hvr-underline-from-left:hover::before,
+.masthead-link.hvr-underline-from-left:focus-visible::before {
+  left: 12px;
+}
+
+/* The old selected-state bar: hover.css owns the underline now, so a selected
+   item keeps a static one at the same geometry. */
+.masthead-link[data-current="true"]::after {
+  display: none;
+}
+
+/* hover.css on the report rows: `hvr-float` lifts the row a few pixels and casts
+   nothing — the library's own distance and easing. The link gets the same
+   sweep-underline the nav uses, recoloured to the accent. */
+.report-row.hvr-float {
+  display: flex;
+}
+
+.report-link.hvr-underline-from-left {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.report-link.hvr-underline-from-left::before {
+  background: var(--color-accent, #e44a0a);
+  height: 1px;
+  bottom: 0;
 }
