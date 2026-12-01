@@ -459,3 +459,194 @@ p.eyebrow {
   font-size: 11px;
   color: var(--color-text-secondary, #6f6c66);
 }
+
+/* ---------------------------------------------------------------------------
+   Reading rows and steps
+
+   Both replaced an Astryx Item whose label/description/endContent shared one
+   line. Measured on the live page: the label column was 29px wide and carried
+   86px of text, so `Deduplication` rendered as `D...` — the rows were dropping
+   words, not tightening them.
+--------------------------------------------------------------------------- */
+
+.reading-list {
+  margin: 0;
+  border-top: 1px solid var(--color-border-default, #e6e2da);
+}
+
+.reading {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border-default, #e6e2da);
+}
+
+.reading-term {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 8px;
+  min-height: 22px;
+}
+
+.reading-term-text {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 14px;
+  color: var(--color-text-primary, #17172a);
+}
+
+.reading-tag {
+  display: inline-flex;
+}
+
+/* A description is prose. It gets the full measure and wraps; nothing here is
+   allowed to ellipsise. */
+.reading-body {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-secondary, #4a4844);
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  padding: 0 0 16px 0;
+  padding-left: 42px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-secondary, #4a4844);
+  counter-increment: step;
+}
+
+/* The number sits in its own gutter with a rule beside it, so it reads as a
+   marker rather than as the first word of the sentence. */
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--color-accent, #e44a0a);
+}
+
+.step::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 6px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--color-border-default, #e6e2da);
+}
+
+.step-lead {
+  font-weight: 600;
+  color: var(--color-text-primary, #17172a);
+}
+
+/* ---------------------------------------------------------------------------
+   Number, then what it counts
+
+   Was a two-column Grid of VStacks, which left the shorter column with a tall
+   empty block beneath it and let each label wrap to a ragged width. Stacked, the
+   four figures read as one list and each label gets the full measure.
+--------------------------------------------------------------------------- */
+
+.stat-stack {
+  margin: 0;
+  display: grid;
+  gap: 26px;
+  align-content: start;
+}
+
+.stat {
+  display: grid;
+  gap: 4px;
+}
+
+.stat-value {
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary, #17172a);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #6f6c66);
+  max-width: 42ch;
+}
+
+/* ---------------------------------------------------------------------------
+   Band padding — the prop does not reach the DOM
+
+   `Band` passes `paddingBlock={8}` and `paddingInline={6}` to Astryx's Section.
+   Measured on every rendered section: computed padding was 0px on all of them,
+   horizontally and vertically. That single missing rule is why section text sat
+   flush against the grey band edges and why an eyebrow collided with the divider
+   of the band above it — not a spacing preference, a value that never arrived.
+
+   Set here at the element that actually renders, with the same rhythm the prop
+   was asking for: 64px block, 24px inline.
+--------------------------------------------------------------------------- */
+
+.astryx-section {
+  padding-block: 64px;
+  padding-inline: 24px;
+}
+
+@media (max-width: 640px) {
+  .astryx-section {
+    padding-block: 44px;
+    padding-inline: 20px;
+  }
+}
+
+/* The four facts under the install command. They were separated by literal
+   middle dots with the component's default gap, so the dots sat closer to one
+   neighbour than the other and the row read as noise. A rule between items is
+   unambiguous and needs no glyph. */
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding-top: 10px;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #6f6c66);
+}
+
+/* The rule sits to the right of every item except the last, so the row closes
+   on the same margin it opens on. A rule on each left edge left the final item
+   with an apparent gap and read as unfinished. */
+.hero-meta > span {
+  padding: 0 14px;
+  border-right: 1px solid var(--color-border-default, #d8d3ca);
+}
+
+.hero-meta > span:first-child {
+  padding-left: 0;
+}
+
+.hero-meta > span:last-child {
+  border-right: 0;
+  padding-right: 0;
+}

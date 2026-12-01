@@ -18,6 +18,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
+import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
 import { OutputBlock } from "@/components/output-block";
@@ -84,14 +85,11 @@ function Hero() {
           gap={3}
           wrap="wrap"
           hAlign="center"
-          className="pt-2 font-mono text-2xs uppercase tracking-widest text-secondary"
+          className="hero-meta"
         >
           <span>7 adversaries</span>
-          <span aria-hidden="true">·</span>
           <span>12 commands</span>
-          <span aria-hidden="true">·</span>
           <span>0 runtime dependencies</span>
-          <span aria-hidden="true">·</span>
           <span>MIT</span>
         </HStack>
       </VStack>
@@ -298,12 +296,12 @@ function Evidence() {
           <Text type="label" display="block">
             The distance between quality_only and hardened is four checks
           </Text>
-          <List listStyle="decimal" density="compact">
-            <Item label="Freshness" description="A payload seen in a previous round earns nothing." />
-            <Item label="Deduplication" description="One unit of work is paid once, to the earliest submitter." />
-            <Item label="Quality floor" description="Work below a threshold earns nothing, however fast it arrived." />
-            <Item label="Robust sampling" description="Median of k noisy evaluations instead of one lucky draw." />
-          </List>
+          <Steps>
+            <Step lead="Freshness">A payload seen in a previous round earns nothing.</Step>
+            <Step lead="Deduplication">One unit of work is paid once, to the earliest submitter.</Step>
+            <Step lead="Quality floor">Work below a threshold earns nothing, however fast it arrived.</Step>
+            <Step lead="Robust sampling">Median of k noisy evaluations instead of one lucky draw.</Step>
+          </Steps>
         </VStack>
         <Banner
           status="info"
@@ -354,16 +352,14 @@ function Snapshots() {
           </HStack>
         </VStack>
 
-        <Grid columns={2} gap={4}>
+        <dl className="stat-stack">
           {observations.map((o) => (
-            <VStack gap={1} key={o.label}>
-              <span className="font-mono text-2xl leading-tight text-primary">{o.value}</span>
-              <Text type="supporting" color="secondary" display="block">
-                {o.label}
-              </Text>
-            </VStack>
+            <div className="stat" key={o.label}>
+              <dt className="stat-value">{o.value}</dt>
+              <dd className="stat-label">{o.label}</dd>
+            </div>
           ))}
-        </Grid>
+        </dl>
       </Grid>
 
       <Divider />
@@ -372,23 +368,29 @@ function Snapshots() {
         <Text type="label" display="block">
           Three readings, all from the same sample
         </Text>
-        <List hasDividers>
-          <Item
-            label={<Text type="code">netuid 15 · ORO</Text>}
-            description="70 miners are paid and one UID takes 94.9% of the paid set — the subnet's own weight module pins a designated top slot at the u16 maximum and spreads ~5% across survivors as deregistration protection."
-            endContent={<Badge variant="warning" label="one designated slot" />}
-          />
-          <Item
-            label={<Text type="code">netuid 6 · Numinous</Text>}
-            description="163 paid, top-1 only 7.6%, but gini* 0.895 — a long tail where most earn crumbs."
-            endContent={<Badge variant="warning" label="long tail" />}
-          />
-          <Item
-            label={<Text type="code">netuids 5 · 13 · 22</Text>}
-            description="~97% of registered miners earn, gini* under 0.2. This is what a healthy subnet looks like."
-            endContent={<Badge variant="success" label="healthy" />}
-          />
-        </List>
+        <ReadingList>
+          <Reading
+            term={<code>netuid 15 · ORO</code>}
+            tag={<Badge variant="warning" label="one designated slot" />}
+          >
+            70 miners are paid and one UID takes 94.9% of the paid set — the subnet&apos;s
+            own weight module pins a designated top slot at the u16 maximum and spreads
+            ~5% across survivors as deregistration protection.
+          </Reading>
+          <Reading
+            term={<code>netuid 6 · Numinous</code>}
+            tag={<Badge variant="info" label="long tail" />}
+          >
+            163 paid, top-1 only 7.6%, but gini* 0.895 — a long tail where most earn crumbs.
+          </Reading>
+          <Reading
+            term={<code>netuids 5 · 13 · 22</code>}
+            tag={<Badge variant="success" label="healthy" />}
+          >
+            ~97% of registered miners earn, gini* under 0.2. This is what a healthy subnet
+            looks like.
+          </Reading>
+        </ReadingList>
         <Text type="supporting" color="secondary" display="block">
           Two numbers, deliberately kept apart: gini* is concentration among miners that
           actually earned — the signal. gini_all is across every registered UID and sits
