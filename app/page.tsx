@@ -176,7 +176,7 @@ function Adversaries() {
 
 function SurfacesBlock() {
   return (
-    <Band divided gap={5} measure={1100}>
+    <Band divided gap={5} measure={1100} bg="cells">
       <div className="block-head">
         <BandEyebrow>three surfaces</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
@@ -219,7 +219,7 @@ function SurfacesBlock() {
 
 function AdversariesBlock() {
   return (
-    <Band divided gap={5} measure={1100}>
+    <Band divided gap={5} measure={1100} bg="warp">
       <div className="block-head">
         <BandEyebrow>what it measures</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
@@ -252,7 +252,7 @@ function AdversariesBlock() {
 
 function ScanBlock() {
   return (
-    <Band divided variant="muted" gap={5} measure={1100}>
+    <Band divided variant="muted" gap={5} measure={1100} bg="dots">
       <div className="block-head">
         <BandEyebrow>assay scan · 24 subnets · 2026-11-28</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
@@ -283,7 +283,7 @@ function ScanBlock() {
 
 function ProvenBlock() {
   return (
-    <Band divided gap={5} measure={1100}>
+    <Band divided gap={5} measure={1100} bg="rays">
       <NarrativeSection>
       <StickyFaq
         eyebrow="status"
@@ -731,7 +731,7 @@ const closingRun = `$ assay run my_subnet.py -f markdown
 
 function Closing() {
   return (
-    <Band divided measure={1100}>
+    <Band divided measure={1100} bg="grain">
       {/* Spec: "cta-luminioal — a bottom-of-page call-to-action section with a
           framed bordered container with plus-marker intersections, an animated
           sparkle badge, and an interactive import line." */}

@@ -2655,3 +2655,55 @@ body {
   .term-row .term-crit { grid-area: crit; }
   .term-row .term-val { grid-area: value; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Section backgrounds
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* Masked toward the top and bottom so the shader fades into the page instead
+     of stopping at a band edge — a hard cut between two surfaces reads as two
+     sections that were stapled together. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.82) 10%,
+    rgba(0, 0, 0, 0.82) 90%,
+    transparent 100%
+  );
+}
+
+.section-bg > * {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Every band that holds a background becomes a positioning context and lifts its
+   own content above it. */
+.astryx-section[data-bg] {
+  position: relative;
+  isolation: isolate;
+}
+
+.astryx-section[data-bg] > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The band wrapper is the positioning context for a shader surface; the Section
+   inside it keeps its own padding and stays above the canvas. */
+.band-wrap {
+  position: relative;
+  isolation: isolate;
+}
+
+.band-wrap[data-bg] > .astryx-section {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}

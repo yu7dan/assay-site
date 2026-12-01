@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
+import { SectionBg, type BgKind } from "./section-bg";
 
 /**
  * One horizontal band of a page: the container owns the padding, the content
@@ -16,24 +17,30 @@ export function Band({
   divided = false,
   gap = 6,
   measure = 1152,
+  bg,
 }: {
   children: ReactNode;
   variant?: "section" | "transparent" | "muted";
   divided?: boolean;
   gap?: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10;
   measure?: number;
+  /** A shader surface behind this band. Omitted bands keep a flat page. */
+  bg?: BgKind;
 }) {
   return (
-    <Section
-      variant={variant}
-      paddingInline={6}
-      paddingBlock={8}
-      dividers={divided ? ["top"] : undefined}
-    >
-      <VStack gap={gap} className="mx-auto w-full" maxWidth={measure}>
-        {children}
-      </VStack>
-    </Section>
+    <div className="band-wrap" data-bg={bg ?? undefined}>
+      {bg ? <SectionBg kind={bg} /> : null}
+      <Section
+        variant={variant}
+        paddingInline={6}
+        paddingBlock={8}
+        dividers={divided ? ["top"] : undefined}
+      >
+        <VStack gap={gap} className="mx-auto w-full" maxWidth={measure}>
+          {children}
+        </VStack>
+      </Section>
+    </div>
   );
 }
 
