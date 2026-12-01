@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHead as PageHeadUI } from "@/components/page-head";
+import { FlipChart } from "@/components/flip-chart";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -285,12 +286,9 @@ function Direction() {
             between a subnet having a bad week and a subnet losing its supply base.
           </Text>
           <Text type="body" color="secondary" display="block">
-            That is what this subnet read when the block below was first written. One
-            recording pass later it reads the other way — three paid miners to ten, the
-            top share down from 33.6% to 12.4% — and both are what the store said at the
-            time. A five-read window across two days can flip its own direction on the
-            next read, which is why the report prints the low and high share across every
-            read beside the endpoint pair.
+            One recording pass later it reads the other way — three paid miners to ten,
+            the top share down from 33.6% to 12.4% — and both are what the store said at
+            the time. The chart below is that subnet&rsquo;s five reads.
           </Text>
           <Text type="body" color="secondary" display="block">
             Storage is one append-only JSONL file per subnet. No database, no service,
@@ -317,6 +315,20 @@ function Direction() {
           </VStack>
         </VStack>
       </Grid>
+
+      <div className="flip-wrap">
+        <FlipChart
+          maxPaid={10}
+          title="Three miners became two, then ten. The middle reading was correct when it was made."
+          reads={[
+            { block: 9611776, paid: 3, share: 0.336, looksLike: "narrowing" },
+            { block: 9615457, paid: 3, share: 0.338, looksLike: "narrowing" },
+            { block: 9619118, paid: 2, share: 0.505, looksLike: "narrowing on both measures" },
+            { block: 9622721, paid: 2, share: 0.503, looksLike: "narrowing on both measures" },
+            { block: 9626323, paid: 10, share: 0.124, looksLike: "widening" },
+          ]}
+        />
+      </div>
     </Band>
   );
 }
