@@ -32,6 +32,7 @@ import { Reading, ReadingList, Step, Steps } from "@/components/readings";
 import { Band, BandEyebrow, Eyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
 import { OutputBlock } from "@/components/output-block";
+import { Terminal } from "@/components/terminal";
 import { HeroBackground } from "@/components/hero-background";
 import { ASSAY_VERSION } from "@/lib/version";
 import { FACT_COMMANDS, FACT_TESTS } from "@/lib/facts";
@@ -716,11 +717,17 @@ function Status() {
 
 const closingRun = `$ assay run my_subnet.py -f markdown
   assay · mechanism: my-subnet
-  PASS  honest_baseline      all-honest shortfall <= 0.05      0.000
-  PASS  lazy_miner           lazy share <= 0.05                0.000
-  FAIL  weight_copying       copier / original weight <= 0.25  0.958
-  ...
-  5 of 7 scenarios broke your mechanism`;
+
+  PASS  honest_baseline   all-honest shortfall <= 0.05        0.000
+  PASS  lazy_miner        lazy share <= 0.05                  0.000
+  FAIL  weight_copying    copier / original weight <= 0.25    0.958
+  FAIL  collusion_ring    ring share / honest share <= 0.40   3.202
+  FAIL  sybil_farm        per-UID sybil weight <= 0.40        0.556
+  FAIL  stale_replay      replayed weight <= 0.20             0.996
+  PASS  noise_flood       noise share <= 0.05                 0.121
+
+  5 of 7 scenarios broke your mechanism
+  exit 1`;
 
 function Closing() {
   return (
@@ -757,7 +764,10 @@ function Closing() {
         </VStack>
 
         <VStack gap={3}>
-          <OutputBlock code={closingRun} title="assay run — quality_only reference mechanism" />
+          <Terminal
+            title="assay run — quality_only reference mechanism"
+            code={closingRun}
+          />
           <Text type="supporting" color="secondary" display="block">
             That mechanism is honest quality scoring with median-of-three sampling. It
             handles lazy miners and is not fooled by noise, and it still loses five of

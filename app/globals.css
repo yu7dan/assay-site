@@ -2467,3 +2467,191 @@ body {
     position: static;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Terminal window
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.term {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #12131a;
+  border: 1px solid #23252f;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 18px 44px -26px rgba(9, 10, 16, 0.7);
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  background: #191b24;
+  border-bottom: 1px solid #23252f;
+}
+
+.term-lights {
+  display: inline-flex;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.term-lights i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #33363f;
+}
+
+.term-lights i:nth-child(1) { background: #4d3033; }
+.term-lights i:nth-child(2) { background: #4a4130; }
+.term-lights i:nth-child(3) { background: #2f4235; }
+
+.term-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #7c8189;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #7c8189;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.term-copy:hover {
+  color: #d8d4cc;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.term-body {
+  padding: 14px 4px 16px 0;
+}
+
+.term-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lines wrap. A PASS line names a scenario, a criterion and a measurement; it is
+   longer than any container and a horizontal scrollbar on evidence is worse than
+   a second line. The number column is fixed so wrapped text hangs under the text,
+   not under the number. */
+.term-line {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  padding: 1px 16px 1px 0;
+  font-family: var(--font-family-code), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.term-n {
+  text-align: right;
+  color: #3d414b;
+  user-select: none;
+  font-size: 11px;
+  padding-top: 1px;
+}
+
+.term-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .term-line {
+    grid-template-columns: 26px 1fr;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+}
+
+/* A scenario row is four fields that were space-aligned in a terminal. Space
+   alignment does not survive a proportional measure — `<= 0.05` wrapped onto its
+   own line and the measurement landed under the scenario name. Columns instead,
+   with the criterion taking the wrap and the value fixed at the right edge. */
+.term-row {
+  display: grid;
+  grid-template-columns: 34px 44px minmax(96px, max-content) 1fr minmax(52px, max-content);
+  gap: 10px;
+  align-items: baseline;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.term-status {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.term-status[data-status="PASS"] { color: #7fd18f; }
+.term-status[data-status="FAIL"] { color: #ff8a76; }
+
+.term-name {
+  color: #e6e2da;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term-crit {
+  color: #8f949c;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.term-val {
+  color: #d8d4cc;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.term-row[data-tone="fail"] .term-val {
+  color: #ff8a76;
+}
+
+.term-row[data-tone="pass"] .term-val {
+  color: #7fd18f;
+}
+
+@media (max-width: 760px) {
+  .term-row {
+    grid-template-columns: 24px 40px 1fr auto;
+    grid-template-areas:
+      "n status name value"
+      ". . crit crit";
+    row-gap: 2px;
+  }
+
+  .term-row .term-n { grid-area: n; }
+  .term-row .term-status { grid-area: status; }
+  .term-row .term-name { grid-area: name; white-space: normal; }
+  .term-row .term-crit { grid-area: crit; }
+  .term-row .term-val { grid-area: value; }
+}
