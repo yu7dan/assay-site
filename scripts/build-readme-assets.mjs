@@ -79,7 +79,7 @@ const rule = (row, cols = COLS - 4) =>
   at(2, row, '─'.repeat(cols), { fill: C.line });
 
 /** Compose one frame. `rows` is the visible tail of the line list. */
-function frame({ title, lines, heightRows }) {
+export function frame({ title, lines, heightRows }) {
   const bodyH = PAD_Y * 2 + heightRows * LINE_H;
   const H = BAR_H + bodyH;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
@@ -98,7 +98,7 @@ ${lines.join('\n')}
 }
 
 /** Turn the JSON verdicts into rows + a frame timeline. */
-function compose(mechanism, verdicts, { pass }) {
+export function compose(mechanism, verdicts, { pass }) {
   const rows = [];              // logical rows, each an array of svg fragments
   const push = (frags) => rows.push(frags);
 
@@ -144,7 +144,10 @@ function compose(mechanism, verdicts, { pass }) {
       last = r;
       push([
         at(4, r, v.scenario, { fill: C.bright, weight: 600 }),
-        at(24, r, clip(v.detail ?? '', 40), { fill: C.dim }),
+        // The detail is the sentence that explains the number, so it gets the
+        // width the criterion column had above. It still has to stop short of
+        // the "value vs threshold" cell on the right.
+        at(24, r, clip(v.detail ?? '', COLS - 24 - 23), { fill: C.dim }),
         at(COLS - 4, r, `${typeof v.value === 'number' ? v.value.toFixed(3) : v.value} vs <= ${v.threshold}`,
           { fill: C.red, anchor: 'end' }),
       ]);
@@ -157,7 +160,7 @@ function compose(mechanism, verdicts, { pass }) {
   return { rows, totalRows: last + 1 };
 }
 
-async function build({ args, mechanism, name, pass }) {
+export async function build({ args, mechanism, name, pass }) {
   const data = await assayJson(args);
   const verdicts = data.verdicts ?? [];
   const { rows, totalRows } = compose(mechanism, verdicts, { pass });
@@ -198,7 +201,7 @@ async function build({ args, mechanism, name, pass }) {
 const REPO = path.resolve(HERE, '../..');
 const ASSAY = path.join(REPO, 'assay/.venv/bin/assay');
 
-async function assayJson(args) {
+export async function assayJson(args) {
   try {
     const { stdout } = await run(ASSAY, args, { cwd: path.join(REPO, 'assay'), maxBuffer: 32 << 20 });
     return JSON.parse(stripAnsi(stdout));
