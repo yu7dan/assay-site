@@ -354,22 +354,17 @@ export function NarrativeSection({
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.45], [0.85, 1]);
   const y = useTransform(scrollYProgress, [0, 1], m.y as unknown as number[]);
   const xRaw = useTransform(scrollYProgress, [0, 1], m.x as unknown as number[]);
   const x = narrow ? 0 : xRaw;
   const scale = useTransform(scrollYProgress, [0, 1], m.scale as unknown as number[]);
-  const filter = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [`blur(${m.blur[0]}px)`, `blur(${m.blur[1]}px)`],
-  );
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ opacity, y, x, scale, filter }}
+      style={{ opacity, y, x, scale }}
     >
       {children}
     </motion.div>
@@ -434,10 +429,10 @@ export function StaggerItem({
 --------------------------------------------------------------------------- */
 
 const MODES = {
-  rise: { y: [44, 0], scale: [1, 1], x: [0, 0], blur: [8, 0] },
-  spread: { y: [24, 0], scale: [0.965, 1], x: [0, 0], blur: [4, 0] },
-  drift: { y: [18, 0], scale: [1, 1], x: [34, 0], blur: [6, 0] },
-  settle: { y: [0, 0], scale: [1.035, 1], x: [0, 0], blur: [10, 0] },
+  rise: { y: [12, 0], scale: [1, 1], x: [0, 0], blur: [0, 0] },
+  spread: { y: [10, 0], scale: [0.99, 1], x: [0, 0], blur: [0, 0] },
+  drift: { y: [8, 0], scale: [1, 1], x: [12, 0], blur: [0, 0] },
+  settle: { y: [0, 0], scale: [1.01, 1], x: [0, 0], blur: [0, 0] },
 } as const;
 
 export type NarrativeMode = keyof typeof MODES;

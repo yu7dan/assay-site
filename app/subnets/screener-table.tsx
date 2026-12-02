@@ -15,10 +15,12 @@ import {
   ChevronRight,
   Code2,
   Globe,
+  MessageCircle,
   ShieldAlert,
 } from "lucide-react";
 import {
   bandOf,
+  discordInfo,
   fmt,
   occupancyPct,
   safeExternalUrl,
@@ -69,6 +71,7 @@ export function ScreenerTable({
           const r = row.original;
           const hasRepo = Boolean(safeExternalUrl(r.github_repo));
           const hasSite = Boolean(safeExternalUrl(r.subnet_url));
+          const hasDisc = Boolean(discordInfo(r.discord));
           return (
             <div className="sc-sn">
               <span className="sc-sn-id">SN{r.netuid}</span>
@@ -76,23 +79,22 @@ export function ScreenerTable({
                 <span className="sc-sn-name">{r.name}</span>
                 <span className="sc-sn-flags">
                   {hasRepo ? (
-                    <span
-                      className="sc-ic-ok"
-                      title="GitHub repository published"
-                    >
+                    <span className="sc-ic-ok" title="GitHub repository published">
                       <Code2 size={11} />
                     </span>
                   ) : (
-                    <span
-                      className="sc-norepo"
-                      title="No GitHub repo on-chain"
-                    >
+                    <span className="sc-norepo" title="No GitHub repo on-chain">
                       <ShieldAlert size={10} /> No Repo
                     </span>
                   )}
                   {hasSite ? (
                     <span className="sc-ic-ok" title="Website published">
                       <Globe size={11} />
+                    </span>
+                  ) : null}
+                  {hasDisc ? (
+                    <span className="sc-ic-ok" title="Discord published">
+                      <MessageCircle size={11} />
                     </span>
                   ) : null}
                 </span>
@@ -113,7 +115,7 @@ export function ScreenerTable({
       {
         id: "miner_tao",
         accessorFn: (r) => r.miner_tao ?? -1,
-        header: "Paid / Epoch",
+        header: "Paid / Ep",
         cell: ({ row }) => {
           const val = row.original.miner_tao ?? 0;
           const pct = maxTao > 0 ? Math.min(100, (val / maxTao) * 100) : 0;
@@ -126,16 +128,6 @@ export function ScreenerTable({
             </div>
           );
         },
-      },
-      {
-        id: "delta_24h",
-        header: "24h Δ",
-        enableSorting: false,
-        cell: () => (
-          <span className="sc-delta-pending" title="Awaiting Day-2 snapshot">
-            D+1
-          </span>
-        ),
       },
       {
         id: "alpha_price",
@@ -152,14 +144,17 @@ export function ScreenerTable({
       {
         id: "paid_miners",
         accessorFn: (r) => r.paid_miners ?? -1,
-        header: "Paid UIDs",
+        header: "Paid / Val",
         cell: ({ row }) => {
           const r = row.original;
           const b = bandOf(r.paid_miners);
           return (
-            <span className={`tr-chip tr-chip-${b}`}>
-              {fmt.int(r.paid_miners)}
-            </span>
+            <div className="sc-paid-val">
+              <span className={`tr-chip tr-chip-${b}`}>
+                {fmt.int(r.paid_miners)}
+              </span>
+              <span className="sc-val-cnt">{r.validators ?? 0}v</span>
+            </div>
           );
         },
       },
@@ -192,6 +187,17 @@ export function ScreenerTable({
               </span>
             </div>
           );
+        },
+      },
+      {
+        id: "earning_gini",
+        accessorFn: (r) => r.earning_gini ?? -1,
+        header: "G*",
+        cell: ({ row }) => {
+          const g = row.original.earning_gini;
+          if (g === null) return <span className="sc-dim">—</span>;
+          const tone = g >= 0.75 ? "red" : g >= 0.45 ? "amber" : "green";
+          return <span className={`sc-gini tone-${tone}`}>{g.toFixed(2)}</span>;
         },
       },
       {
@@ -261,77 +267,82 @@ export function ScreenerTable({
     getSortedRowModel: getSortedRowModel(),
   });
 
-  const renderedRows = table.getRowModel().rows;
+  if (rows.length === 0) {
+    return (
+      <div className="sc-empty">
+        No subnets match the current search or facet.
+      </div>
+    );
+  }
 
   return (
     <div className="sc-wrap">
-      <div className="sc-scroll">
-        <table className="sc-table">
-          <thead>
-            {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id}>
-                {hg.headers.map((header) => {
-                  const canSort = header.column.getCanSort();
-                  return (
-                    <th
-                      key={header.id}
-                      className={canSort ? "sc-th-sort" : undefined}
-                      onClick={
-                        canSort
-                          ? header.column.getToggleSortingHandler()
-                          : undefined
-                      }
-                    >
-                      <span className="sc-th-in">
+      <table className="sc-table">
+        <thead>
+          {table.getHeaderGroups().map((hg) => (
+            <tr key={hg.id}>
+              {hg.headers.map((header) => {
+                const canSort = header.column.getCanSort();
+                const sorted = header.column.getIsSorted();
+                return (
+                  <th
+                    key={header.id}
+                    data-col={header.id}
+                    aria-sort={
+                      sorted === "asc"
+                        ? "ascending"
+                        : sorted === "desc"
+                          ? "descending"
+                          : "none"
+                    }
+                  >
+                    {canSort ? (
+                      <button
+                        type="button"
+                        className="sc-th-btn"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
                         {flexRender(
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
-                        {canSort ? (
-                          <SortGlyph sorted={header.column.getIsSorted()} />
-                        ) : null}
-                      </span>
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {renderedRows.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="sc-empty">
-                  No subnets match your active filters.
+                        <SortGlyph sorted={sorted} />
+                      </button>
+                    ) : (
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows.map((row) => (
+            <tr
+              key={row.id}
+              className="sc-row"
+              onClick={() => onSelect(row.original)}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(row.original);
+                }
+              }}
+            >
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id} data-col={cell.column.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
-              </tr>
-            ) : (
-              renderedRows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="sc-row"
-                  onClick={() => onSelect(row.original)}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect(row.original);
-                    }
-                  }}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

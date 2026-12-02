@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Minus, X } from "lucide-react";
 
@@ -122,22 +121,12 @@ export function RunReport({
         </span>
       </div>
 
-      <motion.ul
-        className="run-rows"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-60px" }}
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
-      >
+      <ul className="run-rows">
         {ROWS.map((r) => (
-          <motion.li
+          <li
             key={r.scenario}
             className="run-row"
             data-status={r.status}
-            variants={{
-              hidden: { opacity: 0, x: -8 },
-              show: { opacity: 1, x: 0, transition: { duration: 0.34, ease: [0.16, 1, 0.3, 1] } },
-            }}
           >
             <span className="run-mark" aria-hidden>
               {r.status === "PASS" ? (
@@ -150,19 +139,13 @@ export function RunReport({
             <span className="run-criterion">{r.criterion}</span>
             <span className="run-limit">{r.limit}</span>
             <span className="run-value">{r.value}</span>
-          </motion.li>
+          </li>
         ))}
-      </motion.ul>
+      </ul>
 
       {/* The verdict is the finding, so it gets the bottom of the card and the
           accent — not a line at the end of a scrollback. */}
-      <motion.div
-        className="run-verdict"
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.45, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      >
+      <div className="run-verdict">
         <span className="run-verdict-count">
           {broken}
           <Minus size={14} strokeWidth={2.4} aria-hidden style={{ opacity: 0.35 }} />
@@ -171,7 +154,7 @@ export function RunReport({
         <span className="run-verdict-text">
           scenarios broke this mechanism — exit 1
         </span>
-      </motion.div>
+      </div>
     </div>
   );
 }

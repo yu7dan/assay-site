@@ -9,15 +9,18 @@ import {
   Code2,
   Copy,
   Globe,
+  MessageCircle,
   ShieldAlert,
   Terminal,
   X,
 } from "lucide-react";
 import {
   bandOf,
+  discordInfo,
   fmt,
   hostOf,
   occupancyPct,
+  repoSlug,
   safeExternalUrl,
   type SubnetRow,
 } from "./types";
@@ -65,7 +68,11 @@ function EntryCommandCard({
           onClick={copy}
           aria-label={copied ? "Copied" : `Copy ${title}`}
         >
-          {copied ? <Check size={12} strokeWidth={2.4} /> : <Copy size={12} strokeWidth={2} />}
+          {copied ? (
+            <Check size={12} strokeWidth={2.4} />
+          ) : (
+            <Copy size={12} strokeWidth={2} />
+          )}
           <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
@@ -84,6 +91,7 @@ export function SubnetDrawer({
   const open = row !== null;
   const repoUrl = row ? safeExternalUrl(row.github_repo) : null;
   const siteUrl = row ? safeExternalUrl(row.subnet_url) : null;
+  const disc = row ? discordInfo(row.discord) : null;
   const band = row ? bandOf(row.paid_miners) : "held";
   const occ = row ? occupancyPct(row) : 0;
   const paidRatio =
@@ -95,6 +103,15 @@ export function SubnetDrawer({
     top1Comparable && row !== null && row.top1_share !== null
       ? row.top1_share * 100
       : 0;
+  const giniVal = row?.earning_gini ?? null;
+  const giniTone =
+    giniVal === null
+      ? "neutral"
+      : giniVal >= 0.75
+        ? "red"
+        : giniVal >= 0.45
+          ? "amber"
+          : "green";
 
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
@@ -113,7 +130,7 @@ export function SubnetDrawer({
                     </span>
                   </div>
                   <p className="sh-sub">
-                    Age {fmt.age(row.age_days)} · {row.state || "active"} ·{" "}
+                    Age {fmt.age(row.age_days)} · {row.validators ?? 0} validators ·{" "}
                     {row.sampled ? `Read ${row.sampled}` : "On-chain read"}
                   </p>
                 </div>
@@ -129,7 +146,6 @@ export function SubnetDrawer({
               </div>
 
               <div className="sh-scroll">
-                {/* On-chain identity & code transparency */}
                 <div className="sh-identity">
                   <p className="sh-about">
                     {row.about || "No description published in SubtensorModule.Identities."}
@@ -143,7 +159,7 @@ export function SubnetDrawer({
                         className="sh-link-btn sh-link-code"
                       >
                         <Code2 size={13} />
-                        <span>Code · {hostOf(row.github_repo) || "GitHub"}</span>
+                        <span>{repoSlug(row.github_repo) || "GitHub"}</span>
                         <ArrowUpRight size={12} />
                       </a>
                     ) : (
@@ -165,10 +181,30 @@ export function SubnetDrawer({
                         <ArrowUpRight size={12} />
                       </a>
                     ) : null}
+
+                    {disc ? (
+                      disc.url ? (
+                        <a
+                          href={disc.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="sh-link-btn sh-link-discord"
+                        >
+                          <MessageCircle size={13} />
+                          <span>Discord</span>
+                          <ArrowUpRight size={12} />
+                        </a>
+                      ) : (
+                        <span className="sh-link-btn">
+                          <MessageCircle size={13} />
+                          <span>@{disc.label}</span>
+                        </span>
+                      )
+                    ) : null}
                   </div>
                 </div>
 
-                {/* 6-tile Financial Telemetry Grid */}
+                {/* 8-tile Financial & Structural Telemetry Grid */}
                 <div className="sh-metrics">
                   <div className="sh-metric sh-metric-accent">
                     <span className="sh-m-label">Miner payout / epoch</span>
@@ -190,19 +226,23 @@ export function SubnetDrawer({
                       {fmt.int(row.paid_miners)}
                     </strong>
                     <span className="sh-m-sub">
-                      of {fmt.int(row.registered)} registered
+                      of {fmt.int(row.registered)} registered · {row.validators ?? 0} val
                     </span>
                   </div>
 
                   <div className="sh-metric">
-                    <span className="sh-m-label">Avg / paid UID</span>
-                    <strong className="sh-m-val">
-                      {(row.paid_miners ?? 0) > 0
-                        ? `${fmt.tao(row.per_miner_tao)} τ`
-                        : "—"}
+                    <span className="sh-m-label">Earning Gini* (G*)</span>
+                    <strong className={`sh-m-val sh-gini-${giniTone}`}>
+                      {fmt.gini(row.earning_gini)}
                     </strong>
                     <span className="sh-m-sub">
-                      {(row.paid_miners ?? 0) > 0 ? "arithmetic mean" : "zero paid UIDs"}
+                      {giniVal === null
+                        ? "unavailable"
+                        : giniVal >= 0.75
+                          ? "steep skew"
+                          : giniVal >= 0.45
+                            ? "moderate skew"
+                            : "broadly spread"}
                     </span>
                   </div>
 
@@ -212,14 +252,18 @@ export function SubnetDrawer({
                       {fmt.int(row.registered)} / {fmt.int(row.max_slots)}
                     </strong>
                     <span className="sh-m-sub">
-                      {row.free_slots ? `${fmt.int(row.free_slots)} free slots` : "Full (deregister to enter)"}
+                      {row.free_slots
+                        ? `${fmt.int(row.free_slots)} free slots`
+                        : "Full (deregister to enter)"}
                     </span>
                   </div>
 
                   <div className="sh-metric">
                     <span className="sh-m-label">Registration burn</span>
                     <strong className="sh-m-val">{fmt.burn(row.burn_tao)} τ</strong>
-                    <span className="sh-m-sub">current recycle cost</span>
+                    <span className="sh-m-sub">
+                      avg/paid {(row.paid_miners ?? 0) > 0 ? `${fmt.tao(row.per_miner_tao)} τ` : "—"}
+                    </span>
                   </div>
                 </div>
 
@@ -288,14 +332,19 @@ export function SubnetDrawer({
                     <div className="sh-track">
                       <span
                         className="sh-fill"
-                        data-tone={band === "wide" ? "green" : band === "narrow" ? "amber" : "red"}
+                        data-tone={
+                          band === "wide"
+                            ? "green"
+                            : band === "narrow"
+                              ? "amber"
+                              : "red"
+                        }
                         style={{ width: `${paidRatio}%` }}
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Structural risk callout when concentrated or void */}
                 {(row.paid_miners ?? 0) <= 5 ? (
                   <div className="sh-risk-box">
                     <AlertTriangle size={15} className="sh-risk-ic" />
@@ -349,7 +398,7 @@ export function SubnetDrawer({
                     title="Audit · Live Chain Snapshot"
                     badge="read-only"
                     cmd={`assay live --netuid ${row.netuid}`}
-                    hint="Fetches live metagraph incentive distribution, paid-set Gini*, and top UIDs from Finney."
+                    hint="Reads the current Finney metagraph locally and prints miner payout distribution, Gini*, and validator weights."
                   />
                 </div>
               </div>

@@ -3,6 +3,7 @@ import { Silkscreen } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 import "./theme-system.css";
+import "./home.css";
 import "./trenches.css";
 import "./workbenches.css";
 

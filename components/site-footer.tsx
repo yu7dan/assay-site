@@ -59,13 +59,13 @@ function Column({
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="hvr-underline-from-left"
+                className="foot-link"
               >
                 {item.label}
                 <ArrowUpRight size={11} strokeWidth={2} aria-hidden />
               </a>
             ) : (
-              <Link href={item.href} className="hvr-underline-from-left">
+              <Link href={item.href} className="foot-link">
                 {item.label}
               </Link>
             )}

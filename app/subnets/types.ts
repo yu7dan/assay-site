@@ -21,6 +21,14 @@ export type SubnetRow = {
   github_repo: string;
   subnet_url: string;
   about: string;
+  /** Merged from assay/data/registry-2026-12-02.json */
+  discord: string;
+  /** Merged from assay/data/scan-2026-12-02.json */
+  earning_gini: number | null;
+  validators: number | null;
+  earning_fraction: number | null;
+  validator_only: boolean;
+  thin_supply: boolean;
 };
 
 export const fmt = {
@@ -45,6 +53,7 @@ export const fmt = {
     if (n < 0.1) return n.toFixed(3);
     return n.toFixed(2);
   },
+  gini: (n: number | null) => (n === null ? "—" : n.toFixed(2)),
   share: (n: number | null) => (n === null ? "—" : `${(n * 100).toFixed(1)}%`),
   pct: (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`),
   int: (n: number | null) => (n === null ? "—" : n.toLocaleString("en-US")),
@@ -85,4 +94,36 @@ export function hostOf(raw: string): string {
   } catch {
     return "";
   }
+}
+
+export function repoSlug(raw: string): string {
+  const u = safeExternalUrl(raw);
+  if (!u) return "";
+  try {
+    const url = new URL(u);
+    const parts = url.pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+    if (url.host.includes("github.com") && parts.length >= 2) {
+      return `${parts[0]}/${parts[1]}`;
+    }
+    if (parts.length >= 1) {
+      return `${url.host.replace(/^www\./, "")}/${parts[0]}`;
+    }
+    return url.host.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export function discordInfo(
+  raw: string,
+): { url: string | null; label: string; raw: string } | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s)) {
+    return { url: s, label: "Discord", raw: s };
+  }
+  if (/^(discord\.gg|discord\.com|discordapp\.com)\//i.test(s)) {
+    return { url: `https://${s}`, label: "Discord", raw: s };
+  }
+  return { url: null, label: s, raw: s };
 }

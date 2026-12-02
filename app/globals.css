@@ -24,31 +24,24 @@
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* Real libraries, used as they ship. hover.css gives ~100 hover effects and
-   animate.css 97 entrance animations, both authored by people who do this for a
-   living — the reference site's "CSS 动效" section lists exactly these class
-   names (Sweep To Top, Rectangle Out, Fade In Down). Writing my own keyframes is
-   what produced a dozen rounds of transitions that never sat right. */
-@import "hover.css/css/hover.css";
-@import "animate.css/animate.css";
 @import "./astryx-fallback.css";
 
 html {
   scroll-behavior: smooth;
-  background: var(--color-background-body);
+  background: var(--paper, #0a0b0d);
 }
 
 body {
   margin: 0;
-  background: var(--color-background-body);
-  color: var(--color-text-primary);
+  background: var(--paper, #0a0b0d);
+  color: var(--ink, #f3f4f6);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Anchors that sit under the sticky masthead. */
+/* Anchors that sit under the sticky 48px terminal masthead. */
 :where(section, article) {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 64px;
 }
 
 /*
