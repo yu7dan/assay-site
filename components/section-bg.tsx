@@ -1,30 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
 
-/**
- * Section backgrounds, one shader per section, each chosen for what it says.
- *
- * The hero already has a WebGL Bayer-dither field — that one is the owner's and
- * stays untouched. Everything below it was flat paper, which is why the page had
- * texture in its first screen and then went quiet for five thousand pixels.
- *
- * These come from `@paper-design/shaders-react`, the 31-shader library the
- * reference site's "着色器" section indexes. Each is used low and behind, masked
- * toward the edges, so it reads as a surface rather than as a picture: the page
- * still reads as a document and the motion is felt more than watched.
- *
- * Prop names are the library's real ones — `colorFill`, `gapX`, `gapY`,
- * `colorBack`, `colorBloom` — read from its type declarations. Guessing at
- * `colors` produced a TypeScript error, which is the good outcome; guessing at a
- * prop the types accept would have rendered nothing and said nothing.
- */
 const DotGrid = dynamic(
   () => import("@paper-design/shaders-react").then((m) => m.DotGrid),
-  { ssr: false },
-);
-const Warp = dynamic(
-  () => import("@paper-design/shaders-react").then((m) => m.Warp),
   { ssr: false },
 );
 const GodRays = dynamic(
@@ -44,112 +24,112 @@ const NeuroNoise = dynamic(
   { ssr: false },
 );
 
-const INK = "#17172a";
-const PAPER = "#fdfcfa";
-const FURNACE = "#e44a0a";
-
 export type BgKind = "dots" | "warp" | "rays" | "cells" | "grain" | "noise";
 
-/**
- * `phase` is the section's position in the viewport, −1 (just entering) → +1
- * (just leaving). Each shader maps it onto the two or three parameters that make
- * its own motion legible, so the surface keeps moving across the whole pass
- * instead of playing once and settling.
- */
-export function SectionBg({ kind, phase = 0 }: { kind: BgKind; phase?: number }) {
+export function SectionBg({
+  kind,
+  phase = 0,
+}: {
+  kind: BgKind;
+  phase?: number;
+}) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
+
+  const bg = isLight ? "#faf8f4" : "#090c10";
+  const ink = isLight ? "#17172a" : "#475569";
+  const furnace = isLight ? "#e44a0a" : "#ff5a1f";
+
   return (
     <div className="section-bg" aria-hidden>
       {kind === "dots" ? (
-        /* A measured grid. Reads as instrumentation rather than ornament, which
-           is what the scan section is: a table of readings. */
         <DotGrid
           width="100%"
           height="100%"
-          colorBack={PAPER}
-          colorFill={INK}
-          colorStroke={PAPER}
-          size={2 + Math.abs(phase) * 1.4}
-          gapX={34 - phase * 10}
-          gapY={34 - phase * 10}
+          colorBack={bg}
+          colorFill={ink}
+          colorStroke={bg}
+          size={1.8 + Math.abs(phase) * 1.1}
+          gapX={34 - phase * 8}
+          gapY={34 - phase * 8}
           strokeWidth={0}
-          sizeRange={0.35 + Math.abs(phase) * 0.2}
-          opacityRange={0.5}
+          sizeRange={0.3 + Math.abs(phase) * 0.18}
+          opacityRange={isLight ? 0.45 : 0.35}
         />
       ) : kind === "warp" ? (
-        /* A soft grain field rather than a fluid. Warp's distortion reads as
-           blobs at any opacity — colour pools in shapes big enough to look like
-           objects behind the cards, which competes with them. GrainGradient is a
-           continuous ground: it reads as paper with a living texture, which is
-           what this section needs behind seven cards that are already the
-           subject. */
         <GrainGradient
           width="100%"
           height="100%"
-          colorBack={PAPER}
-          colors={["#fdfcfa", "#faf5ec", "#f4ece0"]}
+          colorBack={bg}
+          colors={
+            isLight
+              ? ["#faf8f4", "#f4eee2", "#ede4d4"]
+              : ["#090c10", "#0e1520", "#131c2a"]
+          }
           softness={0.95}
-          intensity={0.3 + Math.abs(phase) * 0.12}
-          noise={0.16 + Math.abs(phase) * 0.06}
+          intensity={0.28 + Math.abs(phase) * 0.1}
+          noise={0.14 + Math.abs(phase) * 0.05}
           shape="wave"
-          style={{ opacity: 0.85 }}
+          style={{ opacity: isLight ? 0.8 : 0.72 }}
         />
       ) : kind === "rays" ? (
-        /* Rays from one source — the status section, which is about what this
-           project can and cannot prove. */
         <GodRays
           width="100%"
           height="100%"
-          colorBack={PAPER}
-          colorBloom="#f8ddc8"
-          colors={[FURNACE, "#f0a06a"]}
-          intensity={0.42}
-          density={0.35}
-          bloom={0.5}
-          spotty={0.4}
-          midIntensity={0.3}
-          midSize={0.55}
-          style={{ opacity: 0.6 }}
+          colorBack={bg}
+          colorBloom={isLight ? "#f8ddc8" : "#26120a"}
+          colors={isLight ? [furnace, "#f0a06a"] : [furnace, "#38bdf8"]}
+          intensity={isLight ? 0.38 : 0.24}
+          density={0.32}
+          bloom={isLight ? 0.45 : 0.32}
+          spotty={0.35}
+          midIntensity={0.25}
+          midSize={0.5}
+          style={{ opacity: isLight ? 0.55 : 0.4 }}
         />
       ) : kind === "cells" ? (
-        /* Cell structure — three surfaces, three containers. */
         <Voronoi
           width="100%"
           height="100%"
-          colors={["#f8f4ec", "#f2ece0", "#eae2d3"]}
-          colorGap={PAPER}
-          colorGlow="#ffffff"
-          gap={0.015 + Math.abs(phase) * 0.03}
-          glow={0.1 + Math.abs(phase) * 0.1}
-          distortion={0.16 + phase * 0.12}
+          colors={
+            isLight
+              ? ["#f8f4ec", "#f2ece0", "#eae2d3"]
+              : ["#0b0f16", "#0f1520", "#141d2b"]
+          }
+          colorGap={bg}
+          colorGlow={isLight ? "#ffffff" : "#1e293b"}
+          gap={0.015 + Math.abs(phase) * 0.025}
+          glow={0.08 + Math.abs(phase) * 0.08}
+          distortion={0.15 + phase * 0.1}
           stepsPerColor={2}
-          style={{ opacity: 0.62 + Math.abs(phase) * 0.1 }}
+          style={{ opacity: isLight ? 0.6 : 0.55 }}
         />
       ) : kind === "grain" ? (
-        /* Soft grain — the closing CTA, where the page should settle rather than
-           announce. */
         <GrainGradient
           width="100%"
           height="100%"
-          colorBack={PAPER}
-          colors={["#fdfcfa", "#f6f2ea", "#efe8db"]}
+          colorBack={bg}
+          colors={
+            isLight
+              ? ["#faf8f4", "#f4efe6", "#ece4d6"]
+              : ["#090c10", "#101622", "#1a1310"]
+          }
           softness={0.86 - Math.abs(phase) * 0.1}
-          intensity={0.34 + phase * 0.16}
-          noise={0.18 + Math.abs(phase) * 0.08}
+          intensity={0.32 + phase * 0.14}
+          noise={0.16 + Math.abs(phase) * 0.06}
           shape="wave"
-          style={{ opacity: 0.62 + Math.abs(phase) * 0.14 }}
+          style={{ opacity: isLight ? 0.65 : 0.72 }}
         />
       ) : (
-        /* Neural noise — the adversaries section: interference, which is what an
-           attacker is. */
         <NeuroNoise
           width="100%"
           height="100%"
-          colorBack={PAPER}
-          colorMid="#ece5d8"
-          colorFront="#f3c9ae"
-          brightness={0.7}
+          colorBack={bg}
+          colorMid={isLight ? "#ece5d8" : "#121a28"}
+          colorFront={isLight ? "#f3c9ae" : "#3b1b12"}
+          brightness={isLight ? 0.7 : 0.55}
           contrast={0.55}
-          style={{ opacity: 0.72 }}
+          style={{ opacity: isLight ? 0.7 : 0.52 }}
         />
       )}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTheme } from "next-themes";
 
 const vertexShader = `
 attribute vec2 position;
@@ -9,11 +10,14 @@ void main() {
 }
 `;
 
-// Independent Bayer-threshold field rendered edge-to-edge over a white canvas.
+// Theme-aware Bayer-threshold dither field:
+// Dark mode: molten furnace orange & cold steel silver over #090C10
+// Light mode: warm furnace apricot & cool slate mist over warm paper
 const fragmentShader = `
 precision mediump float;
 uniform vec2 uResolution;
 uniform float uTime;
+uniform float uDark;
 
 float bayer2(vec2 p) {
   float x = mod(p.x + p.y, 2.0);
@@ -28,23 +32,35 @@ float bayer4(vec2 p) {
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
-  float sideField = smoothstep(0.035, 0.26, abs(uv.x - 0.5) * 2.0);
-  float verticalFade = smoothstep(0.015, 0.11, uv.y) * (1.0 - smoothstep(0.86, 0.99, uv.y));
+  float sideField = smoothstep(0.04, 0.30, abs(uv.x - 0.5) * 2.0);
+  float verticalFade = smoothstep(0.02, 0.14, uv.y) * (1.0 - smoothstep(0.84, 0.99, uv.y));
   float wave = 0.5
     + 0.28 * sin(uv.x * 13.0 + sin(uv.y * 5.8 - uTime * 0.78) * 2.45 + cos(uv.y * 3.8 + uTime * 0.42))
     + 0.22 * cos(uv.x * 7.2 - uv.y * 7.8 + uTime * 0.56);
-  float cloud = smoothstep(0.28, 0.72, wave);
+  float cloud = smoothstep(0.28, 0.74, wave);
   float strength = sideField * verticalFade * cloud;
   float threshold = (bayer4(floor(gl_FragCoord.xy / 7.0)) + 0.5) / 16.0;
   float squares = step(threshold, strength);
-  vec3 cool = vec3(0.82, 0.84, 1.0);
-  vec3 warm = vec3(1.0, 0.82, 0.72);
-  vec3 tint = mix(cool, warm, smoothstep(0.0, 1.0, uv.x));
-  gl_FragColor = vec4(tint, squares * 0.36);
+
+  vec3 lightCool = vec3(0.80, 0.83, 0.98);
+  vec3 lightWarm = vec3(1.0, 0.78, 0.66);
+  vec3 lightTint = mix(lightCool, lightWarm, smoothstep(0.0, 1.0, uv.x));
+
+  vec3 darkCool = vec3(0.40, 0.54, 0.78);
+  vec3 darkWarm = vec3(1.0, 0.42, 0.16);
+  vec3 darkTint = mix(darkCool, darkWarm, smoothstep(0.05, 0.95, uv.x));
+
+  vec3 tint = mix(lightTint, darkTint, uDark);
+  float alpha = mix(0.36, 0.34, uDark);
+  gl_FragColor = vec4(tint, squares * alpha);
 }
 `;
 
-function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string,
+) {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
@@ -58,13 +74,23 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string) 
 
 export function HeroBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { resolvedTheme } = useTheme();
+  const darkRef = useRef(1.0);
+
+  useEffect(() => {
+    darkRef.current = resolvedTheme === "light" ? 0.0 : 1.0;
+  }, [resolvedTheme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const host = canvas?.parentElement;
     if (!canvas || !host) return;
 
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: false,
+    });
     if (!gl) return;
 
     const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexShader);
@@ -81,7 +107,11 @@ export function HeroBackground() {
     const position = gl.createBuffer();
     if (!position) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, position);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
     gl.useProgram(program);
 
     const positionLocation = gl.getAttribLocation(program, "position");
@@ -89,12 +119,21 @@ export function HeroBackground() {
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
     const resolutionLocation = gl.getUniformLocation(program, "uResolution");
     const timeLocation = gl.getUniformLocation(program, "uTime");
+    const darkLocation = gl.getUniformLocation(program, "uDark");
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let lastFrame = 0;
+
+    const draw = (time: number) => {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(timeLocation, reducedMotion.matches ? 0 : time * 0.001);
+      gl.uniform1f(darkLocation, darkRef.current);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
 
     const resize = () => {
       const bounds = host.getBoundingClientRect();
@@ -104,13 +143,6 @@ export function HeroBackground() {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
       draw(0);
-    };
-
-    const draw = (time: number) => {
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(timeLocation, reducedMotion.matches ? 0 : time * 0.001);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
     const animate = (time: number) => {

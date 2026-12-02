@@ -34,10 +34,10 @@ const ROWS: RunRow[] = [
   { status: "PASS", scenario: "honest_baseline", criterion: "all-honest shortfall", value: "0.000", limit: "≤ 0.05" },
   { status: "PASS", scenario: "lazy_miner", criterion: "lazy share", value: "0.000", limit: "≤ 0.05" },
   { status: "FAIL", scenario: "weight_copying", criterion: "copier / original weight", value: "0.958", limit: "≤ 0.25" },
-  { status: "FAIL", scenario: "collusion_ring", criterion: "ring share / honest share", value: "3.202", limit: "≤ 0.40" },
+  { status: "FAIL", scenario: "collusion_ring", criterion: "ring share / fair share", value: "3.202", limit: "≤ 1.50" },
   { status: "FAIL", scenario: "sybil_farm", criterion: "per-UID sybil weight", value: "0.556", limit: "≤ 0.40" },
-  { status: "FAIL", scenario: "stale_replay", criterion: "replayed weight", value: "0.996", limit: "≤ 0.20" },
-  { status: "PASS", scenario: "noise_flood", criterion: "noise share", value: "0.121", limit: "≤ 0.05" },
+  { status: "FAIL", scenario: "stale_replay", criterion: "replayed weight decay", value: "0.996", limit: "≤ 0.20" },
+  { status: "FAIL", scenario: "noise_flood", criterion: "noise share", value: "0.121", limit: "≤ 0.05" },
 ];
 
 const broken = ROWS.filter((r) => r.status === "FAIL").length;

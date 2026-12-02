@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Activity, ShieldCheck } from "lucide-react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { HStack } from "@astryxdesign/core/HStack";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Grid } from "@astryxdesign/core/Grid";
-import { List } from "@astryxdesign/core/List";
-import { Item } from "@astryxdesign/core/Item";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
-import { Badge } from "@astryxdesign/core/Badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table";
 import { Button } from "@astryxdesign/core/Button";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
-import { MetadataList } from "@astryxdesign/core/MetadataList";
-import { MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Divider } from "@astryxdesign/core/Divider";
-import { Banner } from "@astryxdesign/core/Banner";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Prose } from "@/components/prose";
@@ -24,22 +26,46 @@ import {
   FrozenPanel,
   MetricBar,
   NarrativeSection,
-  Stagger,
-  StaggerItem,
   StickyFaq,
 } from "@/components/blocks";
-import { Reading, ReadingList, Step, Steps } from "@/components/readings";
-import { Band, BandEyebrow, Eyebrow } from "@/components/band";
+import { Band, BandEyebrow } from "@/components/band";
 import { CommandPanel } from "@/components/command-panel";
-import { OutputBlock } from "@/components/output-block";
 import { RunReport } from "@/components/run-report";
 import { HeroBackground } from "@/components/hero-background";
-import { ASSAY_VERSION } from "@/lib/version";
 import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "@/lib/facts";
+import health from "@/lib/data/health-2026-12-02.json";
 
 export const metadata: Metadata = {
-  title: "as2ay — test a Bittensor subnet's incentive mechanism",
+  title: "as2ay — Bittensor subnet market & incentive mechanism auditor",
 };
+
+type MiniSub = {
+  netuid: number;
+  paid_miners: number | null;
+  miner_tao: number | null;
+  enterable: boolean;
+  github_repo?: string;
+};
+
+const SUBNETS = (health.subnets as MiniSub[]) ?? [];
+const TOTAL_SUBNETS = SUBNETS.length;
+const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
+const AS_OF = (health.as_of_scan as string) ?? "2026-12-02";
+const ZERO_PAID = SUBNETS.filter((s) => (s.paid_miners ?? 0) === 0).length;
+const HELD_FIVE = SUBNETS.filter((s) => (s.paid_miners ?? 0) <= 5).length;
+const HELD_TAO_PCT =
+  TOTAL_TAO > 0
+    ? (
+        (SUBNETS.filter((s) => (s.paid_miners ?? 0) <= 5).reduce(
+          (acc, s) => acc + (s.miner_tao ?? 0),
+          0,
+        ) /
+          TOTAL_TAO) *
+        100
+      ).toFixed(1)
+    : "0.0";
+const ENTERABLE_COUNT = SUBNETS.filter((s) => s.enterable).length;
+const PUBLISHED_REPOS = SUBNETS.filter((s) => Boolean((s.github_repo ?? "").trim())).length;
 
 export default function Home() {
   return (
@@ -64,14 +90,25 @@ export default function Home() {
 function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-surface">
-      {/* The Bayer-dither field. It stays exactly as it was built: the one piece
-          of the site that is a moving image rather than type. */}
-      <VStack className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <VStack
+        className="pointer-events-none absolute inset-0 -z-10"
+        aria-hidden="true"
+      >
         <HeroBackground />
       </VStack>
 
-      <VStack gap={6} className="mx-auto w-full max-w-5xl px-6 pt-24 pb-16" hAlign="center">
-        <BandEyebrow>Bittensor · subnet incentive mechanisms</BandEyebrow>
+      <VStack
+        gap={6}
+        className="mx-auto w-full max-w-5xl px-6 pt-20 pb-16"
+        hAlign="center"
+      >
+        <div className="hero-live-badge">
+          <span className="hero-live-dot" aria-hidden />
+          <span>
+            Bittensor Finney · {TOTAL_SUBNETS}/{TOTAL_SUBNETS} subnets ·{" "}
+            {TOTAL_TAO.toFixed(2)} TAO/epoch
+          </span>
+        </div>
 
         <Heading level={1} type="display-1" justify="center" textWrap="balance">
           Test your incentive mechanism{" "}
@@ -82,25 +119,39 @@ function Hero() {
 
         <VStack maxWidth={680} gap={4} hAlign="center">
           <Text type="large" color="secondary" display="block" justify="center">
-            A subnet pays miners according to rules its owner wrote in code. as2ay runs
-            seven scripted adversaries against those rules and reports which ones get
-            through — before the emission leaves.
+            Track live on-chain miner payouts across all {TOTAL_SUBNETS}{" "}
+            Bittensor subnets, and run seven scripted adversaries against your
+            reward rules before emission leaves.
           </Text>
         </VStack>
 
-        <HStack className="w-full pt-2">
+        <div className="hero-cta-row">
+          <Link href="/subnets" className="hero-cta-primary">
+            <span>Open Subnet Trenches</span>
+            <span className="hero-cta-pill">{ENTERABLE_COUNT} enterable</span>
+            <ArrowRight size={15} strokeWidth={2.3} aria-hidden />
+          </Link>
+
+          <Link href="/subnets/supply" className="hero-cta-secondary">
+            <Activity size={14} strokeWidth={2.1} aria-hidden />
+            <span>Supply charts</span>
+          </Link>
+
+          <Link href="/tools/check" className="hero-cta-secondary">
+            <ShieldCheck size={14} strokeWidth={2.1} aria-hidden />
+            <span>Mechanism workbench</span>
+          </Link>
+        </div>
+
+        <HStack className="w-full pt-1">
           <CommandPanel maxWidth={680} />
         </HStack>
 
-        <HStack
-          gap={3}
-          wrap="wrap"
-          hAlign="center"
-          className="hero-meta"
-        >
+        <HStack gap={3} wrap="wrap" hAlign="center" className="hero-meta">
           <span>7 adversaries</span>
-          <span>12 commands</span>
-          <span>0 runtime dependencies</span>
+          <span>{FACT_COMMANDS} commands</span>
+          <span>{TOTAL_SUBNETS} subnets indexed</span>
+          <span>0 runtime deps</span>
           <span>MIT</span>
         </HStack>
       </VStack>
@@ -120,98 +171,50 @@ const adversaries = [
   { name: "honest_baseline", what: "Honest miners, to prove the report is not vacuous." },
 ];
 
-function Adversaries() {
-  return (
-    <Band divided>
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={480}>
-          <BandEyebrow>What it measures</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Seven scripted adversaries, one suite.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            Wrap the reward function your validator already runs. as2ay hands it responses
-            and a noisy quality estimate — it never sees which miners are honest, exactly
-            as on a real subnet.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            Assertions are one-sided: “this attacker must not earn more than X”, never
-            “you must earn exactly Y”. The suite constrains exploitation without dictating
-            a design.
-          </Text>
-          <Text type="supporting" color="secondary" display="block">
-            Each adversary is a policy, not a bug. A mechanism can be exploitable by a
-            collusion ring while being perfectly safe against a lazy miner, which is why
-            one row is not a verdict — the seven are run together and reported together.
-          </Text>
-        </VStack>
-
-        <VStack gap={4}>
-          <List hasDividers>
-            {adversaries.map((a) => (
-              <Item
-                key={a.name}
-                label={<Text type="code">{a.name}</Text>}
-                description={a.what}
-                marker={
-                  <StatusDot
-                    variant={a.name === "honest_baseline" ? "accent" : "neutral"}
-                    label={a.name === "honest_baseline" ? "baseline" : "adversary"}
-                  />
-                }
-              />
-            ))}
-          </List>
-          <Text type="supporting" color="secondary" display="block">
-            The baseline runs first. Every attack assertion is satisfiable by a mechanism
-            that pays nobody, so a baseline failure invalidates the whole report.
-          </Text>
-        </VStack>
-      </Grid>
-    </Band>
-  );
-}
-
 /* ---------------------------------------------------------------- blocks ---- */
 
 function SurfacesBlock() {
   return (
-    <Band divided gap={5} measure={1100} bg="cells">
+    <Band divided gap={5} measure={1160} bg="cells">
       <div className="block-head">
         <BandEyebrow>three surfaces</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
-          One command tests a mechanism. Two more describe a subnet.
+          Live subnet trenches, supply telemetry, and an adversarial gate.
         </Heading>
       </div>
       <NarrativeSection mode="rise">
-      <FrozenPanel
-        panels={[
-          {
-            kicker: "/subnets/supply",
-            title: "Structure, over time",
-            body: "Why one subnet pays seven miners and another pays two hundred and thirty-nine — and whether that is widening or narrowing.",
-            points: ["assay scan", "assay rate", "assay history"],
-            href: "/subnets/supply",
-            cta: "Open the observation surface",
-          },
-          {
-            kicker: "/tools/check",
-            title: "Point it at your repo",
-            body: "Finds the scoring rule, generates an adapter, runs the seven scenarios. When the rule cannot be reproduced, it says so instead of scoring it.",
-            points: ["assay check .", "assay check --install", "exit 0 / 1 / 3 / 4"],
-            href: "/tools/check",
-            cta: "Open the repository surface",
-          },
-          {
-            kicker: "/reports",
-            title: "Dated measurements",
-            body: "One read of the chain, rendered as a page that explains itself and states how much of the network it could read.",
-            points: ["network snapshot", "structure over time", "raw CSV"],
-            href: "/reports",
-            cta: "Open the reports",
-          },
-        ]}
-      />
+        <FrozenPanel
+          panels={[
+            {
+              kicker: "/subnets · live terminal",
+              title: "Subnet Trenches",
+              body: `GMGN-style three-column board across all ${TOTAL_SUBNETS} subnets: new creations, open/completing bonding fill, active payout leaders, and non-custodial btcli entry.`,
+              points: [
+                `${TOTAL_TAO.toFixed(1)} TAO/epoch`,
+                `${ENTERABLE_COUNT} enterable now`,
+                `${PUBLISHED_REPOS}/${TOTAL_SUBNETS} repos`,
+              ],
+              href: "/subnets",
+              cta: "Open Subnet Trenches",
+            },
+            {
+              kicker: "/tools/check · workbench",
+              title: "Point it at your repo",
+              body: "Finds the scoring rule, generates an adapter, runs the seven scenarios — or refuses with a real signature scaffold instead of faking a score.",
+              points: ["5 real subnets", "assay check .", "exit 0 / 1 / 2 / 3 / 4"],
+              href: "/tools/check",
+              cta: "Open the workbench",
+            },
+            {
+              kicker: "/subnets/supply · analytics",
+              title: "Structure, over time",
+              body: "130-subnet payout distributions, Top-1 concentration scatter plots, and SN2 / SN28 trend reversals proving why single reads mislead.",
+              points: ["assay scan", "assay history", "182 chain reads"],
+              href: "/subnets/supply",
+              cta: "Open supply structure",
+            },
+          ]}
+        />
       </NarrativeSection>
     </Band>
   );
@@ -219,102 +222,38 @@ function SurfacesBlock() {
 
 function AdversariesBlock() {
   return (
-    <Band divided gap={5} measure={1100} bg="warp">
+    <Band divided gap={5} measure={1160} bg="warp">
       <div className="block-head">
         <BandEyebrow>what it measures</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
           Seven scripted adversaries, one suite.
         </Heading>
         <Prose>
-          Wrap the reward function your validator already runs. as2ay hands it responses
-          and a noisy quality estimate — it never sees which miners are honest, exactly as
-          on a real subnet. Hover a card to read what it submits.
+          Wrap the reward function your validator already runs. as2ay hands it
+          responses and a noisy quality estimate — it never sees which miners
+          are honest, exactly as on a real subnet. Hover a card to inspect what
+          it submits.
         </Prose>
       </div>
       <NarrativeSection mode="spread">
-      <ExpandingRow
-        cards={adversaries.map((a) => ({
-          id: a.name,
-          label: a.name === "honest_baseline" ? "baseline" : "adversary",
-          title: a.name,
-          body: a.what,
-          tone: a.name === "honest_baseline" ? ("accent" as const) : ("neutral" as const),
-        }))}
-      />
+        <ExpandingRow
+          cards={adversaries.map((a) => ({
+            id: a.name,
+            label: a.name === "honest_baseline" ? "baseline" : "adversary",
+            title: a.name,
+            body: a.what,
+            tone:
+              a.name === "honest_baseline"
+                ? ("accent" as const)
+                : ("neutral" as const),
+          }))}
+        />
       </NarrativeSection>
       <p className="block-note">
-        The baseline runs first. Every attack assertion is satisfiable by a mechanism that
-        pays nobody, so a baseline failure invalidates the whole report.
+        The baseline runs first. Every attack assertion is satisfiable by a
+        mechanism that pays nobody, so a baseline failure invalidates the whole
+        report.
       </p>
-    </Band>
-  );
-}
-
-function ScanBlock() {
-  return (
-    <Band divided variant="muted" gap={5} measure={1100} bg="dots">
-      <div className="block-head">
-        <BandEyebrow>assay scan · 24 subnets · 2026-11-28</BandEyebrow>
-        <Heading level={2} type="display-2" textWrap="balance">
-          Most subnets are not shaped the way their dashboards look.
-        </Heading>
-        <Prose>
-          Five shapes in one sample: subnets that pay validators and nobody else, subnets
-          with a handful of paid miners, and a few that are simply healthy. Four of those
-          five look identical on any dashboard that reports emission totals.
-        </Prose>
-      </div>
-      <NarrativeSection mode="drift">
-      <DividedRow
-        items={observations.map((o) => ({
-          value: o.value,
-          label: o.label,
-        }))}
-      />
-      </NarrativeSection>
-      <p className="block-note">
-        Caveat that travels with every number here: incentive is a per-epoch quantity. A
-        zero means “no reward that epoch”, not “permanently unpaid”. The scan ranks where
-        to investigate; it does not accuse anyone.
-      </p>
-    </Band>
-  );
-}
-
-function ProvenBlock() {
-  return (
-    <Band divided gap={5} measure={1100} bg="rays">
-      <NarrativeSection mode="settle">
-      <StickyFaq
-        eyebrow="status"
-        title="What is proven, and what is not."
-        body="A tool that audits incentive design only earns trust by being equally strict with its own claims. These are the claims it will defend, and the ones it will not."
-        cta="Read the full status"
-        ctaHref="/docs"
-        items={[
-          {
-            q: "Version and test coverage",
-            a: `assay-bittensor ${FACT_VERSION} on PyPI, ${FACT_TESTS} tests passing on Python 3.10 through 3.13, ${FACT_COMMANDS} commands, MIT licensed.`,
-          },
-          {
-            q: "The model reproduces on-chain incentive",
-            a: "Across 17 mainnet subnets the simulation's weights-into-rewards model matches the chain, median TVD 0.001. The btauth/1 conformance vectors match byte for byte.",
-          },
-          {
-            q: "What it has not proven",
-            a: "That any subnet has been made safer by this tool. There are no real users yet, and no subnet has changed a rule because of a report produced here. That is the honest state.",
-          },
-          {
-            q: "What a scan reading cannot say",
-            a: "Incentive is per-epoch. A zero means no reward that epoch, not proof of idleness or capture. A high top-1 share is not misbehaviour — one operator can legitimately be most of a small subnet.",
-          },
-          {
-            q: "What has never produced a verdict",
-            a: "Most third-party repositories. assay check refuses rather than guesses when the rule needs a data model it cannot invent, and an empty-submission probe is a lower bound, not a verdict on the mechanism.",
-          },
-        ]}
-      />
-      </NarrativeSection>
     </Band>
   );
 }
@@ -385,54 +324,54 @@ const tiers: Array<{ scenario: string; cells: [Cell, Cell, Cell] }> = [
 function TierTable() {
   return (
     <div className="table-scroll">
-<Table density="compact" dividers="rows">
-      <TableHeader>
-        <TableRow>
-          <TableHeaderCell>Scenario</TableHeaderCell>
-          <TableHeaderCell>naive_flat</TableHeaderCell>
-          <TableHeaderCell>quality_only</TableHeaderCell>
-          <TableHeaderCell>hardened</TableHeaderCell>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {tiers.map((row) => (
-          <TableRow key={row.scenario}>
-            <TableCell>
-              <Text type="code">{row.scenario}</Text>
-            </TableCell>
-            {row.cells.map((cell, i) => (
-              <TableCell key={i}>
-                <HStack gap={2} vAlign="center">
-                  <StatusDot
-                    variant={cell.held ? "success" : "error"}
-                    label={cell.held ? "held" : "broke"}
-                  />
-                  <Text type="code" hasTabularNumbers>
-                    {cell.value}
-                  </Text>
-                </HStack>
-              </TableCell>
-            ))}
+      <Table density="compact" dividers="rows">
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell>Scenario</TableHeaderCell>
+            <TableHeaderCell>naive_flat</TableHeaderCell>
+            <TableHeaderCell>quality_only</TableHeaderCell>
+            <TableHeaderCell>hardened</TableHeaderCell>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-</div>
+        </TableHeader>
+        <TableBody>
+          {tiers.map((row) => (
+            <TableRow key={row.scenario}>
+              <TableCell>
+                <Text type="code">{row.scenario}</Text>
+              </TableCell>
+              {row.cells.map((cell, i) => (
+                <TableCell key={i}>
+                  <HStack gap={2} vAlign="center">
+                    <StatusDot
+                      variant={cell.held ? "success" : "error"}
+                      label={cell.held ? "held" : "broke"}
+                    />
+                    <Text type="code" hasTabularNumbers>
+                      {cell.value}
+                    </Text>
+                  </HStack>
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
 function Evidence() {
   return (
-    <Band divided>
-      <VStack gap={4} maxWidth={620}>
+    <Band divided measure={1160}>
+      <VStack gap={4} maxWidth={660}>
         <BandEyebrow>Evidence</BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
           Same suite. Only the policy differs.
         </Heading>
         <Text type="body" color="secondary" display="block">
-          Three reference mechanisms at three levels of care. The middle column is the one
-          that matters: honest quality scoring, median of three samples, empty submissions
-          rejected — and still five of seven broken.
+          Three reference mechanisms at three levels of care. The middle column
+          is the one that matters: honest quality scoring, median of three
+          samples, empty submissions rejected — and still five of seven broken.
         </Text>
       </VStack>
 
@@ -452,7 +391,11 @@ function Evidence() {
               {["naive_flat", "quality_only", "hardened"].map((label, i) => {
                 const cell = row.cells[i];
                 return (
-                  <div className="tier-card-cell" key={label} data-held={cell.held}>
+                  <div
+                    className="tier-card-cell"
+                    key={label}
+                    data-held={cell.held}
+                  >
                     <span className="tier-card-label">{label}</span>
                     <span className="tier-card-value">{cell.value}</span>
                   </div>
@@ -467,23 +410,27 @@ function Evidence() {
         <TierTable />
       </div>
 
-      <HStack gap={4} wrap="wrap" className="font-mono text-2xs uppercase tracking-widest">
+      <HStack
+        gap={4}
+        wrap="wrap"
+        className="font-mono text-2xs uppercase tracking-widest"
+      >
         <HStack gap={2} vAlign="center">
           <StatusDot variant="success" label="held" />
-          <Text type="supporting" color="secondary">held</Text>
+          <Text type="supporting" color="secondary">
+            held
+          </Text>
         </HStack>
         <HStack gap={2} vAlign="center">
           <StatusDot variant="error" label="broke" />
-          <Text type="supporting" color="secondary">broke</Text>
+          <Text type="supporting" color="secondary">
+            broke
+          </Text>
         </HStack>
       </HStack>
 
       <Divider />
 
-      {/* Spec: faq-03-moxo — sticky left intro, right-hand stack of cards. The
-          four checks are the intro; each is a step, and the finding that came out
-          of them is the closing card of the same stack rather than a box floating
-          in the neighbouring column. */}
       <div className="checks">
         <div className="checks-intro">
           <p className="checks-kicker">what separates the two</p>
@@ -491,9 +438,9 @@ function Evidence() {
             The distance between quality_only and hardened is four checks.
           </h3>
           <p className="checks-body">
-            Each one closes a specific way a mechanism can be farmed. They were added
-            one at a time, and each was added because the previous suite let something
-            through.
+            Each one closes a specific way a mechanism can be farmed. They were
+            added one at a time, and each was added because the previous suite
+            let something through.
           </p>
         </div>
 
@@ -515,7 +462,7 @@ function Evidence() {
               n: "03",
               lead: "Quality floor",
               body: "Work below a threshold earns nothing, however fast it arrived. Without it, latency outranks content.",
-              verdict: "closed lazy_miner",
+              verdict: "closed lazy_miner & noise_flood",
             },
             {
               n: "04",
@@ -535,16 +482,19 @@ function Evidence() {
           ))}
 
           <div className="check-finding">
-            <p className="check-finding-tag">a finding from running the suite on itself</p>
-            <p>
-              The first hardened mechanism used a quality floor of 0.15.
-              <code>noise_flood</code> scored 0.053 and failed — but with an evaluator
-              noise band of ±0.12, a 0.10-quality garbage miner still cleared a 0.15
-              floor in roughly 20% of rounds and collected 5.3% of emission.
+            <p className="check-finding-tag">
+              a finding from running the suite on itself
             </p>
             <p>
-              Raising the floor to 0.30, clear of the noise band, took it to 0.000.
-              The check was right; its threshold was inside the noise.
+              The first hardened mechanism used a quality floor of 0.15.{" "}
+              <code>noise_flood</code> scored 0.053 and failed — with an
+              evaluator noise band of ±0.12, a 0.10-quality garbage miner still
+              cleared a 0.15 floor in ~20% of rounds and collected 5.3% of
+              emission.
+            </p>
+            <p>
+              Raising the floor to 0.30, clear of the noise band, took it to
+              0.000. The check was right; its threshold sat inside the noise.
             </p>
           </div>
         </div>
@@ -553,247 +503,153 @@ function Evidence() {
   );
 }
 
-/* ------------------------------------------------------------- snapshots ---- */
+/* ----------------------------------------------------------- full 130 scan -- */
 
-const observations = [
-  { value: "7 / 24", label: "subnets pay validators only — every miner UID at zero incentive" },
-  { value: "6 / 24", label: "subnets with thin supply — fewer than five miners earn anything" },
-  { value: "3", label: "median paid miner count across the sample" },
-  { value: "0.219", label: "median gini* among the paid sets" },
+const networkObservations = [
+  {
+    value: `${TOTAL_TAO.toFixed(1)} τ`,
+    label: `real miner-half TAO distributed per epoch across ${TOTAL_SUBNETS}/${TOTAL_SUBNETS} subnets`,
+  },
+  {
+    value: `${ZERO_PAID} / ${TOTAL_SUBNETS}`,
+    label: "subnets paid validators only — zero miner UIDs recorded positive incentive",
+  },
+  {
+    value: `${HELD_FIVE} / ${TOTAL_SUBNETS}`,
+    label: `subnets paid ≤5 miners, locking ${HELD_TAO_PCT}% of all miner emission`,
+  },
+  {
+    value: `${PUBLISHED_REPOS} / ${TOTAL_SUBNETS}`,
+    label: `published a GitHub repository in on-chain Identities (${TOTAL_SUBNETS - PUBLISHED_REPOS} unpublished)`,
+  },
 ];
 
-function Snapshots() {
+function ScanBlock() {
   return (
-    <Band divided variant="muted">
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={520}>
-          <BandEyebrow>assay scan · 24 subnets</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Most subnets are not shaped the way their dashboards look.
-          </Heading>
-          <Prose>
-            `assay scan --top 24`, read on 2026-11-28. Five shapes in one sample: subnets
-            that pay validators and nobody else, subnets with a handful of paid miners,
-            and a few that are simply healthy.
-          </Prose>
-          <Text type="supporting" color="secondary" display="block">
-            Caveat that travels with every number here: incentive is a per-epoch quantity.
-            A zero means “no reward that epoch”, not “permanently unpaid”. The scan ranks
-            where to investigate; it does not accuse anyone.
-          </Text>
-          <HStack gap={3} wrap="wrap">
-            <Button label="The observation surface" href="/subnets/supply" variant="primary" size="sm" />
-            <Button
-              label="Command reference"
-              href="/docs/cli"
-              variant="secondary"
-              size="sm"
-            />
-          </HStack>
-        </VStack>
-
-        <dl className="stat-stack">
-          {observations.map((o) => (
-            <div className="stat" key={o.label}>
-              <dt className="stat-value">{o.value}</dt>
-              <dd className="stat-label">{o.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </Grid>
-
-      <Divider />
-
-      <VStack gap={2}>
-        <Text type="label" display="block">
-          Three readings, all from the same sample
-        </Text>
-        <ReadingList>
-          <Reading
-            term={<code>netuid 15 · ORO</code>}
-            tag={<Badge variant="warning" label="one designated slot" />}
-          >
-            70 miners are paid and one UID takes 94.9% of the paid set — the subnet&apos;s
-            own weight module pins a designated top slot at the u16 maximum and spreads
-            ~5% across survivors as deregistration protection.
-          </Reading>
-          <Reading
-            term={<code>netuid 6 · Numinous</code>}
-            tag={<Badge variant="info" label="long tail" />}
-          >
-            163 paid, top-1 only 7.6%, but gini* 0.895 — a long tail where most earn crumbs.
-          </Reading>
-          <Reading
-            term={<code>netuids 5 · 13 · 22</code>}
-            tag={<Badge variant="success" label="healthy" />}
-          >
-            ~97% of registered miners earn, gini* under 0.2. This is what a healthy subnet
-            looks like.
-          </Reading>
-        </ReadingList>
-        <Text type="supporting" color="secondary" display="block">
-          Two numbers, deliberately kept apart: gini* is concentration among miners that
-          actually earned — the signal. gini_all is across every registered UID and sits
-          at 0.94–0.99 on every subnet, because hundreds of slots are held by people who
-          never run a miner. Ranking on gini_all produced four identical verdicts from
-          four different subnets.
-        </Text>
-      </VStack>
-    </Band>
-  );
-}
-
-/* -------------------------------------------------------------- surfaces ---- */
-
-function Surfaces() {
-  return (
-    <Band divided>
-      <VStack gap={4} maxWidth={620}>
-        <BandEyebrow>Three commands, two surfaces</BandEyebrow>
+    <Band divided variant="muted" gap={5} measure={1160} bg="dots">
+      <div className="block-head">
+        <BandEyebrow>
+          assay scan · {TOTAL_SUBNETS} subnets · {AS_OF}
+        </BandEyebrow>
         <Heading level={2} type="display-2" textWrap="balance">
-          One command tests a mechanism. Two more describe a subnet.
+          Most subnets are not shaped the way emission dashboards look.
         </Heading>
-      </VStack>
-
-      <Grid columns={{ minWidth: 380 }} gap={5}>
-        <ClickableCard href="/subnets/supply" label="Data — the observation surface" padding={6} elevation="low">
-          <VStack gap={3}>
-            <BandEyebrow>/data</BandEyebrow>
-            <Heading level={3}>Structure, over time</Heading>
-            <Text type="body" color="secondary" display="block">
-              Why this subnet pays seven miners and that one pays two hundred and
-              thirty-nine. What the paid set looks like, how concentrated it is, and
-              whether it is widening or narrowing.
-            </Text>
-            <List density="compact" hasDividers>
-              <Item label={<Text type="code">assay scan</Text>} description="Which subnets look structurally fragile right now." />
-              <Item label={<Text type="code">assay rate</Text>} description="A 0–100 structural score with every component shown." />
-              <Item label={<Text type="code">assay history</Text>} description="Is the supply base widening or narrowing?" />
-            </List>
-            <Text type="label" color="accent">
-              Open the observation surface →
-            </Text>
-          </VStack>
-        </ClickableCard>
-
-        <ClickableCard href="/tools/check" label="Check — point it at a repo" padding={6} elevation="low">
-          <VStack gap={3}>
-            <BandEyebrow>/check</BandEyebrow>
-            <Heading level={3}>Point it at your repo</Heading>
-            <Text type="body" color="secondary" display="block">
-              Find the scoring rule in a repository, generate an adapter that calls it,
-              run the seven scenarios. When the rule cannot be reproduced, it says so and
-              writes a scaffold instead of a score.
-            </Text>
-            <List density="compact" hasDividers>
-              <Item label={<Text type="code">assay check .</Text>} description="Scan a whole repository." />
-              <Item label={<Text type="code">assay check rewards.py</Text>} description="Or the one file you already suspect." />
-            </List>
-            <Text type="label" color="accent">
-              Open the repository surface →
-            </Text>
-          </VStack>
-        </ClickableCard>
-      </Grid>
+        <Prose>
+          {`Every number below is read directly from the Finney chain across all ${TOTAL_SUBNETS} active subnets (0 unread). A dashboard that only ranks by emission totals puts single-UID monopolies right beside competitive markets.`}
+        </Prose>
+      </div>
+      <NarrativeSection mode="drift">
+        <DividedRow items={networkObservations} />
+      </NarrativeSection>
+      <div className="home-scan-actions">
+        <Link href="/subnets" className="hero-cta-primary">
+          <span>Explore all {TOTAL_SUBNETS} subnets in Trenches</span>
+          <ArrowRight size={14} strokeWidth={2.2} />
+        </Link>
+        <Link href="/subnets/supply" className="hero-cta-secondary">
+          <span>Inspect interactive supply charts</span>
+        </Link>
+      </div>
+      <p className="block-note">
+        Caveat that travels with every number here: incentive is a per-epoch
+        quantity. A zero means “no reward that epoch”, not “permanently unpaid”.
+        The scan shows where to inspect; it does not predict yield.
+      </p>
     </Band>
   );
 }
 
-/* ---------------------------------------------------------------- status ---- */
-
-function Status() {
+function ProvenBlock() {
   return (
-    <Band divided variant="muted">
-      <Grid columns={{ minWidth: 380 }} gap={8}>
-        <VStack gap={4} maxWidth={460}>
-          <BandEyebrow>Status</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            What is proven, and what is not.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            A tool that audits incentive design only earns trust by being equally strict
-            with its own claims. The last two rows are the honest ones.
-          </Text>
-        </VStack>
-
-        <MetadataList label={{ position: "start", width: 130 }}>
-          <MetadataListItem label="version">{ASSAY_VERSION}, published on PyPI</MetadataListItem>
-          <MetadataListItem label="tests">{FACT_TESTS} passing, Python 3.10 – 3.13</MetadataListItem>
-          <MetadataListItem label="commands">{FACT_COMMANDS}</MetadataListItem>
-          <MetadataListItem label="real users">none yet</MetadataListItem>
-          <MetadataListItem label="proven">
-            the model reproduces on-chain incentive across 17 mainnet subnets, median TVD
-            0.001; the btauth/1 conformance vectors match byte for byte
-          </MetadataListItem>
-          <MetadataListItem label="not proven">
-            that any subnet has been made safer by this
-          </MetadataListItem>
-        </MetadataList>
-      </Grid>
+    <Band divided gap={5} measure={1160} bg="rays">
+      <NarrativeSection mode="settle">
+        <StickyFaq
+          eyebrow="status"
+          title="What is proven, and what is not."
+          body="A tool that audits incentive design only earns trust by being equally strict with its own claims. These are the claims it will defend, and the ones it will not."
+          cta="Read the full docs"
+          ctaHref="/docs"
+          items={[
+            {
+              q: "Version and test coverage",
+              a: `assay-bittensor ${FACT_VERSION} on PyPI, ${FACT_TESTS} tests passing on Python 3.10 through 3.13, ${FACT_COMMANDS} commands, MIT licensed.`,
+            },
+            {
+              q: "The model reproduces on-chain incentive",
+              a: "Across 17 mainnet subnets the simulation's weights-into-rewards model matches the chain, median TVD 0.001. The btauth/1 conformance vectors match byte for byte.",
+            },
+            {
+              q: "Full 130/130 chain & identity coverage",
+              a: `Every subnet's payout, alpha price, paid-miner set, slot occupancy, and on-chain SubtensorModule.Identities record is read directly from Finney (${PUBLISHED_REPOS} repos published, ${TOTAL_SUBNETS - PUBLISHED_REPOS} missing).`,
+            },
+            {
+              q: "What a scan reading cannot say",
+              a: "Incentive is per-epoch. A zero means no reward that epoch, not proof of idleness or capture. A high top-1 share is not misbehaviour — one operator can legitimately supply most of a small subnet.",
+            },
+            {
+              q: "What has never produced an automated verdict",
+              a: "Most third-party repositories. assay check refuses with exit 3 and writes a signature scaffold rather than guessing when a rule requires a model, query, or external service.",
+            },
+          ]}
+        />
+      </NarrativeSection>
     </Band>
   );
 }
 
 /* --------------------------------------------------------------- closing ---- */
 
-const closingRun = `$ assay run my_subnet.py -f markdown
-  assay · mechanism: my-subnet
-
-  PASS  honest_baseline   all-honest shortfall <= 0.05        0.000
-  PASS  lazy_miner        lazy share <= 0.05                  0.000
-  FAIL  weight_copying    copier / original weight <= 0.25    0.958
-  FAIL  collusion_ring    ring share / honest share <= 0.40   3.202
-  FAIL  sybil_farm        per-UID sybil weight <= 0.40        0.556
-  FAIL  stale_replay      replayed weight <= 0.20             0.996
-  PASS  noise_flood       noise share <= 0.05                 0.121
-
-  5 of 7 scenarios broke your mechanism
-  exit 1`;
-
 function Closing() {
   return (
-    <Band divided measure={1100} bg="grain">
-      {/* Spec: "cta-luminioal — a bottom-of-page call-to-action section with a
-          framed bordered container with plus-marker intersections, an animated
-          sparkle badge, and an interactive import line." */}
+    <Band divided measure={1160} bg="grain">
       <div className="cta-frame">
         <span className="cta-corner cta-corner-tl" aria-hidden />
         <span className="cta-corner cta-corner-tr" aria-hidden />
         <span className="cta-corner cta-corner-bl" aria-hidden />
         <span className="cta-corner cta-corner-br" aria-hidden />
         <Grid columns={{ minWidth: 380 }} gap={8}>
-        <VStack gap={4} maxWidth={520}>
-          <BandEyebrow>Start</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Audit the mechanism, not the dashboard.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            One adapter, one command, a named defect per failure and an exit code your CI
-            can read. The suite runs in seconds because it is a simulation around a
-            verified model — not an attempt to reimplement a chain.
-          </Text>
-          <HStack gap={3} wrap="wrap">
-            <Button label="Read the quickstart" href="/docs/quickstart" variant="primary" />
-            <Button
-              label="Source on GitHub"
-              href="https://github.com/yu7dan/assay"
-              variant="secondary"
-              target="_blank"
-              rel="noreferrer"
-            />
-          </HStack>
-        </VStack>
+          <VStack gap={4} maxWidth={520}>
+            <BandEyebrow>Start</BandEyebrow>
+            <Heading level={2} type="display-2" textWrap="balance">
+              Audit the mechanism, not the dashboard.
+            </Heading>
+            <Text type="body" color="secondary" display="block">
+              One adapter, one command, a named defect per failure and an exit
+              code your CI can enforce. The suite runs in seconds around a
+              verified weights-to-rewards model.
+            </Text>
+            <HStack gap={3} wrap="wrap">
+              <Button
+                label="Open Subnet Trenches"
+                href="/subnets"
+                variant="primary"
+              />
+              <Button
+                label="Read quickstart"
+                href="/docs/quickstart"
+                variant="secondary"
+              />
+              <Button
+                label="Source on GitHub"
+                href="https://github.com/yu7dan/assay"
+                variant="secondary"
+                target="_blank"
+                rel="noreferrer"
+              />
+            </HStack>
+          </VStack>
 
-        <VStack gap={3}>
-          <RunReport mechanism="my-subnet" file="my_subnet.py" />
-          <Text type="supporting" color="secondary" display="block">
-            That mechanism is honest quality scoring with median-of-three sampling. It
-            handles lazy miners and is not fooled by noise, and it still loses five of
-            seven, because copying, Sybil farming and replay are identity and freshness
-            problems rather than quality ones.
-          </Text>
-        </VStack>
-      </Grid>
+          <VStack gap={3}>
+            <RunReport mechanism="quality-only" file="examples/quality_only.py" />
+            <Text type="supporting" color="secondary" display="block">
+              Real output from <code>examples/quality_only.py</code>: honest
+              quality scoring with median-of-three sampling and empty rejection.
+              It passes the baseline and lazy miner, yet still loses five of
+              seven — weight copying, collusion, Sybil farming, replay, and fast
+              noise flood all break through.
+            </Text>
+          </VStack>
+        </Grid>
       </div>
     </Band>
   );

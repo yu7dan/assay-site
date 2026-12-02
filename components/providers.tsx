@@ -1,27 +1,49 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { ThemeProvider, useTheme } from "next-themes";
 import { Theme } from "@astryxdesign/core/theme";
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { defaultThemeSlug, themes, themeModes } from "@/src/astryx-themes";
+import { defaultThemeSlug, themes } from "@/src/astryx-themes";
+import { CommandPaletteProvider } from "./command-palette";
+
+const emptySubscribe = () => () => {};
 
 /**
- * The two client-side providers the whole site sits inside.
- *
- * Astryx is applied as a theme rather than as a set of CSS variables on :root,
- * so every component reads the same tokens the theme editor built and checked.
- * `as2ay` is a light-only theme — it ships both halves of its colours so a toast
- * or lightbox Core draws in dark mode stays readable, but the site never asks
- * for dark mode itself, hence the fixed `mode` rather than the `system` default.
- *
- * LinkProvider teaches every Astryx link to use the Next router, so an in-app
- * `Link`, `Button href` or `TopNavItem` prefetches and does not reload the page.
- * Plain markup links would work; this keeps them from silently degrading.
+ * Bridges `next-themes` into Astryx `<Theme>` using `useSyncExternalStore` so
+ * SSR and initial hydration never mismatch on Astryx's wrapper `data-theme`,
+ * and saved light/dark preferences sync cleanly across full page reloads.
  */
+function AstryxBridge({ children }: { children: React.ReactNode }) {
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const mode: "dark" | "light" =
+    mounted && resolvedTheme === "light" ? "light" : "dark";
+
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+      <LinkProvider component={Link}>
+        <CommandPaletteProvider>{children}</CommandPaletteProvider>
+      </LinkProvider>
+    </Theme>
+  );
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? "light"}>
-      <LinkProvider component={Link}>{children}</LinkProvider>
-    </Theme>
+    <ThemeProvider
+      attribute="data-theme"
+      defaultTheme="dark"
+      enableSystem={false}
+      storageKey="as2ay-theme"
+      disableTransitionOnChange
+    >
+      <AstryxBridge>{children}</AstryxBridge>
+    </ThemeProvider>
   );
 }

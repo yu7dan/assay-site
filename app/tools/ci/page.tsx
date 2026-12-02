@@ -1,43 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Band, BandEyebrow } from "@/components/band";
-import { PageHead } from "@/components/page-head";
-import { CopyBlock } from "@/components/copy-block";
 import { FACT_VERSION } from "@/lib/facts";
+import { CiBuilder } from "./ci-builder";
 
 export const metadata: Metadata = {
-  title: "GitHub Action",
+  title: "GitHub Action — Interactive CI workflow builder",
   description:
-    "Run the seven adversaries in CI, write the report into the job summary, and fail the build on a regression.",
+    "Configure and copy a uv-cached GitHub Actions workflow that runs all seven adversaries on every PR and writes verdicts into the job summary.",
 };
 
 export const dynamic = "force-static";
 
-const WORKFLOW = [
-  "name: assay",
-  "on: [push, pull_request]",
-  "",
-  "jobs:",
-  "  mechanism:",
-  "    runs-on: ubuntu-latest",
-  "    steps:",
-  "      - uses: actions/checkout@v4",
-  `      - uses: yu7dan/assay@v${FACT_VERSION}`,
-  "        with:",
-  "          mechanism: path/to/your_adapter.py",
-  '          fail-on-regression: "true"',
-];
-
 const INPUTS = [
   ["mechanism", "required", "Path to a .py file exposing an assay Mechanism"],
-  ["scenarios", "", 'Comma-separated names; empty runs all seven'],
-  ["seed", '"0"', "RNG seed — keep it fixed so a regression reproduces"],
-  ["sigma", '"0.12"', "Evaluator noise, matching the library default"],
-  ["python-version", '"3.12"', "Interpreter for the run"],
-  ["assay-spec", '"."', "What to install; point at a git ref when not vendored"],
-  ["fail-on-regression", '"true"', 'Fails the job on any FAIL; "false" reports only'],
+  ["scenarios", '"" (all 7)', "Comma-separated names; empty runs all seven adversaries"],
+  ["seed", '"0"', "Fixed RNG seed so regressions reproduce deterministically"],
+  ["sigma", '"0.12"', "Evaluator noise band matching the library default"],
+  ["python-version", '"3.12"', "Python interpreter for the action run (3.10–3.13)"],
+  ["assay-spec", '"."', "Package or git ref to install via cached uv toolchain"],
+  ["fail-on-regression", '"true"', 'Fails the job on any FAIL; "false" reports in summary only'],
 ];
 
 export default function CiPage() {
@@ -45,74 +30,73 @@ export default function CiPage() {
     <>
       <SiteNav current="/tools/ci" />
       <main>
-        <Band gap={4} measure={900}>
-          <PageHead
-            crumb="GitHub Action"
-            kicker="composite action · uv-cached"
-            title="A regression in a scoring rule should fail a build, not a retro."
-            lede={
-              <>
-                <p>
-                  Paste this into <code>.github/workflows/</code> and every push
-                  runs the seven adversaries against your adapter. The report
-                  lands in the job summary, where it is readable without opening
-                  a log.
+        <Band gap={5} measure={1240}>
+          <header className="wb-head">
+            <nav className="page-crumb" aria-label="Breadcrumb">
+              <Link href="/">as2ay</Link>
+              <span aria-hidden>/</span>
+              <Link href="/tools/cli">Tools</Link>
+              <span aria-hidden>/</span>
+              <span aria-current="page">GitHub Action</span>
+            </nav>
+
+            <div className="wb-head-row">
+              <div>
+                <p className="wb-kicker">
+                  yu7dan/assay@v{FACT_VERSION} · composite action · uv-cached
                 </p>
-              </>
-            }
-          />
+                <h1 className="wb-title">
+                  Fail regressions in CI, not after emission leaves.
+                </h1>
+                <p className="wb-sub">
+                  Configure your adapter path, noise floor, and scenarios below
+                  to generate a ready-to-paste GitHub Actions workflow with
+                  automated PR Job Summary verdicts.
+                </p>
+              </div>
+              <div className="wb-head-links">
+                <Link href="/tools/check" className="tr-head-cta">
+                  <span>Inspect 5 real subnets</span>
+                  <ArrowRight size={14} />
+                </Link>
+                <Link href="/docs/ci" className="wb-pill-link">
+                  <span>CI documentation</span>
+                </Link>
+              </div>
+            </div>
+          </header>
+
+          <CiBuilder version={FACT_VERSION} />
         </Band>
 
-        <Band divided gap={3} measure={900}>
-          <BandEyebrow>the workflow</BandEyebrow>
-          <CopyBlock lines={WORKFLOW} caption=".github/workflows/assay.yml" />
-        </Band>
-
-        <Band divided gap={4} measure={900}>
-          <BandEyebrow>inputs</BandEyebrow>
-          <table className="tool-table tool-table-dense">
-            <tbody>
-              {INPUTS.map(([name, def, what]) => (
-                <tr key={name}>
-                  <td>
-                    <code>{name}</code>
-                  </td>
-                  <td className="num dim">{def}</td>
-                  <td className="dim">{what}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Band>
-
-        <Band divided gap={4} measure={900}>
-          <BandEyebrow>what it actually does</BandEyebrow>
-          <ul className="tool-list">
-            <li>
-              <b>Writes the verdict table into the job summary.</b> A reviewer
-              sees which scenario broke without opening a log file.
-            </li>
-            <li>
-              <b>Fails the build on a regression</b> when{" "}
-              <code>fail-on-regression</code> is <code>&quot;true&quot;</code>.
-              Both behaviours are tested in CI itself: one job asserts the action
-              passes a good mechanism 7/7, another that it counts the failures in
-              a bad one.
-            </li>
-            <li>
-              <b>Caches the toolchain.</b> The action installs through{" "}
-              <code>uv</code>, so a second run does not pay for the first.
-            </li>
-          </ul>
-        </Band>
-
-        <Band gap={4} measure={900}>
-          <p className="tool-close">
-            Without the action, the same thing is one line in a step —{" "}
-            <code>assay run path/to/adapter.py</code> with the exit code as the
-            step&apos;s result. What the action adds is the summary and the cache.
-            Details in <Link href="/docs/ci">the documentation</Link>.
-          </p>
+        <Band divided variant="muted" gap={4} measure={1240}>
+          <BandEyebrow>action.yml inputs reference</BandEyebrow>
+          <div className="sc-wrap">
+            <div className="sc-scroll">
+              <table className="sc-table">
+                <thead>
+                  <tr>
+                    <th>Input</th>
+                    <th>Default</th>
+                    <th>Behaviour</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {INPUTS.map(([name, def, desc]) => (
+                    <tr key={name} className="sc-row">
+                      <td>
+                        <code className="cmdk-code">{name}</code>
+                      </td>
+                      <td>
+                        <code className="sc-num">{def}</code>
+                      </td>
+                      <td className="ci-desc-cell">{desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </Band>
       </main>
       <SiteFooter />

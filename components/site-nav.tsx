@@ -2,35 +2,17 @@
 
 import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
+import { ArrowUpRight, ChevronDown, Moon, Search, Sun } from "lucide-react";
 import { BrandLockup } from "./brand-lockup";
+import { useCommandPalette } from "./command-palette";
 import { ASSAY_VERSION } from "@/lib/version";
 
-/**
- * The masthead, built to the spec of `Animated Top Dock`:
- *
- *   "Sable's proximity-spring menu … the authored centred dock, a modern command
- *    bar, a fitted pixel-terminal strip."
- *
- * The device that makes a dock feel alive is proximity: an item grows as the
- * pointer approaches, not only when it is over it. Motion supplies the spring;
- * this file supplies the distance-to-pointer and the scale curve.
- *
- * Structure is a floating pill rather than a full-bleed bar — a dock reads as an
- * object, a bar reads as a frame — with the brand at the far left, destinations
- * centred, and the version plus repository at the right.
- *
- * Four destinations, two of them groups. A group gets a menu because it holds
- * more than one page; `Docs` and `Roadmap` get none because `Docs` is a
- * container that organises itself in its own sidebar and `Roadmap` is one page.
- * A dropdown over a single link is a second click for nothing.
- */
 type Destination = {
   label: string;
   href: string;
-  /** Present when this destination opens a menu. */
-  menu?: { label: string; href: string; blurb: string }[];
+  menu?: { label: string; href: string; blurb: string; tag?: string }[];
 };
 
 const items: Destination[] = [
@@ -39,14 +21,15 @@ const items: Destination[] = [
     href: "/subnets",
     menu: [
       {
-        label: "The network",
+        label: "Subnet Trenches",
         href: "/subnets",
-        blurb: "Every subnet, staged by what a new miner would find",
+        blurb: "GMGN-style 3-column live market & 130-subnet screener",
+        tag: "LIVE",
       },
       {
         label: "Supply structure",
         href: "/subnets/supply",
-        blurb: "The raw scan: paid miners, concentration, direction",
+        blurb: "130-subnet distributions, Gini*, and SN2/SN28 trend reversals",
       },
     ],
   },
@@ -57,17 +40,17 @@ const items: Destination[] = [
       {
         label: "Check a rule",
         href: "/tools/check",
-        blurb: "Point it at a repository and run the seven adversaries",
+        blurb: "Interactive 5-subnet adversarial mechanism workbench",
       },
       {
         label: "Command reference",
         href: "/tools/cli",
-        blurb: "The five commands you will type, plus all thirteen",
+        blurb: "Searchable catalog of all 13 commands & exit codes",
       },
       {
         label: "GitHub Action",
         href: "/tools/ci",
-        blurb: "Paste a workflow, fail the build on a regression",
+        blurb: "Interactive workflow builder & PR verdict summary",
       },
     ],
   },
@@ -102,23 +85,19 @@ function DockItem({
     return () => window.removeEventListener("resize", measure);
   }, [el]);
 
-  // Distance from the pointer to this item's centre → a scale between 1 and 1.28.
   const distance = useTransform(pointerX, (x) =>
     centre === null ? 999 : x - centre,
   );
   const scaleRaw = useTransform(distance, (d) => {
     const falloff = 120;
     const near = Math.max(0, 1 - Math.abs(d) / falloff);
-    return 1 + near * 0.28;
+    return 1 + near * 0.14;
   });
   const scale = useSpring(scaleRaw, SPRING);
 
-  // A menu closes on a short delay so the pointer can cross the gap between the
-  // item and the panel. Closing on mouseleave with no grace period makes the
-  // menu unreachable for anyone who does not move in a straight line.
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpen(false), 140);
+    closeTimer.current = setTimeout(() => setOpen(false), 150);
   };
   const cancelClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -168,7 +147,12 @@ function DockItem({
               className="dock-menu-item"
               onClick={() => setOpen(false)}
             >
-              <span className="dock-menu-label">{entry.label}</span>
+              <span className="dock-menu-head">
+                <span className="dock-menu-label">{entry.label}</span>
+                {entry.tag ? (
+                  <span className="dock-menu-tag">{entry.tag}</span>
+                ) : null}
+              </span>
               <span className="dock-menu-blurb">{entry.blurb}</span>
             </Link>
           ))}
@@ -178,16 +162,24 @@ function DockItem({
   );
 }
 
-export function SiteNav({ current }: { current?: string }) {
-  // A single pointer position shared by every item: each one reads the same
-  // value and works out its own distance, which is what makes the row feel like
-  // one surface rather than four independent links.
-  const pointerX = useMotionValue(9999);
+const emptySubscribe = () => () => {};
 
-  // `current` may name a page inside a group — `/subnets/supply` should light up
-  // `Subnets`. Match on the group's own href as a prefix, not on equality.
+export function SiteNav({ current }: { current?: string }) {
+  const pointerX = useMotionValue(9999);
+  const { resolvedTheme, setTheme } = useTheme();
+  const { toggle: togglePalette } = useCommandPalette();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  const isLight = mounted && resolvedTheme === "light";
+
   const isCurrent = (href: string) =>
-    current === href || (href !== "/" && (current ?? "").startsWith(href + "/"));
+    current === href ||
+    (href !== "/" && (current ?? "").startsWith(href + "/")) ||
+    (href === "/tools/check" && (current ?? "").startsWith("/tools/"));
 
   return (
     <header
@@ -197,7 +189,7 @@ export function SiteNav({ current }: { current?: string }) {
     >
       <div className="dock">
         <Link href="/" className="dock-brand" aria-label="as2ay, home">
-          <BrandLockup size={30} />
+          <BrandLockup size={42} href={null} />
         </Link>
 
         <nav className="dock-links" aria-label="Primary">
@@ -212,15 +204,43 @@ export function SiteNav({ current }: { current?: string }) {
         </nav>
 
         <div className="dock-end">
-          <span className="dock-ver">{ASSAY_VERSION}</span>
+          <button
+            type="button"
+            className="dock-cmdk"
+            onClick={togglePalette}
+            aria-label="Open global search (Command+K)"
+            title="Search subnets, commands & docs (⌘K)"
+          >
+            <Search size={13} strokeWidth={2.2} aria-hidden />
+            <span className="dock-cmdk-text">Search</span>
+            <kbd className="dock-cmdk-kbd">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            className="dock-theme-btn"
+            onClick={() => setTheme(isLight ? "dark" : "light")}
+            aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+            title={isLight ? "Dark trading mode" : "Light paper mode"}
+          >
+            {isLight ? (
+              <Moon size={14} strokeWidth={2} aria-hidden />
+            ) : (
+              <Sun size={14} strokeWidth={2} aria-hidden />
+            )}
+          </button>
+
+          <span className="dock-ver">v{ASSAY_VERSION}</span>
+
           <a
             href="https://github.com/yu7dan/assay"
             target="_blank"
             rel="noreferrer"
             className="dock-repo"
             aria-label="Source on GitHub"
+            title="GitHub repository"
           >
-            <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden />
+            <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden />
           </a>
         </div>
       </div>

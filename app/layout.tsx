@@ -1,28 +1,21 @@
 import type { Metadata } from "next";
-import { Sixtyfour } from "next/font/google";
+import { Silkscreen } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+import "./theme-system.css";
+import "./trenches.css";
+import "./workbenches.css";
 
 /**
- * Sixtyfour — the wordmark face.
+ * Silkscreen — the compact solid pixel wordmark face.
  *
- * The wordmark is `as2ay`. An earlier draft used a Greek alpha for the first
- * letter, and Sixtyfour does ship U+03B1 — but it draws that codepoint as an
- * ordinary curved glyph, not a pixel one, so the mark had one smooth letter
- * inside a striped word. Latin `a` keeps all five letters in one hand.
- *
- * Of the pixel families that render this text legibly, this is the only one
- * whose lowercase `s` and digit `5` do not share a silhouette. Micro 5 drew all
- * three the same way, so the word read as "a52ay".
- *
- * The cost is size: Sixtyfour builds its glyphs out of horizontal stripes and
- * they merge below roughly 26px, so the wordmark sets its own floor.
- *
- * Loaded through next/font so it is self-hosted and served from our own origin —
- * no third-party request on first paint, and no layout shift when it arrives.
+ * Replaces Sixtyfour (whose horizontal stripes spread the letters wide and
+ * blurred below 26px). Silkscreen 700 keeps crisp, square pixel geometry with
+ * tight tracking that matches the 42px pixel furnace mark, and distinguishes
+ * `s` from `2` cleanly at every nav and footer scale.
  */
-const sixtyfour = Sixtyfour({
-  weight: "400",
+const silkscreen = Silkscreen({
+  weight: ["400", "700"],
   subsets: ["latin"],
   variable: "--font-wordmark",
   display: "swap",
@@ -31,31 +24,37 @@ const sixtyfour = Sixtyfour({
 export const metadata: Metadata = {
   metadataBase: new URL("https://assay-bittensor.vercel.app"),
   title: {
-    default: "as2ay — test a Bittensor subnet's incentive mechanism",
+    default: "as2ay — Bittensor subnet market & incentive mechanism auditor",
     template: "%s — as2ay",
   },
   description:
-    "Seven scripted adversaries against a subnet's reward logic. A ten-line adapter, one command, and a list of what breaks before miners find it.",
+    "Live Bittensor subnet trenches, on-chain miner payout structure across all 130 subnets, and seven scripted adversaries to test incentive mechanisms before emission leaves.",
   openGraph: {
-    title: "as2ay — test a Bittensor subnet's incentive mechanism",
+    title: "as2ay — Bittensor subnet market & incentive mechanism auditor",
     description:
-      "Seven scripted adversaries against a subnet's reward logic. Open source, MIT.",
+      "On-chain subnet trenches, 130-subnet payout structure, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
     type: "website",
     siteName: "as2ay",
   },
   twitter: {
     card: "summary_large_image",
-    title: "as2ay — test a Bittensor subnet's incentive mechanism",
-    description: "Seven scripted adversaries against a subnet's reward logic.",
+    title: "as2ay — Bittensor subnet market & incentive mechanism auditor",
+    description:
+      "On-chain subnet trenches and adversarial incentive testing for Bittensor.",
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    /* The theme name is set on <html> as well as on the provider: the server
-       render then already carries the right tokens, so nothing flashes at its
-       default colours between first paint and hydration. */
-    <html lang="en" data-astryx-theme="as2ay" data-theme="light" className={sixtyfour.variable}>
+    <html
+      lang="en"
+      data-astryx-theme="as2ay"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={silkscreen.variable}
+    >
       <body>
         <Providers>{children}</Providers>
       </body>

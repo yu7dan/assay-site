@@ -1,1002 +1,1029 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import * as Tabs from "@radix-ui/react-tabs";
 import {
   AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
+  Clock,
   Code2,
-  Copy,
+  Flame,
   Globe,
-  RotateCcw,
+  LayoutGrid,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Table as TableIcon,
   Terminal,
   X,
 } from "lucide-react";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
-import type { Row } from "./page";
+import {
+  bandOf,
+  fmt,
+  occupancyPct,
+  safeExternalUrl,
+  type SubnetRow,
+} from "./types";
+import { SubnetDrawer } from "./subnet-drawer";
+import { ScreenerTable } from "./screener-table";
 
-/**
- * Institutional subnet market board.
- *
- * Sorted by actual TAO distributed to miners per round, never by "per UID".
- * A per-UID sort puts locked monopolies (e.g. SN120: 5.15 TAO paid to 1 UID
- * out of 1,000 slots) at the top. The metric that separates a competitive
- * market from a locked seat is how many UIDs shared the payout, so it drives
- * the top KPI telemetry, the filter pills, and the visual concentration bars.
- *
- * No scores, no yield forecasts. Every cell is an on-chain read; the only
- * arithmetic is division and share-of-total percentages.
- */
+type ViewMode = "trenches" | "screener" | "risk";
+type ColSort = "tao" | "newest" | "free" | "burn" | "paid" | "top1";
+type TableFacet =
+  | "all"
+  | "enterable"
+  | "wide"
+  | "narrow"
+  | "held"
+  | "void"
+  | "norepo";
 
-type SortKey = "tao" | "alpha" | "paid" | "per_uid" | "top1" | "slots" | "fee";
-type SortDir = "desc" | "asc";
-type Filter = "all" | "enterable" | "wide" | "narrow" | "held";
-type StageFilter = "all" | "open_group" | "listed" | "new" | "held" | "void";
-
-const STAGE_LABELS: Record<string, string> = {
-  launched: "launched",
-  open: "open",
-  "nearly-full": "nearly full",
-  new: "new",
-  listed: "listed",
-  held: "held",
-  void: "void",
+type ColConfig = {
+  sort: ColSort;
+  hideNoRepo: boolean;
+  onlyFree: boolean;
+  onlyWide: boolean;
 };
 
-const fmt = {
-  tao: (n: number | null) => {
-    if (n === null) return "—";
-    if (n === 0) return "0.00";
-    if (n >= 100) return n.toFixed(1);
-    if (n >= 1) return n.toFixed(2);
-    if (n >= 0.01) return n.toFixed(3);
-    return n.toFixed(4);
-  },
-  alpha: (n: number | null) => {
-    if (n === null) return "—";
-    if (n === 0) return "0.0000";
-    if (n >= 1) return n.toFixed(3);
-    if (n >= 0.01) return n.toFixed(4);
-    return n.toFixed(5);
-  },
-  share: (n: number | null) => (n === null ? "—" : `${(n * 100).toFixed(1)}%`),
-  pct: (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)}%`),
-  int: (n: number | null) => (n === null ? "—" : n.toLocaleString("en-US")),
-  age: (days: number | null) => {
-    if (days === null) return "—";
-    if (days < 1) return "<1d";
-    if (days < 60) return `${Math.round(days)}d`;
-    if (days < 365) return `${Math.round(days / 30)}mo`;
-    return `${(days / 365).toFixed(1)}y`;
-  },
-};
-
-function bandOf(n: number | null): "wide" | "narrow" | "held" {
-  if (n === null) return "held";
-  if (n >= 20) return "wide";
-  if (n >= 6) return "narrow";
-  return "held";
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url.startsWith("http") ? url : `https://${url}`).host.replace(
-      /^www\./,
-      "",
-    );
-  } catch {
-    return "";
-  }
-}
-
-function ActionCommandCard({
-  title,
-  badge,
-  cmd,
-  hint,
-}: {
-  title: string;
-  badge: string;
-  cmd: string;
-  hint: string;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(cmd);
-    } catch {
-      /* clipboard denied — command remains selectable */
+function sortRows(list: SubnetRow[], sort: ColSort): SubnetRow[] {
+  const arr = list.slice();
+  arr.sort((a, b) => {
+    switch (sort) {
+      case "newest":
+        return (a.age_days ?? 99999) - (b.age_days ?? 99999);
+      case "free":
+        return (b.free_slots ?? -1) - (a.free_slots ?? -1);
+      case "burn":
+        return (a.burn_tao ?? 99999) - (b.burn_tao ?? 99999);
+      case "paid":
+        return (b.paid_miners ?? -1) - (a.paid_miners ?? -1);
+      case "top1":
+        return (a.top1_share ?? 2) - (b.top1_share ?? 2);
+      case "tao":
+      default:
+        return (b.miner_tao ?? -1) - (a.miner_tao ?? -1);
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
+  });
+  return arr;
+}
+
+function TrenchCard({
+  row,
+  onInspect,
+}: {
+  row: SubnetRow;
+  onInspect: (r: SubnetRow) => void;
+}) {
+  const repoUrl = safeExternalUrl(row.github_repo);
+  const siteUrl = safeExternalUrl(row.subnet_url);
+  const band = bandOf(row.paid_miners);
+  const occ = occupancyPct(row);
+  const isNearlyFull = row.stage === "nearly-full";
+  const top1Comparable = (row.paid_miners ?? 0) >= 2 && row.top1_share !== null;
+  const top1Pct = top1Comparable ? (row.top1_share ?? 0) * 100 : null;
+  const top1Tone =
+    (row.paid_miners ?? 0) === 1 || (top1Pct !== null && top1Pct >= 50)
+      ? "red"
+      : top1Pct !== null && top1Pct >= 20
+        ? "amber"
+        : "green";
 
   return (
-    <div className="insp-action-card">
-      <div className="insp-action-top">
-        <span className="insp-action-title">{title}</span>
-        <span className="insp-action-badge">{badge}</span>
+    <article
+      className="tr-card"
+      data-hot={isNearlyFull}
+      onClick={() => onInspect(row)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onInspect(row);
+        }
+      }}
+    >
+      {/* Top row: SN badge, Name, Age, External links / No-Repo alert | Right: TAO & Alpha */}
+      <div className="tr-card-top">
+        <div className="tr-card-id">
+          <div className="tr-sn-box" data-stage={row.stage}>
+            <span>SN</span>
+            <b>{row.netuid}</b>
+          </div>
+
+          <div className="tr-id-meta">
+            <div className="tr-name-line">
+              <span className="tr-name">{row.name}</span>
+              <span className="tr-age">{fmt.age(row.age_days)}</span>
+            </div>
+            <div className="tr-ext-line">
+              {repoUrl ? (
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tr-ext-ic"
+                  title="GitHub repository"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Code2 size={11} />
+                </a>
+              ) : (
+                <span className="tr-norepo-tag" title="No GitHub repo published on-chain">
+                  <ShieldAlert size={10} /> No Repo
+                </span>
+              )}
+              {siteUrl ? (
+                <a
+                  href={siteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tr-ext-ic"
+                  title="Subnet website"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Globe size={11} />
+                </a>
+              ) : null}
+              <span className={`tr-stage-mini tr-stage-${row.stage}`}>
+                {row.stage}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="tr-card-pay">
+          <strong className="tr-tao" data-zero={(row.miner_tao ?? 0) === 0}>
+            {fmt.tao(row.miner_tao)} <small>τ</small>
+          </strong>
+          <span className="tr-alpha">α {fmt.alpha(row.alpha_price)}</span>
+        </div>
       </div>
-      <div className="insp-cmd-row">
-        <span className="insp-cmd-prompt" aria-hidden>
-          $
-        </span>
-        <code className="insp-cmd-code">{cmd}</code>
+
+      {/* Middle: GMGN Bonding-Curve / Slot Fill Progress Bar + One-line About */}
+      <div className="tr-curve">
+        <div className="tr-curve-meta">
+          <span className="tr-curve-slots">
+            {fmt.int(row.registered)}/{fmt.int(row.max_slots)} slots
+          </span>
+          {isNearlyFull ? (
+            <span className="tr-curve-hot">
+              {occ.toFixed(1)}% · {row.free_slots} LEFT
+            </span>
+          ) : row.free_slots ? (
+            <span className="tr-curve-free">
+              {occ.toFixed(0)}% · {fmt.int(row.free_slots)} free
+            </span>
+          ) : (
+            <span className="tr-curve-full">100% FULL</span>
+          )}
+        </div>
+        <div className="tr-curve-track">
+          <span
+            className="tr-curve-fill"
+            data-tone={
+              isNearlyFull ? "hot" : row.free_slots ? "open" : "full"
+            }
+            style={{ width: `${occ}%` }}
+          />
+        </div>
+      </div>
+
+      <p className="tr-about">
+        {row.about || "No on-chain description published."}
+      </p>
+
+      {/* Bottom: 3 Micro-Risk Telemetry Chips + Enter Command Button */}
+      <div className="tr-card-foot">
+        <div className="tr-risks">
+          <span
+            className={`tr-pill tr-pill-${band}`}
+            title="Paid miners this epoch"
+          >
+            <b>{fmt.int(row.paid_miners)}</b> paid
+          </span>
+
+          <span
+            className={`tr-pill tr-pill-t1-${top1Tone}`}
+            title="Top-1 miner concentration share"
+          >
+            T1{" "}
+            <b>
+              {top1Pct !== null
+                ? `${top1Pct.toFixed(0)}%`
+                : (row.paid_miners ?? 0) === 1
+                  ? "100%"
+                  : "—"}
+            </b>
+          </span>
+
+          <span className="tr-pill tr-pill-burn" title="Registration burn fee">
+            Fee <b>{fmt.burn(row.burn_tao)}τ</b>
+          </span>
+        </div>
+
         <button
           type="button"
-          className="insp-copy-btn"
-          data-copied={copied}
-          onClick={copy}
-          aria-label={copied ? "Copied" : `Copy ${title} command`}
+          className="tr-enter-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onInspect(row);
+          }}
         >
-          {copied ? <Check size={13} strokeWidth={2.3} /> : <Copy size={13} strokeWidth={1.9} />}
-          <span>{copied ? "Copied" : "Copy"}</span>
+          <Terminal size={11} />
+          <span>Enter</span>
         </button>
       </div>
-      <p className="insp-action-hint">{hint}</p>
-    </div>
+    </article>
   );
 }
 
-function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
-  if (!active) {
-    return <ArrowUpDown size={11} strokeWidth={1.8} className="sort-ic sort-ic-idle" aria-hidden />;
-  }
-  return dir === "desc" ? (
-    <ArrowDown size={11} strokeWidth={2.4} className="sort-ic sort-ic-on" aria-hidden />
-  ) : (
-    <ArrowUp size={11} strokeWidth={2.4} className="sort-ic sort-ic-on" aria-hidden />
+function TrenchColumn({
+  title,
+  subtitle,
+  tone,
+  icon,
+  rows,
+  config,
+  onChangeConfig,
+  onInspect,
+  sortOptions,
+  showWideToggle = false,
+  showFreeToggle = false,
+}: {
+  title: string;
+  subtitle: string;
+  tone: "blue" | "green" | "orange";
+  icon: React.ReactNode;
+  rows: SubnetRow[];
+  config: ColConfig;
+  onChangeConfig: (patch: Partial<ColConfig>) => void;
+  onInspect: (r: SubnetRow) => void;
+  sortOptions: { id: ColSort; label: string }[];
+  showWideToggle?: boolean;
+  showFreeToggle?: boolean;
+}) {
+  const [filterOpen, setFilterOpen] = useState(false);
+
+  const filtered = useMemo(() => {
+    let list = rows;
+    if (config.hideNoRepo) {
+      list = list.filter((r) => Boolean(safeExternalUrl(r.github_repo)));
+    }
+    if (config.onlyFree) {
+      list = list.filter((r) => (r.free_slots ?? 0) > 0);
+    }
+    if (config.onlyWide) {
+      list = list.filter((r) => (r.paid_miners ?? 0) >= 20);
+    }
+    return sortRows(list, config.sort);
+  }, [rows, config]);
+
+  const colTao = useMemo(
+    () => filtered.reduce((acc, r) => acc + (r.miner_tao ?? 0), 0),
+    [filtered],
+  );
+
+  const activeFilters =
+    (config.hideNoRepo ? 1 : 0) +
+    (config.onlyFree ? 1 : 0) +
+    (config.onlyWide ? 1 : 0);
+
+  return (
+    <section className={`tr-col tr-col-${tone}`} aria-label={title}>
+      <header className="tr-col-head">
+        <div className="tr-col-title-wrap">
+          <span className={`tr-col-ic tr-col-ic-${tone}`}>{icon}</span>
+          <div>
+            <div className="tr-col-title-row">
+              <h2 className="tr-col-title">{title}</h2>
+              <span className="tr-col-count">{filtered.length}</span>
+            </div>
+            <p className="tr-col-sub">
+              {subtitle} · <b>{colTao.toFixed(1)} τ</b>/ep
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="tr-col-filter-btn"
+          data-active={filterOpen || activeFilters > 0}
+          onClick={() => setFilterOpen((o) => !o)}
+          aria-expanded={filterOpen}
+          title="Column sort & micro-filters"
+        >
+          <SlidersHorizontal size={12} />
+          {activeFilters > 0 ? <span>{activeFilters}</span> : null}
+        </button>
+      </header>
+
+      {filterOpen ? (
+        <div className="tr-col-filters">
+          <div className="tr-cf-row">
+            <span className="tr-cf-label">Sort</span>
+            <div className="tr-cf-pills">
+              {sortOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="tr-cf-pill"
+                  data-on={config.sort === opt.id}
+                  onClick={() => onChangeConfig({ sort: opt.id })}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="tr-cf-toggles">
+            <label className="tr-cf-check">
+              <input
+                type="checkbox"
+                checked={config.hideNoRepo}
+                onChange={(e) =>
+                  onChangeConfig({ hideNoRepo: e.target.checked })
+                }
+              />
+              <span>Hide No-Repo</span>
+            </label>
+            {showFreeToggle ? (
+              <label className="tr-cf-check">
+                <input
+                  type="checkbox"
+                  checked={config.onlyFree}
+                  onChange={(e) =>
+                    onChangeConfig({ onlyFree: e.target.checked })
+                  }
+                />
+                <span>Has free slots</span>
+              </label>
+            ) : null}
+            {showWideToggle ? (
+              <label className="tr-cf-check">
+                <input
+                  type="checkbox"
+                  checked={config.onlyWide}
+                  onChange={(e) =>
+                    onChangeConfig({ onlyWide: e.target.checked })
+                  }
+                />
+                <span>20+ paid only</span>
+              </label>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="tr-col-feed">
+        {filtered.length === 0 ? (
+          <div className="tr-col-empty">No subnets match column filter.</div>
+        ) : (
+          filtered.map((row) => (
+            <TrenchCard key={row.netuid} row={row} onInspect={onInspect} />
+          ))
+        )}
+      </div>
+    </section>
   );
 }
 
 export function SubnetBoard({
   rows,
-  counts,
   totalTao,
   asOf,
 }: {
-  rows: Row[];
+  rows: SubnetRow[];
   counts: Record<string, number>;
   totalTao: number;
   asOf: string | null;
 }) {
-  const [sort, setSort] = useState<SortKey>("tao");
-  const [dir, setDir] = useState<SortDir>("desc");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [stageFilter, setStageFilter] = useState<StageFilter>("all");
+  const searchParams = useSearchParams();
+  const [view, setView] = useState<ViewMode>("trenches");
+  const [mobileCol, setMobileCol] = useState("completing");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<number | null>(null);
+  const [tableFacet, setTableFacet] = useState<TableFacet>("all");
+  const [manualSelected, setManualSelected] = useState<SubnetRow | null>(null);
+  const [dismissedSn, setDismissedSn] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Keyboard shortcuts: `/` focuses search, `Escape` clears search or closes drawer
+  const snParam = searchParams.get("sn");
+  const paramMatch = useMemo(() => {
+    if (!snParam || snParam === dismissedSn) return null;
+    const id = Number(snParam);
+    if (!Number.isFinite(id)) return null;
+    return rows.find((r) => r.netuid === id) ?? null;
+  }, [snParam, dismissedSn, rows]);
+
+  const selected = manualSelected ?? paramMatch;
+  const setSelected = (next: SubnetRow | null) => {
+    setManualSelected(next);
+    if (next === null && snParam) {
+      setDismissedSn(snParam);
+    }
+  };
+
+  const [colNewCfg, setColNewCfg] = useState<ColConfig>({
+    sort: "newest",
+    hideNoRepo: false,
+    onlyFree: false,
+    onlyWide: false,
+  });
+  const [colOpenCfg, setColOpenCfg] = useState<ColConfig>({
+    sort: "tao",
+    hideNoRepo: false,
+    onlyFree: false,
+    onlyWide: false,
+  });
+  const [colListedCfg, setColListedCfg] = useState<ColConfig>({
+    sort: "tao",
+    hideNoRepo: false,
+    onlyFree: false,
+    onlyWide: false,
+  });
+
+  // `/` focuses quick filter search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isInput =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.tagName === "SELECT";
-      if (e.key === "/" && !isInput) {
+      const t = e.target as HTMLElement | null;
+      const inField =
+        t?.tagName === "INPUT" ||
+        t?.tagName === "TEXTAREA" ||
+        t?.tagName === "SELECT";
+      if (e.key === "/" && !inField) {
         e.preventDefault();
         searchRef.current?.focus();
-      } else if (e.key === "Escape") {
-        if (isInput && query) {
-          setQuery("");
-        } else if (isInput) {
-          target?.blur();
-        } else if (open !== null) {
-          setOpen(null);
-        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [query, open]);
+  }, []);
 
-  // Network-level aggregates for the top financial telemetry strip
+  // Network-level aggregates
   const stats = useMemo(() => {
-    let wideCount = 0;
-    let wideTao = 0;
-    let narrowCount = 0;
-    let narrowTao = 0;
-    let heldCount = 0;
-    let heldTao = 0;
-    let zeroPaidCount = 0;
-    let enterableCount = 0;
-    let totalFreeOpen = 0;
-    let maxTao = 0;
+    let wide = 0,
+      wideTao = 0,
+      narrow = 0,
+      narrowTao = 0,
+      held = 0,
+      heldTao = 0,
+      enterable = 0,
+      freeOpen = 0,
+      noRepo = 0,
+      maxTao = 0;
 
     for (const r of rows) {
       const tao = r.miner_tao ?? 0;
       if (tao > maxTao) maxTao = tao;
       const b = bandOf(r.paid_miners);
       if (b === "wide") {
-        wideCount++;
+        wide++;
         wideTao += tao;
       } else if (b === "narrow") {
-        narrowCount++;
+        narrow++;
         narrowTao += tao;
       } else {
-        heldCount++;
+        held++;
         heldTao += tao;
       }
-      if ((r.paid_miners ?? 0) === 0) zeroPaidCount++;
       if (r.enterable) {
-        enterableCount++;
-        totalFreeOpen += r.free_slots ?? 0;
+        enterable++;
+        freeOpen += r.free_slots ?? 0;
       }
+      if (!safeExternalUrl(r.github_repo)) noRepo++;
     }
-
-    const denom = totalTao > 0 ? totalTao : 1;
+    const d = totalTao > 0 ? totalTao : 1;
     return {
-      wideCount,
+      wide,
       wideTao,
-      widePct: (wideTao / denom) * 100,
-      narrowCount,
+      widePct: (wideTao / d) * 100,
+      narrow,
       narrowTao,
-      narrowPct: (narrowTao / denom) * 100,
-      heldCount,
+      narrowPct: (narrowTao / d) * 100,
+      held,
       heldTao,
-      heldPct: (heldTao / denom) * 100,
-      zeroPaidCount,
-      enterableCount,
-      totalFreeOpen,
+      heldPct: (heldTao / d) * 100,
+      enterable,
+      freeOpen,
+      noRepo,
       maxTao: maxTao || 1,
     };
   }, [rows, totalTao]);
 
-  const handleSort = (next: SortKey) => {
-    if (sort === next) {
-      setDir((d) => (d === "desc" ? "asc" : "desc"));
-    } else {
-      setSort(next);
-      // Registration fee defaults to cheapest first; all others default to highest first
-      setDir(next === "fee" ? "asc" : "desc");
-    }
-  };
-
-  const shown = useMemo(() => {
-    let list = rows.slice();
-
-    if (filter === "enterable") list = list.filter((r) => r.enterable);
-    else if (filter === "wide") list = list.filter((r) => bandOf(r.paid_miners) === "wide");
-    else if (filter === "narrow") list = list.filter((r) => bandOf(r.paid_miners) === "narrow");
-    else if (filter === "held") list = list.filter((r) => bandOf(r.paid_miners) === "held");
-
-    if (stageFilter === "open_group") {
-      list = list.filter(
-        (r) => r.stage === "open" || r.stage === "launched" || r.stage === "nearly-full",
-      );
-    } else if (stageFilter !== "all") {
-      list = list.filter((r) => r.stage === stageFilter);
-    }
-
+  // Global search filter applied across BOTH Trenches and Screener
+  const searchMatched = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q) {
-      list = list.filter((r) => {
-        const sn = `sn${r.netuid}`;
-        return (
-          sn.includes(q) ||
-          String(r.netuid) === q ||
-          r.name.toLowerCase().includes(q) ||
-          (r.about ?? "").toLowerCase().includes(q) ||
-          (r.stage ?? "").toLowerCase().includes(q)
-        );
-      });
+    if (!q) return rows;
+    return rows.filter(
+      (r) =>
+        `sn${r.netuid}`.includes(q) ||
+        String(r.netuid) === q ||
+        r.name.toLowerCase().includes(q) ||
+        (r.about ?? "").toLowerCase().includes(q) ||
+        (r.stage ?? "").toLowerCase().includes(q),
+    );
+  }, [rows, query]);
+
+  // GMGN 3 Trenches + Risk Pool partitions
+  const buckets = useMemo(() => {
+    const newCol = searchMatched.filter(
+      (r) => r.stage === "new" || r.stage === "launched",
+    );
+    const openCol = searchMatched.filter(
+      (r) =>
+        r.stage === "nearly-full" ||
+        r.stage === "open" ||
+        r.stage === "launched",
+    );
+    const listedCol = searchMatched.filter((r) => r.stage === "listed");
+    const heldPool = searchMatched.filter((r) => r.stage === "held");
+    const voidPool = searchMatched.filter((r) => r.stage === "void");
+    return { newCol, openCol, listedCol, heldPool, voidPool };
+  }, [searchMatched]);
+
+  // Filtered rows for Screener Table
+  const tableRows = useMemo(() => {
+    switch (tableFacet) {
+      case "enterable":
+        return searchMatched.filter((r) => r.enterable);
+      case "wide":
+        return searchMatched.filter((r) => bandOf(r.paid_miners) === "wide");
+      case "narrow":
+        return searchMatched.filter((r) => bandOf(r.paid_miners) === "narrow");
+      case "held":
+        return searchMatched.filter((r) => r.stage === "held");
+      case "void":
+        return searchMatched.filter((r) => r.stage === "void");
+      case "norepo":
+        return searchMatched.filter((r) => !safeExternalUrl(r.github_repo));
+      default:
+        return searchMatched;
     }
+  }, [searchMatched, tableFacet]);
 
-    const val = (r: Row): number => {
-      switch (sort) {
-        case "tao":
-          return r.miner_tao ?? -1;
-        case "alpha":
-          return r.alpha_price ?? -1;
-        case "paid":
-          return r.paid_miners ?? -1;
-        case "per_uid":
-          return r.per_miner_tao ?? -1;
-        case "top1":
-          return r.top1_share ?? -1;
-        case "slots":
-          return r.free_slots ?? -1;
-        case "fee":
-          return r.burn_tao ?? Number.POSITIVE_INFINITY;
-      }
-    };
-
-    const mul = dir === "desc" ? -1 : 1;
-    return list.sort((a, b) => {
-      const diff = (val(a) - val(b)) * mul;
-      if (diff !== 0) return diff;
-      return (b.miner_tao ?? 0) - (a.miner_tao ?? 0);
-    });
-  }, [rows, filter, stageFilter, query, sort, dir]);
-
-  const shownTao = useMemo(
-    () => shown.reduce((acc, r) => acc + (r.miner_tao ?? 0), 0),
-    [shown],
-  );
-  const shownPct = totalTao > 0 ? ((shownTao / totalTao) * 100).toFixed(1) : "0.0";
-  const hasActiveFilter = filter !== "all" || stageFilter !== "all" || query.trim() !== "";
-
-  const resetAll = () => {
-    setFilter("all");
-    setStageFilter("all");
-    setQuery("");
+  const jumpToFacet = (facet: TableFacet) => {
+    setTableFacet(facet);
+    setView("screener");
   };
-
-  const tabs: { id: Filter; label: string; count: number; dot?: "wide" | "narrow" | "held" | "open" }[] = [
-    { id: "all", label: "All", count: rows.length },
-    { id: "enterable", label: "Enterable", count: stats.enterableCount, dot: "open" },
-    { id: "wide", label: "20+ paid", count: stats.wideCount, dot: "wide" },
-    { id: "narrow", label: "6–19 paid", count: stats.narrowCount, dot: "narrow" },
-    { id: "held", label: "≤5 held", count: stats.heldCount, dot: "held" },
-  ];
 
   return (
-    <div className="mkt">
-      {/* ── Top Market Telemetry Strip ────────────────────────────────────── */}
-      <section className="kpi-grid" aria-label="Network emission summary">
-        <div className="kpi-card kpi-card-primary">
-          <div className="kpi-top">
-            <span className="kpi-label">Network miner payout</span>
-            <span className="kpi-tag kpi-tag-neutral">per epoch</span>
+    <div className="tr-root">
+      {/* ── Top Compact Financial Telemetry Strip ──────────────────────────── */}
+      <div className="tr-telemetry">
+        <div className="tr-tel-card tr-tel-primary">
+          <div className="tr-tel-top">
+            <span>Network miner payout</span>
+            <span className="tr-tel-tag">{asOf ?? "latest"}</span>
           </div>
-          <div className="kpi-val-row">
-            <strong className="kpi-val">{totalTao.toFixed(2)}</strong>
-            <span className="kpi-unit">TAO</span>
+          <div className="tr-tel-val">
+            <strong>{totalTao.toFixed(2)}</strong>
+            <span>TAO / epoch</span>
           </div>
-          <div className="kpi-alloc" role="img" aria-label="Payout split by UID breadth">
+          <div className="tr-alloc-bar" title="Payout split: Wide (20+) / Narrow (6-19) / Held (≤5)">
             <button
               type="button"
-              className="kpi-seg kpi-seg-wide"
+              className="tr-alloc-seg wide"
               style={{ width: `${stats.widePct}%` }}
-              title={`20+ paid: ${stats.wideTao.toFixed(1)} TAO (${stats.widePct.toFixed(1)}%)`}
-              onClick={() => setFilter(filter === "wide" ? "all" : "wide")}
+              onClick={() => jumpToFacet("wide")}
+              title={`20+ paid: ${stats.wideTao.toFixed(1)} τ (${stats.widePct.toFixed(1)}%)`}
             />
             <button
               type="button"
-              className="kpi-seg kpi-seg-narrow"
+              className="tr-alloc-seg narrow"
               style={{ width: `${stats.narrowPct}%` }}
-              title={`6–19 paid: ${stats.narrowTao.toFixed(1)} TAO (${stats.narrowPct.toFixed(1)}%)`}
-              onClick={() => setFilter(filter === "narrow" ? "all" : "narrow")}
+              onClick={() => jumpToFacet("narrow")}
+              title={`6–19 paid: ${stats.narrowTao.toFixed(1)} τ (${stats.narrowPct.toFixed(1)}%)`}
             />
             <button
               type="button"
-              className="kpi-seg kpi-seg-held"
+              className="tr-alloc-seg held"
               style={{ width: `${stats.heldPct}%` }}
-              title={`≤5 held: ${stats.heldTao.toFixed(1)} TAO (${stats.heldPct.toFixed(1)}%)`}
-              onClick={() => setFilter(filter === "held" ? "all" : "held")}
+              onClick={() => setView("risk")}
+              title={`≤5 held/void: ${stats.heldTao.toFixed(1)} τ (${stats.heldPct.toFixed(1)}%)`}
             />
           </div>
-          <div className="kpi-alloc-legend">
-            <span>
-              <i className="dot dot-wide" />
-              {stats.widePct.toFixed(0)}% wide
-            </span>
-            <span>
-              <i className="dot dot-narrow" />
-              {stats.narrowPct.toFixed(0)}% narrow
-            </span>
-            <span>
-              <i className="dot dot-held" />
-              {stats.heldPct.toFixed(0)}% ≤5
-            </span>
+          <div className="tr-alloc-leg">
+            <span><i className="dot wide" /> {stats.widePct.toFixed(0)}% wide ({stats.wide})</span>
+            <span><i className="dot narrow" /> {stats.narrowPct.toFixed(0)}% narrow ({stats.narrow})</span>
+            <span><i className="dot held" /> {stats.heldPct.toFixed(0)}% ≤5 ({stats.held})</span>
           </div>
         </div>
 
         <button
           type="button"
-          className="kpi-card kpi-interactive"
-          data-active={filter === "wide"}
-          onClick={() => setFilter(filter === "wide" ? "all" : "wide")}
+          className="tr-tel-card tr-tel-btn"
+          onClick={() => jumpToFacet("enterable")}
         >
-          <div className="kpi-top">
-            <span className="kpi-label">Widely shared (20+ UIDs)</span>
-            <span className="kpi-tag kpi-tag-wide">{stats.widePct.toFixed(1)}% TAO</span>
+          <div className="tr-tel-top">
+            <span>Enterable now</span>
+            <span className="tr-tel-pill green">OPEN</span>
           </div>
-          <div className="kpi-val-row">
-            <strong className="kpi-val">{stats.wideCount}</strong>
-            <span className="kpi-unit">/ {rows.length} subnets</span>
+          <div className="tr-tel-val">
+            <strong>{stats.enterable}</strong>
+            <span>subnets</span>
           </div>
-          <p className="kpi-sub">
-            <b>{stats.wideTao.toFixed(2)} TAO</b> across competitive miner pools
+          <p className="tr-tel-foot">
+            <b>{fmt.int(stats.freeOpen)}</b> free slots · SN82 has <b>1</b> left
           </p>
         </button>
 
         <button
           type="button"
-          className="kpi-card kpi-interactive"
-          data-active={filter === "held"}
-          onClick={() => setFilter(filter === "held" ? "all" : "held")}
+          className="tr-tel-card tr-tel-btn"
+          onClick={() => setView("risk")}
         >
-          <div className="kpi-top">
-            <span className="kpi-label">Concentrated (≤5 UIDs)</span>
-            <span className="kpi-tag kpi-tag-held">{stats.heldPct.toFixed(1)}% TAO</span>
+          <div className="tr-tel-top">
+            <span>Risk pool (Held + Void)</span>
+            <span className="tr-tel-pill red">
+              {buckets.heldPool.length + buckets.voidPool.length}
+            </span>
           </div>
-          <div className="kpi-val-row">
-            <strong className="kpi-val">{stats.heldCount}</strong>
-            <span className="kpi-unit">/ {rows.length} subnets</span>
+          <div className="tr-tel-val">
+            <strong>
+              {(
+                buckets.heldPool.reduce((s, r) => s + (r.miner_tao ?? 0), 0) +
+                buckets.voidPool.reduce((s, r) => s + (r.miner_tao ?? 0), 0)
+              ).toFixed(1)}
+            </strong>
+            <span>TAO locked</span>
           </div>
-          <p className="kpi-sub">
-            <b>{stats.heldTao.toFixed(2)} TAO</b> locked · {stats.zeroPaidCount} paying zero miners
+          <p className="tr-tel-foot">
+            {buckets.heldPool.length} single-UID monopolies · {buckets.voidPool.length} zero-paid
           </p>
         </button>
 
         <button
           type="button"
-          className="kpi-card kpi-interactive"
-          data-active={filter === "enterable"}
-          onClick={() => setFilter(filter === "enterable" ? "all" : "enterable")}
+          className="tr-tel-card tr-tel-btn"
+          onClick={() => jumpToFacet("norepo")}
         >
-          <div className="kpi-top">
-            <span className="kpi-label">Open seats right now</span>
-            <span className="kpi-tag kpi-tag-open">
-              <StatusDot variant="success" label="Open" isPulsing />
-              live
-            </span>
+          <div className="tr-tel-top">
+            <span>Code transparency</span>
+            <span className="tr-tel-pill amber">{stats.noRepo} missing</span>
           </div>
-          <div className="kpi-val-row">
-            <strong className="kpi-val">{stats.enterableCount}</strong>
-            <span className="kpi-unit">enterable</span>
+          <div className="tr-tel-val">
+            <strong>{rows.length - stats.noRepo}</strong>
+            <span>/ {rows.length} repos</span>
           </div>
-          <p className="kpi-sub">
-            <b>{stats.totalFreeOpen.toLocaleString("en-US")}</b> free UID slots across active pools
+          <p className="tr-tel-foot">
+            On-chain <code>Identities</code> · {stats.noRepo} unpublished
           </p>
         </button>
-      </section>
-
-      {/* ── Framed Market Screener Container ──────────────────────────────── */}
-      <section className="mkt-shell" aria-label="Subnet payout leaderboard">
-        <div className="mkt-bar">
-          <div className="mkt-tabs" role="tablist" aria-label="Filter by payout distribution">
-            {tabs.map((t) => {
-              const active = filter === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-active={active}
-                  className="mkt-tab"
-                  onClick={() => setFilter(t.id)}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="mkt-tab-pill"
-                      className="mkt-tab-bg"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  ) : null}
-                  <span className="mkt-tab-fg">
-                    {t.dot ? <i className={`dot dot-${t.dot}`} aria-hidden /> : null}
-                    <span>{t.label}</span>
-                    <span className="mkt-tab-n">{t.count}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mkt-controls">
-            <label className="mkt-search">
-              <Search size={14} strokeWidth={1.9} className="mkt-search-ic" aria-hidden />
-              <input
-                ref={searchRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search SN#, name, or role…"
-                aria-label="Search subnets"
-                className="mkt-search-in"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  className="mkt-search-clear"
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                >
-                  <X size={13} />
-                </button>
-              ) : (
-                <kbd className="mkt-kbd" aria-hidden>
-                  /
-                </kbd>
-              )}
-            </label>
-
-            <div className="mkt-select-wrap">
-              <select
-                aria-label="Filter by subnet stage"
-                className="mkt-select"
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value as StageFilter)}
-              >
-                <option value="all">Stage: All ({rows.length})</option>
-                <option value="open_group">
-                  Open / Launched ({(counts.open ?? 0) + (counts.launched ?? 0) + (counts["nearly-full"] ?? 0)})
-                </option>
-                <option value="listed">Listed ({counts.listed ?? 0})</option>
-                <option value="new">New ({counts.new ?? 0})</option>
-                <option value="held">One-miner held ({counts.held ?? 0})</option>
-                <option value="void">Void ({counts.void ?? 0})</option>
-              </select>
-              <ChevronDown size={13} strokeWidth={2} className="mkt-select-ic" aria-hidden />
-            </div>
-          </div>
-        </div>
-
-        <div className="mkt-subbar">
-          <div className="mkt-subbar-left">
-            <span className="mkt-showing">
-              Showing <b>{shown.length}</b> of {rows.length} subnets
-            </span>
-            <span className="mkt-sep" aria-hidden>
-              ·
-            </span>
-            <span className="mkt-showing">
-              <b>{shownTao.toFixed(2)} τ</b> ({shownPct}% of network)
-            </span>
-            {hasActiveFilter ? (
-              <button type="button" className="mkt-reset" onClick={resetAll}>
-                <RotateCcw size={11} strokeWidth={2.1} aria-hidden />
-                <span>Reset</span>
-              </button>
-            ) : null}
-          </div>
-          <span className="mkt-hint">
-            Click any row to inspect &amp; copy non-custodial commands · {asOf ? `read ${asOf}` : "live"}
-          </span>
-        </div>
-
-        <div className="board-scroll">
-          <table className="mkt-table">
-            <thead>
-              <tr>
-                <th className="col-rank">#</th>
-                <th className="col-name">Subnet</th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "tao"}
-                  onClick={() => handleSort("tao")}
-                >
-                  <span className="th-in">
-                    Paid / Round
-                    <SortIcon active={sort === "tao"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "alpha"}
-                  onClick={() => handleSort("alpha")}
-                >
-                  <span className="th-in">
-                    <span className="th-greek">α</span> Price
-                    <SortIcon active={sort === "alpha"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "paid"}
-                  onClick={() => handleSort("paid")}
-                >
-                  <span className="th-in">
-                    Shared By
-                    <SortIcon active={sort === "paid"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "per_uid"}
-                  onClick={() => handleSort("per_uid")}
-                >
-                  <span className="th-in">
-                    Per UID
-                    <SortIcon active={sort === "per_uid"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "top1"}
-                  onClick={() => handleSort("top1")}
-                >
-                  <span className="th-in">
-                    Top-1
-                    <SortIcon active={sort === "top1"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "slots"}
-                  onClick={() => handleSort("slots")}
-                >
-                  <span className="th-in">
-                    Free
-                    <SortIcon active={sort === "slots"} dir={dir} />
-                  </span>
-                </th>
-                <th
-                  className="num sortable"
-                  data-on={sort === "fee"}
-                  onClick={() => handleSort("fee")}
-                >
-                  <span className="th-in">
-                    Reg Fee
-                    <SortIcon active={sort === "fee"} dir={dir} />
-                  </span>
-                </th>
-                <th className="col-act" aria-label="Expand" />
-              </tr>
-            </thead>
-            <tbody>
-              {shown.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="mkt-empty">
-                    <p>No subnets match your current filters.</p>
-                    <button type="button" className="mkt-empty-btn" onClick={resetAll}>
-                      <RotateCcw size={13} aria-hidden />
-                      <span>Reset all filters</span>
-                    </button>
-                  </td>
-                </tr>
-              ) : (
-                shown.map((r, idx) => {
-                  const band = bandOf(r.paid_miners);
-                  const expanded = open === r.netuid;
-                  const taoPctOfMax = Math.min(100, ((r.miner_tao ?? 0) / stats.maxTao) * 100);
-                  const top1Pct = Math.min(100, Math.round((r.top1_share ?? 0) * 100));
-                  const top1Tone = top1Pct >= 80 ? "held" : top1Pct >= 50 ? "narrow" : "wide";
-                  const hasRepo = Boolean(r.github_repo?.trim());
-                  const hasSite = Boolean(r.subnet_url?.trim());
-                  const noId = !hasRepo && !hasSite;
-                  const paidCapRatio =
-                    r.paid_miners !== null && r.max_slots && r.max_slots > 0
-                      ? Math.min(100, (r.paid_miners / r.max_slots) * 100)
-                      : 0;
-                  const regCapRatio =
-                    r.registered !== null && r.max_slots && r.max_slots > 0
-                      ? Math.min(100, (r.registered / r.max_slots) * 100)
-                      : 0;
-
-                  return (
-                    <Fragment key={r.netuid}>
-                      <tr
-                        className="mkt-row"
-                        data-open={expanded}
-                        onClick={() => setOpen(expanded ? null : r.netuid)}
-                      >
-                        <td className="col-rank">{String(idx + 1).padStart(2, "0")}</td>
-
-                        <td className="col-name">
-                          <div className="sn-cell">
-                            <span className="sn-badge">SN{r.netuid}</span>
-                            <span className="sn-name">{r.name}</span>
-                            <span className={`sn-stage stage-${r.stage}`}>
-                              {STAGE_LABELS[r.stage] ?? r.stage}
-                            </span>
-                            {noId ? (
-                              <span
-                                className="sn-noid"
-                                title="No GitHub repo or website published on-chain"
-                              >
-                                <AlertTriangle size={12} strokeWidth={2.1} aria-hidden />
-                              </span>
-                            ) : null}
-                          </div>
-                        </td>
-
-                        <td className="num col-tao">
-                          <div className="tao-cell">
-                            <div className="tao-nums">
-                              <span className="tao-val">{fmt.tao(r.miner_tao)}</span>
-                              <span className="tao-share">{fmt.share(r.share_of_network)}</span>
-                            </div>
-                            <div className="mini-track" aria-hidden>
-                              <div
-                                className="mini-fill mini-fill-accent"
-                                style={{ width: `${Math.max(taoPctOfMax, taoPctOfMax > 0 ? 3 : 0)}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="num col-alpha">
-                          <span className="alpha-val">{fmt.alpha(r.alpha_price)}</span>
-                          <span className="tau-unit">τ</span>
-                        </td>
-
-                        <td className="num col-shared">
-                          <div className="shared-cell">
-                            <span className={`band-chip band-${band}`}>
-                              <i className={`dot dot-${band}`} aria-hidden />
-                              <b>{r.paid_miners ?? "—"}</b>
-                              <span className="band-cap">/{r.max_slots ?? "—"}</span>
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="num col-peruid">
-                          {(r.paid_miners ?? 0) === 0 ? (
-                            <span className="free-zero" title="Zero miners paid this epoch">
-                              —
-                            </span>
-                          ) : (
-                            <span
-                              className={band === "held" ? "peruid-skewed" : "peruid-val"}
-                              title={
-                                band === "held"
-                                  ? "Fewer than 6 UIDs paid — average is not a competitive rate"
-                                  : undefined
-                              }
-                            >
-                              {fmt.tao(r.per_miner_tao)}
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="num col-top1">
-                          <div className="top1-cell">
-                            <span className={`top1-num top1-${top1Tone}`}>
-                              {fmt.pct(r.top1_share)}
-                            </span>
-                            <div className="mini-track top1-track" aria-hidden>
-                              <div
-                                className={`mini-fill mini-fill-${top1Tone}`}
-                                style={{ width: `${top1Pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="num col-free">
-                          {r.free_slots && r.free_slots > 0 ? (
-                            <span className="free-open">+{fmt.int(r.free_slots)}</span>
-                          ) : (
-                            <span className="free-zero">0</span>
-                          )}
-                        </td>
-
-                        <td className="num col-fee">
-                          <span className="fee-val">{fmt.tao(r.burn_tao)}</span>
-                        </td>
-
-                        <td className="col-act">
-                          <ChevronDown size={15} className="mkt-caret" aria-hidden />
-                        </td>
-                      </tr>
-
-                      <AnimatePresence initial={false}>
-                        {expanded ? (
-                          <tr className="mkt-detail-row">
-                            <td colSpan={10}>
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                                style={{ overflow: "hidden" }}
-                              >
-                                <div className="insp">
-                                  {/* ── Inspector Header ── */}
-                                  <div className="insp-head">
-                                    <div className="insp-id-block">
-                                      <div className="insp-title-row">
-                                        <span className="sn-badge sn-badge-lg">SN{r.netuid}</span>
-                                        <h3 className="insp-name">{r.name}</h3>
-                                        <span className={`sn-stage stage-${r.stage}`}>
-                                          {STAGE_LABELS[r.stage] ?? r.stage}
-                                        </span>
-                                        <span className="insp-age">Age {fmt.age(r.age_days)}</span>
-                                      </div>
-                                      {r.about?.trim() ? (
-                                        <p className="insp-about">{r.about.trim()}</p>
-                                      ) : null}
-                                    </div>
-
-                                    <div className="insp-links">
-                                      {hasRepo ? (
-                                        <a
-                                          href={r.github_repo.trim()}
-                                          target="_blank"
-                                          rel="noreferrer noopener"
-                                          className="insp-link-btn"
-                                          onClick={(e) => e.stopPropagation()}
-                                        >
-                                          <Code2 size={13} aria-hidden />
-                                          <span>Repository</span>
-                                          <ArrowUpRight size={12} className="insp-ext" aria-hidden />
-                                        </a>
-                                      ) : null}
-                                      {hasSite ? (
-                                        <a
-                                          href={
-                                            r.subnet_url.trim().startsWith("http")
-                                              ? r.subnet_url.trim()
-                                              : `https://${r.subnet_url.trim()}`
-                                          }
-                                          target="_blank"
-                                          rel="noreferrer noopener"
-                                          className="insp-link-btn"
-                                          onClick={(e) => e.stopPropagation()}
-                                        >
-                                          <Globe size={13} aria-hidden />
-                                          <span className="insp-host">
-                                            {hostOf(r.subnet_url.trim())}
-                                          </span>
-                                          <ArrowUpRight size={12} className="insp-ext" aria-hidden />
-                                        </a>
-                                      ) : null}
-                                      {noId ? (
-                                        <div className="insp-noid-banner">
-                                          <ShieldAlert size={14} aria-hidden />
-                                          <span>
-                                            No repo or website published on{" "}
-                                            <code>SubtensorModule.Identities</code>
-                                          </span>
-                                        </div>
-                                      ) : null}
-                                    </div>
-                                  </div>
-
-                                  {/* ── 2-Column Telemetry + Non-Custodial Entry ── */}
-                                  <div className="insp-grid">
-                                    <div className="insp-col-left">
-                                      <div className="insp-metrics">
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Paid / round</span>
-                                          <b className="insp-m-val">{fmt.tao(r.miner_tao)} τ</b>
-                                        </div>
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Network share</span>
-                                          <b className="insp-m-val">
-                                            {fmt.share(r.share_of_network)}
-                                          </b>
-                                        </div>
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Alpha price</span>
-                                          <b className="insp-m-val">{fmt.alpha(r.alpha_price)} τ</b>
-                                        </div>
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Paid / max UIDs</span>
-                                          <b className="insp-m-val">
-                                            {r.paid_miners ?? "—"} / {r.max_slots ?? "—"}
-                                          </b>
-                                        </div>
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Avg / paid UID</span>
-                                          <b className="insp-m-val">
-                                            {(r.paid_miners ?? 0) === 0
-                                              ? "—"
-                                              : `${fmt.tao(r.per_miner_tao)} τ`}
-                                          </b>
-                                        </div>
-                                        <div className="insp-metric">
-                                          <span className="insp-m-label">Reg burn fee</span>
-                                          <b className="insp-m-val">{fmt.tao(r.burn_tao)} τ</b>
-                                        </div>
-                                      </div>
-
-                                      {/* Visual concentration & capacity gauges */}
-                                      <div className="insp-gauges">
-                                        <div className="insp-gauge">
-                                          <div className="insp-gauge-head">
-                                            <span>Top-1 miner concentration</span>
-                                            <b>
-                                              {fmt.pct(r.top1_share)} single largest UID
-                                            </b>
-                                          </div>
-                                          <div className="insp-gauge-track">
-                                            <div
-                                              className={`insp-gauge-fill mini-fill-${top1Tone}`}
-                                              style={{ width: `${top1Pct}%` }}
-                                            />
-                                          </div>
-                                        </div>
-
-                                        <div className="insp-gauge">
-                                          <div className="insp-gauge-head">
-                                            <span>Slot occupancy &amp; paid coverage</span>
-                                            <b>
-                                              {fmt.int(r.registered)} reg · {fmt.int(r.paid_miners)}{" "}
-                                              paid · {fmt.int(r.free_slots)} free
-                                            </b>
-                                          </div>
-                                          <div className="insp-gauge-track">
-                                            <div
-                                              className="insp-gauge-fill insp-gauge-reg"
-                                              style={{ width: `${regCapRatio}%` }}
-                                            />
-                                            <div
-                                              className={`insp-gauge-fill mini-fill-${band}`}
-                                              style={{ width: `${paidCapRatio}%` }}
-                                            />
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      {band === "held" ? (
-                                        <div className="insp-warn">
-                                          <AlertTriangle size={14} strokeWidth={2} aria-hidden />
-                                          <span>
-                                            Fewer than six UIDs were paid in this epoch. The
-                                            per-UID average above reflects a single operator or
-                                            closed set — not a market rate available to a new
-                                            miner.
-                                          </span>
-                                        </div>
-                                      ) : null}
-                                    </div>
-
-                                    <div className="insp-col-right">
-                                      <div className="insp-entry-panel">
-                                        <div className="insp-entry-head">
-                                          <Terminal size={13} strokeWidth={2.1} aria-hidden />
-                                          <span>Non-custodial entry via btcli</span>
-                                        </div>
-
-                                        <div className="insp-entry-stack">
-                                          <ActionCommandCard
-                                            title="Mine · Register UID"
-                                            badge={`Burn ${fmt.tao(r.burn_tao)} τ · ${fmt.int(r.free_slots)} free`}
-                                            cmd={`btcli subnets register --netuid ${r.netuid}`}
-                                            hint="Burns the live registration fee on-chain to claim a miner UID."
-                                          />
-                                          <ActionCommandCard
-                                            title="Stake · Add Subnet Alpha"
-                                            badge={`α ${fmt.alpha(r.alpha_price)} τ`}
-                                            cmd={`btcli stake add --netuid ${r.netuid} --amount <TAO>`}
-                                            hint="Swaps TAO into this subnet's alpha pool with your own coldkey."
-                                          />
-                                        </div>
-
-                                        <p className="insp-disclosure">
-                                          Commands execute locally with your own keys — as2ay
-                                          never custodies funds or signs transactions. Alpha
-                                          prices float and staking carries validator slashing
-                                          risk.
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </motion.div>
-                            </td>
-                          </tr>
-                        ) : null}
-                      </AnimatePresence>
-                    </Fragment>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <div className="mkt-legend">
-        <span>
-          <i className="dot dot-wide" /> <b>20+ UIDs</b> widely shared
-        </span>
-        <span>
-          <i className="dot dot-narrow" /> <b>6–19 UIDs</b> narrow set
-        </span>
-        <span>
-          <i className="dot dot-held" /> <b>≤5 UIDs</b> concentrated / held
-        </span>
-        <span className="mkt-legend-note">
-          “Paid / round” = miner half of epoch emission × subnet alpha price (τ).
-        </span>
       </div>
+
+      {/* ── Command Bar: Trenches / Screener / Risk Pool + Live Search ─────── */}
+      <div className="tr-bar">
+        <div className="tr-modes" role="tablist" aria-label="Market view mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "trenches"}
+            className="tr-mode-btn"
+            data-active={view === "trenches"}
+            onClick={() => setView("trenches")}
+          >
+            <LayoutGrid size={14} />
+            <span>Trenches</span>
+            <span className="tr-mode-cnt">3 cols</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "screener"}
+            className="tr-mode-btn"
+            data-active={view === "screener"}
+            onClick={() => setView("screener")}
+          >
+            <TableIcon size={14} />
+            <span>Screener</span>
+            <span className="tr-mode-cnt">{rows.length}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "risk"}
+            className="tr-mode-btn tr-mode-risk"
+            data-active={view === "risk"}
+            onClick={() => setView("risk")}
+          >
+            <AlertTriangle size={14} />
+            <span>Held &amp; Void</span>
+            <span className="tr-mode-cnt">
+              {buckets.heldPool.length + buckets.voidPool.length}
+            </span>
+          </button>
+        </div>
+
+        <div className="tr-search-box">
+          <Search size={14} className="tr-search-ic" aria-hidden />
+          <input
+            ref={searchRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by SN#, name, or description…"
+            className="tr-search-input"
+            aria-label="Filter subnets"
+          />
+          {query ? (
+            <button
+              type="button"
+              className="tr-search-clear"
+              onClick={() => setQuery("")}
+              aria-label="Clear filter"
+            >
+              <X size={13} />
+            </button>
+          ) : (
+            <kbd className="tr-kbd">/</kbd>
+          )}
+        </div>
+      </div>
+
+      {/* ── VIEW 1: GMGN 3-Column Trenches ─────────────────────────────────── */}
+      {view === "trenches" ? (
+        <>
+          {/* Desktop: 3-column side-by-side independent scroll feeds */}
+          <div className="tr-grid-desktop">
+            <TrenchColumn
+              title="New Creations"
+              subtitle="stage: new + launched"
+              tone="blue"
+              icon={<Sparkles size={14} />}
+              rows={buckets.newCol}
+              config={colNewCfg}
+              onChangeConfig={(p) => setColNewCfg((c) => ({ ...c, ...p }))}
+              onInspect={setSelected}
+              showFreeToggle
+              sortOptions={[
+                { id: "newest", label: "Newest" },
+                { id: "tao", label: "Payout" },
+                { id: "free", label: "Free slots" },
+                { id: "burn", label: "Low burn" },
+              ]}
+            />
+
+            <TrenchColumn
+              title="Open & Completing"
+              subtitle="enterable · bonding fill"
+              tone="green"
+              icon={<Clock size={14} />}
+              rows={buckets.openCol}
+              config={colOpenCfg}
+              onChangeConfig={(p) => setColOpenCfg((c) => ({ ...c, ...p }))}
+              onInspect={setSelected}
+              sortOptions={[
+                { id: "tao", label: "Payout" },
+                { id: "free", label: "Free slots" },
+                { id: "paid", label: "Paid UIDs" },
+                { id: "burn", label: "Low burn" },
+              ]}
+            />
+
+            <TrenchColumn
+              title="Migrated / Active"
+              subtitle="full slots · live competition"
+              tone="orange"
+              icon={<Flame size={14} />}
+              rows={buckets.listedCol}
+              config={colListedCfg}
+              onChangeConfig={(p) => setColListedCfg((c) => ({ ...c, ...p }))}
+              onInspect={setSelected}
+              showWideToggle
+              sortOptions={[
+                { id: "tao", label: "Payout" },
+                { id: "paid", label: "Paid UIDs" },
+                { id: "top1", label: "Low Top-1" },
+                { id: "burn", label: "Low burn" },
+              ]}
+            />
+          </div>
+
+          {/* Mobile (< 960px): Radix Tabs switcher across the 3 trenches — zero overflow */}
+          <div className="tr-tabs-mobile">
+            <Tabs.Root value={mobileCol} onValueChange={setMobileCol}>
+              <Tabs.List className="tr-mtab-list" aria-label="Trench columns">
+                <Tabs.Trigger value="new" className="tr-mtab-btn">
+                  New <span>{buckets.newCol.length}</span>
+                </Tabs.Trigger>
+                <Tabs.Trigger value="completing" className="tr-mtab-btn">
+                  Completing <span>{buckets.openCol.length}</span>
+                </Tabs.Trigger>
+                <Tabs.Trigger value="listed" className="tr-mtab-btn">
+                  Active <span>{buckets.listedCol.length}</span>
+                </Tabs.Trigger>
+              </Tabs.List>
+
+              <Tabs.Content value="new" className="tr-mtab-pane">
+                <TrenchColumn
+                  title="New Creations"
+                  subtitle="stage: new + launched"
+                  tone="blue"
+                  icon={<Sparkles size={14} />}
+                  rows={buckets.newCol}
+                  config={colNewCfg}
+                  onChangeConfig={(p) => setColNewCfg((c) => ({ ...c, ...p }))}
+                  onInspect={setSelected}
+                  showFreeToggle
+                  sortOptions={[
+                    { id: "newest", label: "Newest" },
+                    { id: "tao", label: "Payout" },
+                    { id: "free", label: "Free slots" },
+                  ]}
+                />
+              </Tabs.Content>
+
+              <Tabs.Content value="completing" className="tr-mtab-pane">
+                <TrenchColumn
+                  title="Open & Completing"
+                  subtitle="enterable · bonding fill"
+                  tone="green"
+                  icon={<Clock size={14} />}
+                  rows={buckets.openCol}
+                  config={colOpenCfg}
+                  onChangeConfig={(p) => setColOpenCfg((c) => ({ ...c, ...p }))}
+                  onInspect={setSelected}
+                  sortOptions={[
+                    { id: "tao", label: "Payout" },
+                    { id: "free", label: "Free slots" },
+                    { id: "paid", label: "Paid UIDs" },
+                  ]}
+                />
+              </Tabs.Content>
+
+              <Tabs.Content value="listed" className="tr-mtab-pane">
+                <TrenchColumn
+                  title="Migrated / Active"
+                  subtitle="full slots · live competition"
+                  tone="orange"
+                  icon={<Flame size={14} />}
+                  rows={buckets.listedCol}
+                  config={colListedCfg}
+                  onChangeConfig={(p) =>
+                    setColListedCfg((c) => ({ ...c, ...p }))
+                  }
+                  onInspect={setSelected}
+                  showWideToggle
+                  sortOptions={[
+                    { id: "tao", label: "Payout" },
+                    { id: "paid", label: "Paid UIDs" },
+                    { id: "top1", label: "Low Top-1" },
+                  ]}
+                />
+              </Tabs.Content>
+            </Tabs.Root>
+          </div>
+        </>
+      ) : null}
+
+      {/* ── VIEW 2: Full 130-Subnet @tanstack/react-table Screener ─────────── */}
+      {view === "screener" ? (
+        <div className="tr-screener-pane">
+          <div className="tr-facet-bar">
+            {(
+              [
+                { id: "all", label: "All", cnt: searchMatched.length },
+                {
+                  id: "enterable",
+                  label: "Enterable",
+                  cnt: searchMatched.filter((r) => r.enterable).length,
+                },
+                {
+                  id: "wide",
+                  label: "20+ paid",
+                  cnt: searchMatched.filter(
+                    (r) => bandOf(r.paid_miners) === "wide",
+                  ).length,
+                },
+                {
+                  id: "narrow",
+                  label: "6–19 paid",
+                  cnt: searchMatched.filter(
+                    (r) => bandOf(r.paid_miners) === "narrow",
+                  ).length,
+                },
+                {
+                  id: "held",
+                  label: "Held (1 UID)",
+                  cnt: buckets.heldPool.length,
+                },
+                {
+                  id: "void",
+                  label: "Void (0 paid)",
+                  cnt: buckets.voidPool.length,
+                },
+                {
+                  id: "norepo",
+                  label: "No Repo",
+                  cnt: searchMatched.filter(
+                    (r) => !safeExternalUrl(r.github_repo),
+                  ).length,
+                },
+              ] as { id: TableFacet; label: string; cnt: number }[]
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className="tr-facet-pill"
+                data-active={tableFacet === f.id}
+                onClick={() => setTableFacet(f.id)}
+              >
+                <span>{f.label}</span>
+                <b>{f.cnt}</b>
+              </button>
+            ))}
+
+            <span className="tr-facet-sum">
+              Showing <b>{tableRows.length}</b> ·{" "}
+              <b>
+                {tableRows
+                  .reduce((s, r) => s + (r.miner_tao ?? 0), 0)
+                  .toFixed(2)}{" "}
+                τ
+              </b>
+            </span>
+          </div>
+
+          <ScreenerTable
+            rows={tableRows}
+            maxTao={stats.maxTao}
+            onSelect={setSelected}
+          />
+        </div>
+      ) : null}
+
+      {/* ── VIEW 3: Risk Pool (Held 1-UID Monopoly + Void 0-Miner Payout) ─── */}
+      {view === "risk" ? (
+        <div className="tr-risk-grid">
+          <section className="tr-col tr-col-red">
+            <header className="tr-col-head">
+              <div className="tr-col-title-wrap">
+                <span className="tr-col-ic tr-col-ic-red">
+                  <ShieldAlert size={14} />
+                </span>
+                <div>
+                  <div className="tr-col-title-row">
+                    <h2 className="tr-col-title">Held · Single-UID Capture</h2>
+                    <span className="tr-col-count">{buckets.heldPool.length}</span>
+                  </div>
+                  <p className="tr-col-sub">
+                    100% of miner emission to 1 UID ·{" "}
+                    <b>
+                      {buckets.heldPool
+                        .reduce((s, r) => s + (r.miner_tao ?? 0), 0)
+                        .toFixed(2)}{" "}
+                      τ
+                    </b>
+                    /ep
+                  </p>
+                </div>
+              </div>
+            </header>
+            <div className="tr-col-feed">
+              {sortRows(buckets.heldPool, "tao").map((r) => (
+                <TrenchCard key={r.netuid} row={r} onInspect={setSelected} />
+              ))}
+            </div>
+          </section>
+
+          <section className="tr-col tr-col-amber">
+            <header className="tr-col-head">
+              <div className="tr-col-title-wrap">
+                <span className="tr-col-ic tr-col-ic-amber">
+                  <AlertTriangle size={14} />
+                </span>
+                <div>
+                  <div className="tr-col-title-row">
+                    <h2 className="tr-col-title">Void · Zero Miners Paid</h2>
+                    <span className="tr-col-count">{buckets.voidPool.length}</span>
+                  </div>
+                  <p className="tr-col-sub">
+                    Validators emit, 0 miner UIDs paid ·{" "}
+                    <b>
+                      {buckets.voidPool
+                        .reduce((s, r) => s + (r.miner_tao ?? 0), 0)
+                        .toFixed(2)}{" "}
+                      τ
+                    </b>
+                    /ep
+                  </p>
+                </div>
+              </div>
+            </header>
+            <div className="tr-col-feed">
+              {sortRows(buckets.voidPool, "tao").map((r) => (
+                <TrenchCard key={r.netuid} row={r} onInspect={setSelected} />
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : null}
+
+      {/* Right-hand Radix Sheet Institutional Inspector Drawer */}
+      <SubnetDrawer row={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

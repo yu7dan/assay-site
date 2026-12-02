@@ -1,564 +1,377 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
-import { PageHead as PageHeadUI } from "@/components/page-head";
-import { FlipChart } from "@/components/flip-chart";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
-import { HStack } from "@astryxdesign/core/HStack";
-import { VStack } from "@astryxdesign/core/VStack";
-import { Grid } from "@astryxdesign/core/Grid";
-import { List } from "@astryxdesign/core/List";
-import { Item } from "@astryxdesign/core/Item";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-} from "@astryxdesign/core/Table";
-import { Badge } from "@astryxdesign/core/Badge";
-import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
-import { Banner } from "@astryxdesign/core/Banner";
-import { Section } from "@astryxdesign/core/Section";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Prose } from "@/components/prose";
-import { Band, BandEyebrow, Eyebrow } from "@/components/band";
+import { Band, BandEyebrow } from "@/components/band";
 import { OutputBlock } from "@/components/output-block";
 import { latestReportLinks } from "@/lib/reports";
+import health from "@/lib/data/health-2026-12-02.json";
+import type { SubnetRow } from "../types";
+import {
+  SupplyCharts,
+  type BucketPoint,
+  type HistoryPoint,
+  type ReversalSeries,
+  type ScatterPoint,
+} from "./supply-charts";
 
 export const metadata: Metadata = {
-  title: "Data — subnet supply structure",
+  title: "Supply structure — 130 Bittensor subnets",
   description:
-    "assay scan, rate and history: what a subnet's supply structure looks like, how concentrated it is, and whether it is widening or narrowing over time. Structural only — not a price signal.",
+    "Full 130-subnet payout breadth, Top-1 concentration vs. TAO emission scatter, and historical trend reversals (SN2, SN28) from live Finney chain observations.",
 };
 
-export default function DataPage() {
+export const dynamic = "force-static";
+
+const SUBNETS = (health.subnets as SubnetRow[]) ?? [];
+const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
+const AS_OF = (health.as_of_scan as string) ?? "2026-12-02";
+
+function buildBuckets(rows: SubnetRow[]): BucketPoint[] {
+  const defs: { label: string; color: string; match: (p: number) => boolean }[] = [
+    { label: "0 paid", color: "#64748b", match: (p) => p === 0 },
+    { label: "1 paid", color: "#ef4444", match: (p) => p === 1 },
+    { label: "2–5", color: "#f97316", match: (p) => p >= 2 && p <= 5 },
+    { label: "6–19", color: "#f59e0b", match: (p) => p >= 6 && p <= 19 },
+    { label: "20–99", color: "#10b981", match: (p) => p >= 20 && p <= 99 },
+    { label: "100+", color: "#38bdf8", match: (p) => p >= 100 },
+  ];
+  return defs.map((d) => {
+    const matched = rows.filter((r) => d.match(r.paid_miners ?? 0));
+    return {
+      bucket: d.label,
+      count: matched.length,
+      tao: Number(
+        matched.reduce((s, r) => s + (r.miner_tao ?? 0), 0).toFixed(2),
+      ),
+      color: d.color,
+    };
+  });
+}
+
+function buildScatter(rows: SubnetRow[]): ScatterPoint[] {
+  return rows
+    .filter((r) => (r.paid_miners ?? 0) >= 1 && (r.miner_tao ?? 0) > 0)
+    .map((r) => {
+      const paid = r.paid_miners ?? 0;
+      const tier = paid >= 20 ? "wide" : paid >= 6 ? "narrow" : "held";
+      return {
+        netuid: r.netuid,
+        name: r.name,
+        stage: r.stage,
+        paid,
+        top1Pct: Number((((r.top1_share ?? 0) * 100)).toFixed(1)),
+        tao: Number((r.miner_tao ?? 0).toFixed(2)),
+        tier,
+      };
+    });
+}
+
+function parseSeriesCsv(): { totalReads: number; trackedSubnets: number; reversals: ReversalSeries[] } {
+  const csvPath = join(process.cwd(), "reports", "series-2026-12-02.csv");
+  let text = "";
+  try {
+    text = readFileSync(csvPath, "utf8");
+  } catch {
+    return { totalReads: 0, trackedSubnets: 0, reversals: [] };
+  }
+
+  const lines = text.trim().split("\n").slice(1);
+  const bySn = new Map<number, { name: string; points: HistoryPoint[] }>();
+
+  for (const line of lines) {
+    const cols = line.split(",");
+    if (cols.length < 14) continue;
+    const netuid = Number(cols[0]);
+    if (!Number.isFinite(netuid)) continue;
+    const ts = cols[1];
+    const block = Number(cols[2]);
+    const name = cols[3];
+    const paid = Number(cols[6]);
+    const gini = Number(cols[8]);
+    const top1Raw = Number(cols[9]);
+    const pass = cols[13];
+
+    if (!bySn.has(netuid)) bySn.set(netuid, { name, points: [] });
+    bySn.get(netuid)!.points.push({
+      pass,
+      label: ts.replace("2026-", "").replace("T", " ").replace("Z", ""),
+      block: Number.isFinite(block) ? block : 0,
+      paid: Number.isFinite(paid) ? paid : 0,
+      top1Pct: paid >= 2 && Number.isFinite(top1Raw) ? Number((top1Raw * 100).toFixed(1)) : null,
+      gini: Number.isFinite(gini) ? gini : 0,
+    });
+  }
+
+  const featured: { netuid: number; headline: string; note: string }[] = [
+    {
+      netuid: 2,
+      headline: "SN2 DaniLabs — narrowed (3→2), flipped wide (→10), then went zero",
+      note: "Pass 2–5 looked like steady capture (3→2 paid, top-1 rose 33.6%→50.5%). Pass 6 reversed completely to 10 paid miners (12.4% top-1), and pass 7 dropped to 0 paid. Every single intermediate read was accurate at its block.",
+    },
+    {
+      netuid: 28,
+      headline: "SN28 SayGM — mid-window concentration spike reversed to 7.3%",
+      note: "Top-1 share spiked from 10.4% to 45.4% on pass 4 while paid miners fell to 114, then unwound across passes 5–7 to 127 paid miners at 7.3% top-1 share.",
+    },
+    {
+      netuid: 1,
+      headline: "SN1 Apex — thin 2–3 miner set decompressing from 70.1% to 40.1%",
+      note: "Across 245 registered slots only 2–3 miners earned per epoch, yet adding a third paid UID cut the dominant miner's share by 30 percentage points.",
+    },
+    {
+      netuid: 14,
+      headline: "SN14 Cacheon — why MIN_PAID_FOR_SHARE = 2 exists",
+      note: "Paid miners oscillated 0 · 2 · 1 · 3 · 2 · 3. At 0 and 1 paid miners, top-1 share is arithmetic (0% or 100%), not a market measurement, so those points are deliberately broken rather than interpolated.",
+    },
+  ];
+
+  const reversals: ReversalSeries[] = [];
+  for (const f of featured) {
+    const entry = bySn.get(f.netuid);
+    if (entry && entry.points.length > 0) {
+      reversals.push({
+        netuid: f.netuid,
+        name: entry.name,
+        headline: f.headline,
+        note: f.note,
+        points: entry.points,
+      });
+    }
+  }
+
+  return {
+    totalReads: lines.length,
+    trackedSubnets: bySn.size,
+    reversals,
+  };
+}
+
+const ARCHETYPE_IDS = [19, 51, 28, 4, 120, 82, 110];
+
+const ARCHETYPE_NOTES: Record<number, { label: string; tone: "green" | "amber" | "red" | "blue" }> = {
+  19: { label: "top payout · broad", tone: "green" },
+  51: { label: "high alpha · competitive", tone: "green" },
+  28: { label: "wide · reversed down", tone: "green" },
+  4: { label: "thin supply · 2 paid", tone: "red" },
+  120: { label: "1-UID monopoly", tone: "red" },
+  82: { label: "98.8% full · 1 slot left", tone: "amber" },
+  110: { label: "void · 0 miners paid", tone: "red" },
+};
+
+export default function SupplyPage() {
+  const buckets = buildBuckets(SUBNETS);
+  const scatter = buildScatter(SUBNETS);
+  const { totalReads, trackedSubnets, reversals } = parseSeriesCsv();
+  const reportLinks = latestReportLinks();
+
+  const paidVals = SUBNETS.map((r) => r.paid_miners ?? 0).sort((a, b) => a - b);
+  const medianPaid = paidVals[Math.floor(paidVals.length / 2)] ?? 0;
+  const zeroPaid = SUBNETS.filter((r) => (r.paid_miners ?? 0) === 0).length;
+  const wideCount = SUBNETS.filter((r) => (r.paid_miners ?? 0) >= 20).length;
+
+  const archetypes = ARCHETYPE_IDS.map((id) =>
+    SUBNETS.find((s) => s.netuid === id),
+  ).filter((s): s is SubnetRow => Boolean(s));
+
   return (
     <>
       <SiteNav current="/subnets/supply" />
       <main>
-        <PageHeadBlock />
-        <WhatAScanReads />
-        <Snapshot />
-        <Direction />
-        <Rating />
-        <NotARecommendation />
-        <Commands />
+        <Band gap={5} measure={1240}>
+          {/* Header with corrected breadcrumb: Subnets / Supply structure */}
+          <header className="wb-head">
+            <nav className="page-crumb" aria-label="Breadcrumb">
+              <Link href="/">as2ay</Link>
+              <span aria-hidden>/</span>
+              <Link href="/subnets">Subnets</Link>
+              <span aria-hidden>/</span>
+              <span aria-current="page">Supply structure</span>
+            </nav>
+
+            <div className="wb-head-row">
+              <div>
+                <p className="wb-kicker">
+                  assay scan · assay history · {SUBNETS.length}/130 subnets · {AS_OF}
+                </p>
+                <h1 className="wb-title">
+                  What Bittensor&apos;s miner supply actually looks like.
+                </h1>
+                <p className="wb-sub">
+                  Full on-chain cross-section of all {SUBNETS.length} subnets
+                  plus {totalReads} time-series reads across {trackedSubnets}{" "}
+                  tracked subnets. Structural observations only — never a price
+                  signal or yield forecast.
+                </p>
+              </div>
+              <div className="wb-head-links">
+                <Link href="/subnets" className="tr-head-cta">
+                  <span>Open Subnet Trenches</span>
+                  <ArrowRight size={14} />
+                </Link>
+                {reportLinks.map((rl) => (
+                  <Link key={rl.href} href={rl.href} className="wb-pill-link">
+                    <span>{rl.label}</span>
+                    <ExternalLink size={12} />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          {/* Top 4 Quantitative KPIs from 2026-12-02 130-subnet read */}
+          <div className="sup-kpi-row">
+            <div className="sup-kpi">
+              <span className="sup-kpi-label">Network miner payout</span>
+              <strong className="sup-kpi-val">{TOTAL_TAO.toFixed(2)} τ</strong>
+              <span className="sup-kpi-sub">across {SUBNETS.length} subnets (0 unread)</span>
+            </div>
+            <div className="sup-kpi">
+              <span className="sup-kpi-label">Median paid miners</span>
+              <strong className="sup-kpi-val">{medianPaid}</strong>
+              <span className="sup-kpi-sub">half the network pays ≤ {medianPaid} UIDs</span>
+            </div>
+            <div className="sup-kpi">
+              <span className="sup-kpi-label">Broad supply (20+ paid)</span>
+              <strong className="sup-kpi-val tone-green">{wideCount} / {SUBNETS.length}</strong>
+              <span className="sup-kpi-sub">competitive multi-miner markets</span>
+            </div>
+            <div className="sup-kpi">
+              <span className="sup-kpi-label">Zero miners paid</span>
+              <strong className="sup-kpi-val tone-red">{zeroPaid} / {SUBNETS.length}</strong>
+              <span className="sup-kpi-sub">validators emit, 0 miner UIDs paid</span>
+            </div>
+          </div>
+
+          {/* Interactive Recharts Financial Chart Deck */}
+          <SupplyCharts
+            buckets={buckets}
+            scatter={scatter}
+            reversals={reversals}
+          />
+        </Band>
+
+        {/* Archetype Breakdown Table (Real 2026-12-02 rows linking to /subnets?sn=X) */}
+        <Band divided gap={5} measure={1240}>
+          <div className="wb-section-head">
+            <BandEyebrow>seven archetypes from the {AS_OF} full scan</BandEyebrow>
+            <h2 className="wb-h2">
+              Same emission dashboard, completely different supply reality.
+            </h2>
+          </div>
+
+          <div className="sc-wrap">
+            <div className="sc-scroll">
+              <table className="sc-table">
+                <thead>
+                  <tr>
+                    <th>Subnet</th>
+                    <th>Archetype</th>
+                    <th>Payout / Ep</th>
+                    <th>Paid Miners</th>
+                    <th>Slots</th>
+                    <th>Top-1 Share</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {archetypes.map((r) => {
+                    const meta = ARCHETYPE_NOTES[r.netuid];
+                    return (
+                      <tr key={r.netuid} className="sc-row">
+                        <td>
+                          <div className="sc-sn">
+                            <span className="sc-sn-id">SN{r.netuid}</span>
+                            <span className="sc-sn-name">{r.name}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className={`wb-tag wb-tag-${meta.tone}`}>
+                            {meta.label}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="sc-tao-val">
+                            {(r.miner_tao ?? 0).toFixed(2)} τ
+                          </span>
+                        </td>
+                        <td>
+                          <span className="sc-num">{r.paid_miners ?? 0}</span>
+                        </td>
+                        <td>
+                          <span className="sc-dim">
+                            {r.registered}/{r.max_slots}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="sc-num">
+                            {(r.paid_miners ?? 0) >= 2 && r.top1_share !== null
+                              ? `${(r.top1_share * 100).toFixed(1)}%`
+                              : (r.paid_miners ?? 0) === 1
+                                ? "100%"
+                                : "—"}
+                          </span>
+                        </td>
+                        <td>
+                          <Link
+                            href={`/subnets?sn=${r.netuid}`}
+                            className="wb-inline-link"
+                          >
+                            Open drawer →
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Band>
+
+        {/* Methodology & Hard Boundaries */}
+        <Band divided variant="muted" gap={5} measure={1240}>
+          <div className="sup-method-grid">
+            <div className="sup-card">
+              <span className="sup-card-kicker">METHODOLOGY · GINI* VS GINI_ALL</span>
+              <h3 className="sup-card-title">Why we ignore registered-slot Gini</h3>
+              <p className="sup-method-p">
+                Across Bittensor, <code>gini_all</code> (every registered UID)
+                hovers between <code>0.94</code> and <code>0.99</code> on nearly
+                every subnet because hundreds of slots sit idle or hold
+                validator permits. <code>gini*</code> restricts the denominator
+                to UIDs with <code>incentive &gt; 0</code> — separating healthy
+                markets (SN22, SN5) from single-UID captures (SN120, SN15).
+              </p>
+              <p className="sup-method-p">
+                In <code>assay rate</code>, catastrophic dimensions impose hard
+                ceilings instead of getting averaged away: a subnet with 1–5
+                paid miners or ≥90% Top-1 share can never be labelled “broad
+                supply”, regardless of other sub-scores.
+              </p>
+            </div>
+
+            <div className="sup-card">
+              <span className="sup-card-kicker">REPRODUCE LOCALLY</span>
+              <h3 className="sup-card-title">Zero custody, read-only chain pulls</h3>
+              <OutputBlock
+                title="assay scan + history"
+                code={`$ assay scan --top 131
+  130 / 130 subnets read · 0 unread · 200.65 TAO/epoch
+
+$ assay history --netuid 28
+  6 observations · blocks 9,611,792 → 9,628,937
+  paid miners   120 → 127   (widening)
+  top-1 share   22.7% → 7.3%  (peaked 45.4% mid-window)`}
+              />
+            </div>
+          </div>
+        </Band>
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-/* ------------------------------------------------------------------ head --- */
-
-function PageHeadBlock() {
-  return (
-    <Section paddingInline={6} paddingBlock={8} dividers={["bottom"]}>
-      <VStack className="mx-auto w-full max-w-5xl">
-        <PageHeadUI
-          crumb="Data"
-          kicker="assay scan · assay rate · assay history"
-          title="What a subnet's supply looks like."
-          lede={
-            <>
-              <p>
-                A subnet&apos;s incentive mechanism decides not only who gets paid but how
-                many miners there are to pay. These three commands read that shape off the
-                chain and write it down.
-              </p>
-              <p>
-                How many miners earn anything, how much of the reward the largest one
-                takes, and whether that is changing. Structural only — no forecast, and
-                nothing here is a price signal.
-              </p>
-            </>
-          }
-          links={[
-            { label: "assay scan", href: "/docs/cli" },
-            { label: "assay rate", href: "/docs/cli" },
-            { label: "assay history", href: "/docs/cli" },
-            ...latestReportLinks({ network: true, structure: false, series: false }),
-          ]}
-        />
-      </VStack>
-    </Section>
-  );
-}
-
-/* --------------------------------------------------------------- measures -- */
-
-function WhatAScanReads() {
-  return (
-    <Band divided>
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={460}>
-          <BandEyebrow>What it measures</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Supply, not participation.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            The first version of the scan measured participation, which is structural on
-            this network: almost every subnet has hundreds of registered UIDs, so every
-            subnet scored the same and the metric was decorative. It now measures supply —
-            who is actually being paid, and how unevenly.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            Five shapes fall out of one sample: validators-only subnets, thin supply, one
-            dominant miner, a long tail, and healthy distribution. Four of those five look
-            identical on any dashboard that reports emission totals.
-          </Text>
-        </VStack>
-
-        <VStack gap={4}>
-          <List hasDividers>
-            <Item
-              label={<Text type="code">paid miners</Text>}
-              description="UIDs with non-zero incentive this epoch. The denominator for everything else."
-            />
-            <Item
-              label={<Text type="code">top-1 share</Text>}
-              description="What fraction of the paid set the largest single miner takes."
-            />
-            <Item
-              label={<Text type="code">gini*</Text>}
-              description="Concentration among miners that actually earned. The signal."
-            />
-            <Item
-              label={<Text type="code">gini_all</Text>}
-              description="Across every registered UID. 0.94–0.99 on every subnet, because most slots never run a miner."
-            />
-            <Item
-              label={<Text type="code">labelled shape</Text>}
-              description="validators-only · thin supply · concentrated · long tail · healthy"
-            />
-          </List>
-          <Banner
-            status="warning"
-            title="gini_all was quietly a constant"
-            description="Ranking on it produced four identical verdicts from four different subnets. It is reported, not used."
-          />
-        </VStack>
-      </Grid>
-    </Band>
-  );
-}
-
-/* -------------------------------------------------------------- snapshot --- */
-
-const rows = [
-  { netuid: "15", subnet: "ORO", paid: "70", top1: "94.9%", gini: "0.950", shape: "concentrated" as const },
-  { netuid: "6", subnet: "Numinous", paid: "163", top1: "7.6%", gini: "0.895", shape: "long tail" as const },
-  { netuid: "4", subnet: "Targon", paid: "2", top1: "71.5%", gini: "0.215", shape: "thin supply" as const },
-  { netuid: "24", subnet: "ms.computer", paid: "958", top1: "0.8%", gini: "0.598", shape: "broad, uneven" as const },
-  { netuid: "5", subnet: "Hone", paid: "239", top1: "0.7%", gini: "0.197", shape: "healthy" as const },
-  { netuid: "22", subnet: "Desearch", paid: "240", top1: "0.8%", gini: "0.092", shape: "healthy" as const },
-];
-
-const shapeVariant = {
-  concentrated: "error",
-  "long tail": "warning",
-  "thin supply": "warning",
-  "broad, uneven": "neutral",
-  healthy: "success",
-} as const;
-
-function Snapshot() {
-  return (
-    <Band divided variant="muted">
-      <VStack gap={4} maxWidth={720}>
-        <BandEyebrow>assay scan --top 24 · 2026-11-28</BandEyebrow>
-        <Heading level={2} type="display-2" textWrap="balance">
-          One sample, five shapes.
-        </Heading>
-        <Text type="body" color="secondary" display="block">
-          Six of the twenty-four, chosen because each one breaks a different assumption.
-          The full table is in the documentation.
-        </Text>
-      </VStack>
-
-      <div className="table-scroll">
-<Table density="compact" dividers="rows" textOverflow="wrap">
-        <TableHeader>
-          <TableRow>
-            <TableHeaderCell>Netuid</TableHeaderCell>
-            <TableHeaderCell>Subnet</TableHeaderCell>
-            <TableHeaderCell>Paid miners</TableHeaderCell>
-            <TableHeaderCell>Top-1 share</TableHeaderCell>
-            <TableHeaderCell>gini*</TableHeaderCell>
-            <TableHeaderCell>Shape</TableHeaderCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.netuid}>
-              <TableCell>
-                <Text type="code" hasTabularNumbers>
-                  {r.netuid}
-                </Text>
-              </TableCell>
-              <TableCell>{r.subnet}</TableCell>
-              <TableCell>
-                <Text type="code" hasTabularNumbers>
-                  {r.paid}
-                </Text>
-              </TableCell>
-              <TableCell>
-                <Text type="code" hasTabularNumbers>
-                  {r.top1}
-                </Text>
-              </TableCell>
-              <TableCell>
-                <Text type="code" hasTabularNumbers>
-                  {r.gini}
-                </Text>
-              </TableCell>
-              <TableCell>
-                <Badge variant={shapeVariant[r.shape]} label={r.shape} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-</div>
-
-      <Grid columns={{ minWidth: 220 }} gap={5}>
-        {[
-          { value: "7 / 24", label: "pay validators only — every miner UID at zero incentive" },
-          { value: "6 / 24", label: "have thin supply, under five paid miners" },
-          { value: "3", label: "median paid miner count" },
-          { value: "0.219", label: "median gini* among the paid sets" },
-        ].map((s) => (
-          <VStack gap={1} key={s.label}>
-            <span className="font-mono text-3xl leading-none text-primary">{s.value}</span>
-            <Text type="supporting" color="secondary" display="block">
-              {s.label}
-            </Text>
-          </VStack>
-        ))}
-      </Grid>
-
-      <Banner
-        status="info"
-        title="A zero is a per-epoch fact, not a verdict"
-        description="Seven of the twenty-four paid validators and no miner at all. The subnet is still emitting — it simply has no miner supply this epoch. That is a different condition from being inactive, which is why it needed its own label rather than a zero in a column."
-      />
-    </Band>
-  );
-}
-
-/* ------------------------------------------------------------- direction --- */
-
-/* Real output, not a sketch: the five observations netuid 2 has in the store
- * behind /reports/series-2026-12-01.csv. The block before this one showed four
- * observations / 1.5 days / 3 → 2 / narrowing, which is what the store said
- * when it was written — the next pass flipped it. The block before THAT showed
- * netuid 64 over 21.0 days with 18 -> 11 miners, which no observation in the
- * store produces; a page that invents its own demo is the exact failure this
- * project is about. */
-const historyOutput = `  assay history · netuid 2  DaniLabs
-  ────────────────────────────────────────────────────────────────
-  5 observations over 2.0 days
-
-  paid miners                3 → 10    ↑  +7
-  top-1 share            33.6% → 12.4% ↓  -21.1%
-  gini* (paid set)       0.004 → 0.092 ↑  +0.089
-
-  paid set turnover      2 kept, 8 new
-  ────────────────────────────────────────────────────────────────
-  supply base widening`;
-
-function Direction() {
-  return (
-    <Band divided>
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={520}>
-          <BandEyebrow>assay history</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            A snapshot answers what. Only history answers which way.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            A scan can tell you what supply looks like today. It cannot tell you that the
-            paid set of netuid 2 went from three miners to two while the largest supplier&rsquo;s
-            share rose from 33.6% to 50.3% — and that difference is the whole difference
-            between a subnet having a bad week and a subnet losing its supply base.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            One recording pass later it reads the other way — three paid miners to ten,
-            the top share down from 33.6% to 12.4% — and both are what the store said at
-            the time. The chart below is that subnet&rsquo;s five reads.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            Storage is one append-only JSONL file per subnet. No database, no service,
-            tail-able and greppable.
-          </Text>
-          <Banner
-            status="warning"
-            title="A trend needs three observations"
-            description="Below three, the report says so instead of drawing a line. Two points describe a straight line between two points, not a direction."
-          />
-        </VStack>
-
-        <VStack gap={5}>
-          <OutputBlock code={historyOutput} title="assay history --netuid 2" />
-          <VStack gap={2}>
-            <Text type="label" display="block">
-              Recording an observation
-            </Text>
-            <OutputBlock code={`$ assay history --record --top 24`} />
-            <Text type="supporting" color="secondary" display="block">
-              Run it on a schedule. The value of this command is wall-clock time, and every
-              day not recorded is a day that cannot be recovered.
-            </Text>
-          </VStack>
-        </VStack>
-      </Grid>
-
-      <div className="flip-wrap">
-        <FlipChart
-          maxPaid={10}
-          title="Three miners became two, then ten. The middle reading was correct when it was made."
-          reads={[
-            { block: 9611776, paid: 3, share: 0.336, looksLike: "narrowing" },
-            { block: 9615457, paid: 3, share: 0.338, looksLike: "narrowing" },
-            { block: 9619118, paid: 2, share: 0.505, looksLike: "narrowing on both measures" },
-            { block: 9622721, paid: 2, share: 0.503, looksLike: "narrowing on both measures" },
-            { block: 9626323, paid: 10, share: 0.124, looksLike: "widening" },
-          ]}
-        />
-      </div>
-    </Band>
-  );
-}
-
-/* ---------------------------------------------------------------- rating --- */
-
-const components = [
-  { name: "Independent suppliers", weight: "32%", score: "0.79", evidence: "33 miners paid" },
-  { name: "Evenness of the paid set", weight: "26%", score: "0.10", evidence: "paid-set gini 0.897" },
-  { name: "Largest single supplier", weight: "24%", score: "0.04", evidence: "top miner 89.7% — dominant" },
-  { name: "Share of registered miners earning", weight: "10%", score: "0.67", evidence: "20.0% of registered earn" },
-];
-
-const ratingBugs = [
-  {
-    subnet: "42 · CADmind",
-    looked: "5 paid miners, gini* 0.000",
-    scored: "77.1, “broad supply”",
-    why: "A sqrt curve against 8 saturated at single digits, so five miners splitting evenly read as a market.",
-  },
-  {
-    subnet: "2 · DaniLabs",
-    looked: "nobody paid",
-    scored: "the same as 3 paid miners",
-    why: "One ceiling covered 0 and 3 miners alike.",
-  },
-  {
-    subnet: "18 · Zeus",
-    looked: "top miner holds 90%",
-    scored: "46.4",
-    why: "Three mediocre components averaged the capture away.",
-  },
-  {
-    subnet: "8 · Vanta",
-    looked: "18 miners",
-    scored: "labelled “broad supply”",
-    why: "The grade threshold sat below the supplier ceiling, so the label was reachable.",
-  },
-];
-
-function Rating() {
-  return (
-    <Band divided variant="muted">
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={520}>
-          <BandEyebrow>assay rate</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            A score that cannot average a catastrophe away.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            The first version was a plain weighted average, and running it against sixteen
-            live subnets produced four indefensible answers. The fix was not to retune
-            weights. It was to stop letting one catastrophic dimension average its way out:
-            supplier count and top-1 share impose hard ceilings on the composite, and grade
-            thresholds are aligned with those ceilings so a label can never describe a set
-            the ceiling forbids.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            The score is never shown alone. Every component ships with its weight, sub-score
-            and evidence, so a reader can disagree with the number on the evidence instead of
-            trusting it.
-          </Text>
-        </VStack>
-
-        <VStack gap={5}>
-          <OutputBlock
-            code={`  assay rate · netuid 18  Zeus
-  structural   48.7 / 100   concentrated
-  one operator supplies most of the commodity`}
-          />
-          <div className="table-scroll">
-<Table density="compact" dividers="rows">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>Component</TableHeaderCell>
-                <TableHeaderCell>Weight</TableHeaderCell>
-                <TableHeaderCell>Score</TableHeaderCell>
-                <TableHeaderCell>Evidence</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {components.map((c) => (
-                <TableRow key={c.name}>
-                  <TableCell>{c.name}</TableCell>
-                  <TableCell>
-                    <Text type="code" hasTabularNumbers>
-                      {c.weight}
-                    </Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text type="code" hasTabularNumbers>
-                      {c.score}
-                    </Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text type="supporting" color="secondary">
-                      {c.evidence}
-                    </Text>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-</div>
-        </VStack>
-      </Grid>
-
-      <Divider />
-
-      <VStack gap={4}>
-        <Text type="label" display="block">
-          The four times the score was wrong
-        </Text>
-        <Grid columns={2} gap={5}>
-          {ratingBugs.map((b) => (
-            <VStack gap={1} key={b.subnet}>
-              <HStack gap={2} vAlign="center" wrap="wrap">
-                <Text type="code">{b.subnet}</Text>
-                <Badge variant="error" label={b.scored} />
-              </HStack>
-              <Text type="supporting" color="secondary" display="block">
-                {b.looked} → {b.why}
-              </Text>
-            </VStack>
-          ))}
-        </Grid>
-      </VStack>
-    </Band>
-  );
-}
-
-/* -------------------------------------------------------- not a rating ----- */
-
-function NotARecommendation() {
-  return (
-    <Band divided>
-      <Grid columns={{ minWidth: 420 }} gap={8}>
-        <VStack gap={4} maxWidth={520}>
-          <BandEyebrow>What this is not</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Structure is not value.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            The score describes how a subnet distributes its reward. It does not say whether
-            the commodity is worth anything, and it cannot see the future.
-          </Text>
-          <Text type="body" color="secondary" display="block">
-            A subnet can distribute its reward perfectly and produce something nobody wants.
-            A subnet whose commodity comes from two hotkeys has a supply problem no
-            incentive design fixes — and no emission total will show it.
-          </Text>
-        </VStack>
-
-        <VStack gap={3}>
-          <List hasDividers>
-            <Item
-              marker={<StatusDot variant="error" label="not this" />}
-              label="Not a price signal"
-              description="Nothing here reads, models or predicts a token price."
-            />
-            <Item
-              marker={<StatusDot variant="error" label="not this" />}
-              label="Not an investment rating"
-              description="A widening supply base is not a reason to hold anything, and a narrowing one is not proof of a broken mechanism."
-            />
-            <Item
-              marker={<StatusDot variant="error" label="not this" />}
-              label="Not an accusation"
-              description="A zero incentive is a per-epoch fact. Nothing here attributes intent to an operator."
-            />
-            <Item
-              marker={<StatusDot variant="success" label="this" />}
-              label="An observation about structure"
-              description="Which subnets are worth investigating, and whether the shape is changing."
-            />
-          </List>
-        </VStack>
-      </Grid>
-    </Band>
-  );
-}
-
-/* -------------------------------------------------------------- commands --- */
-
-function Commands() {
-  return (
-    <Band divided variant="muted">
-      <Grid columns={{ minWidth: 380 }} gap={8}>
-        <VStack gap={4} maxWidth={460}>
-          <BandEyebrow>The three commands</BandEyebrow>
-          <Heading level={2} type="display-2" textWrap="balance">
-            Scan to find, rate to score, history to see the direction.
-          </Heading>
-          <Text type="body" color="secondary" display="block">
-            All three read the chain. None of them needs a subnet owner&apos;s cooperation,
-            and none of them writes to it.
-          </Text>
-          <HStack gap={3} wrap="wrap">
-            <Button label="Command reference" href="/docs/cli" variant="primary" size="sm" />
-            <Button label="Rating details" href="/docs/rate" variant="secondary" size="sm" />
-            <Button label="History details" href="/docs/history" variant="secondary" size="sm" />
-          </HStack>
-        </VStack>
-
-        <VStack gap={3}>
-          <OutputBlock
-            code={`$ assay scan --top 24
-
-  assay scan · 24 subnets · 2026-11-28
-  netuid  name         paid  top-1   gini*   shape
-  15      ORO            70  94.9%   0.950   concentrated
-  6       Numinous      163   7.6%   0.895   long tail
-  4       Targon          2  71.5%   0.215   thin supply
-  24      ms.computer   958   0.8%   0.598   broad, uneven
-  5       Hone          239   0.7%   0.197   healthy
-  22      Desearch      240   0.8%   0.092   healthy
-  …
-
-  7 of 24 pay validators only
-  6 of 24 have fewer than 5 paid miners`}
-            title="assay scan"
-            maxHeight={340}
-          />
-          <Text type="supporting" color="secondary" display="block">
-            Numbers above are the real sample from 2026-11-28; the spacing is trimmed for
-            width. Run the command for the full twenty-four.
-          </Text>
-        </VStack>
-      </Grid>
-    </Band>
   );
 }

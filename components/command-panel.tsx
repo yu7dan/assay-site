@@ -27,7 +27,7 @@ const variants = [
     id: "uvx",
     label: "uvx",
     command: "uvx --from assay-bittensor assay list",
-    note: "Runs without installing anything. Lists the twelve commands.",
+    note: "Runs without installing anything. Prints all seven adversaries and thresholds.",
   },
   {
     id: "run",

@@ -1,43 +1,44 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Boxes, Code2 } from "lucide-react";
+import { ArrowUpRight, Boxes, Check, Code2, Copy } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 import { ASSAY_VERSION } from "@/lib/version";
 
-/**
- * The footer, built to the spec of `Footer 01 Pixa` from the reference's free
- * section library:
- *
- *   "A clean light-gray SaaS footer … a brand column with circular social
- *    buttons, two link columns, a pill newsletter sign-up, and a bottom legal
- *    bar with a language selector."
- *
- * Every one of those parts is here, in that order. The colours are this site's —
- * warm paper, charcoal ink, furnace orange — and the "newsletter pill" is an
- * install command instead, because a reader of this page wants the command more
- * than they want a mailing list.
- *
- * The enormous pixel wordmark that used to sit here is gone: at 104px it read as
- * a wall, and a footer's job is to close the page, not to shout at it.
- */
 const PRODUCT = [
-  { label: "Data — scan, rate, history", href: "/subnets/supply" },
-  { label: "Check — point it at a repo", href: "/tools/check" },
+  { label: "Subnet Trenches — live market", href: "/subnets" },
+  { label: "Supply structure — 130 subnets", href: "/subnets/supply" },
+  { label: "Check — adversarial workbench", href: "/tools/check" },
   { label: "Reports — dated measurements", href: "/reports" },
-  { label: "Documentation", href: "/docs" },
+  { label: "Roadmap", href: "/roadmap" },
 ];
 
 const START = [
   { label: "Quickstart", href: "/docs/quickstart" },
-  { label: "Installation", href: "/docs/installation" },
-  { label: "Command reference", href: "/docs/cli" },
+  { label: "Command reference (13)", href: "/tools/cli" },
+  { label: "GitHub Action", href: "/tools/ci" },
   { label: "Writing an adapter", href: "/docs/writing-an-adapter" },
+  { label: "Documentation", href: "/docs" },
 ];
 
 const PROJECT = [
   { label: "GitHub", href: "https://github.com/yu7dan/assay", external: true },
-  { label: "PyPI", href: "https://pypi.org/project/assay-bittensor/", external: true },
-  { label: "Issues", href: "https://github.com/yu7dan/assay/issues", external: true },
-  { label: "MIT licence", href: "https://github.com/yu7dan/assay/blob/main/LICENSE", external: true },
+  {
+    label: "PyPI",
+    href: "https://pypi.org/project/assay-bittensor/",
+    external: true,
+  },
+  {
+    label: "Issues",
+    href: "https://github.com/yu7dan/assay/issues",
+    external: true,
+  },
+  {
+    label: "MIT licence",
+    href: "https://github.com/yu7dan/assay/blob/main/LICENSE",
+    external: true,
+  },
 ];
 
 function Column({
@@ -54,7 +55,12 @@ function Column({
         {items.map((item) => (
           <li key={item.href}>
             {item.external ? (
-              <a href={item.href} target="_blank" rel="noreferrer" className="hvr-underline-from-left">
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="hvr-underline-from-left"
+              >
                 {item.label}
                 <ArrowUpRight size={11} strokeWidth={2} aria-hidden />
               </a>
@@ -71,18 +77,31 @@ function Column({
 }
 
 export function SiteFooter() {
+  const [copied, setCopied] = useState(false);
+
+  const copyInstall = async () => {
+    try {
+      await navigator.clipboard.writeText("pip install assay-bittensor");
+    } catch {
+      /* fallback */
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
   return (
     <footer className="site-footer">
       <div className="foot-inner">
         <div className="foot-top">
           <div className="foot-brand">
-            <span className="foot-brand-row">
-              <BrandMark size={30} />
+            <Link href="/" className="foot-brand-row" aria-label="as2ay home">
+              <BrandMark size={44} />
               <span className="foot-word">as2ay</span>
-            </span>
+            </Link>
             <p>
-              Adversarial testing for Bittensor subnet incentive mechanisms. Open
-              source, MIT, and explicit about what it has not proven.
+              On-chain Bittensor subnet terminal and adversarial incentive
+              auditor. Open source, MIT, non-custodial, and explicit about what
+              it has not proven.
             </p>
             <div className="foot-social">
               <a
@@ -107,24 +126,37 @@ export function SiteFooter() {
           </div>
 
           <Column title="Product" items={PRODUCT} />
-          <Column title="Start" items={START} />
+          <Column title="Tools & Docs" items={START} />
           <Column title="Project" items={PROJECT} />
         </div>
 
-        {/* The reference's newsletter pill, repurposed: what a reader of this
-            page actually wants is the command, and it is one click to copy from
-            the hero. This line states it without a form. */}
         <div className="foot-install">
           <span className="foot-install-label">Install</span>
           <code className="foot-install-cmd">pip install assay-bittensor</code>
           <span className="foot-install-ver">v{ASSAY_VERSION}</span>
+          <button
+            type="button"
+            className="foot-install-copy"
+            onClick={copyInstall}
+            aria-label={copied ? "Copied" : "Copy install command"}
+          >
+            {copied ? (
+              <>
+                <Check size={12} strokeWidth={2.4} /> Copied
+              </>
+            ) : (
+              <>
+                <Copy size={12} strokeWidth={2} /> Copy
+              </>
+            )}
+          </button>
         </div>
 
         <div className="foot-legal">
           <p>
             © 2026 as2ay · MIT · assay-bittensor {ASSAY_VERSION}
           </p>
-          <p className="foot-legal-right">Structure, not value.</p>
+          <p className="foot-legal-right">Structure, not forecasts.</p>
         </div>
       </div>
     </footer>

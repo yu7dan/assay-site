@@ -115,7 +115,7 @@ export const groups: Group[] = [
               },
               {
                 kind: "p",
-                text: "That output is from a competent first-pass mechanism: honest quality scoring, median of three samples, empty submissions rejected. It handles lazy miners and is not fooled by noise — and still loses five of seven, because copying, Sybil farming and replay are identity problems, not quality problems.",
+                text: "That output is from a competent first-pass mechanism: honest quality scoring, median of three samples, empty submissions rejected. It passes the baseline and lazy miner — and still loses five of seven, because copying, collusion, Sybil farming, replay, and fast noise flood all get through.",
               },
             ],
           },

@@ -1,166 +1,210 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Clock, ShieldOff } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Band, BandEyebrow } from "@/components/band";
-import { PageHead } from "@/components/page-head";
+import { Band } from "@/components/band";
 import { FACT_TESTS, FACT_VERSION } from "@/lib/facts";
 
 export const metadata: Metadata = {
-  title: "Roadmap",
+  title: "Roadmap — Shipped proof, active tests, and hard boundaries",
   description:
-    "What is shipped, what is being built, and what is deliberately not started — with the test each stage has to pass before the next one begins.",
+    "What is shipped with verifiable proof, what is actively being verified, and what as2ay deliberately refuses to build.",
 };
 
 export const dynamic = "force-static";
 
-type Shipped = {
+type ShippedItem = {
   title: string;
   body: string;
-  /** A number a reader could check. Prose that cannot be checked is a promise. */
   proof: string;
+  href: string;
+  cta: string;
 };
 
-const SHIPPED: Shipped[] = [
+const SHIPPED: ShippedItem[] = [
   {
-    title: "A harness that attacks a mechanism seven ways",
-    body: "Seven adversaries — lazy miners, weight copiers, collusion rings, Sybil farms, stale replays, noise floods — plus an honest baseline, so a mechanism that pays everyone is caught as surely as one that fails everyone. Assertions are one-sided: “this attacker must not out-earn honest work”, never “earn exactly Y”.",
-    proof: `v${FACT_VERSION}, ${FACT_TESTS} tests, the suite that gates every release`,
+    title: "7-adversary incentive test harness",
+    body: "Scripted attacks covering lazy miners, weight copying, collusion rings, Sybil farms, stale replays, and noise floods — gated by an honest baseline so vacuous rules cannot pass.",
+    proof: `v${FACT_VERSION} · ${FACT_TESTS} passing tests (Py 3.10–3.13)`,
+    href: "/tools/check",
+    cta: "Open workbench",
   },
   {
-    title: "Finding the rule in a repository it has never seen",
-    body: "Point it at a subnet's code and it walks the repository for the function that maps a response to a number — signature, call sites, return shape — and says “ambiguous” rather than guessing when the top two are close.",
-    proof: "two wrong picks from 0.7.1 are regression fixtures now",
+    title: "130 / 130 full chain scan & GMGN Subnet Trenches",
+    body: "Every active Bittensor subnet read with zero unread rows: miner-half TAO payout, alpha price, paid-miner breadth, slot fill, burn cost, and non-custodial btcli entry.",
+    proof: "200.65 TAO/epoch · 7 enterable · 5,304 free slots",
+    href: "/subnets",
+    cta: "Open Trenches",
   },
   {
-    title: "Reward model checked against the chain",
-    body: "The weights-into-rewards transformation is not assumed. It reproduces on-chain incentive across mainnet subnets, so a verdict sits downstream of a transformation that matches what actually gets paid.",
-    proof: "17 mainnet subnets, median TVD 0.001",
+    title: "On-chain code transparency audit",
+    body: "Directly queries SubtensorModule.Identities across all 130 subnets to expose official repos and flag every subnet that withholds its code on-chain.",
+    proof: "119/130 repos · 118 sites · 11 No-Repo flagged",
+    href: "/subnets",
+    cta: "Inspect No-Repo pool",
   },
   {
-    title: "Every subnet read, every day",
-    body: "One pass over the network: who was paid, how many, how much of the emission the largest miner took, how many slots are free, what registration costs, when the subnet was created. Reported as unread rather than dropped when a read fails.",
-    proof: "130 of 130 subnets, zero unread on the 2026-12-02 pass",
+    title: "Five real subnet rules reproduced from source",
+    body: "Official v11 template, Ranked Harmonic, SN22 DEsearch, SN34 BitMind, and SN44 Score Vision — plus SN22's first direct third-party module tunnel.",
+    proof: "SN44 stale_replay 6.04× · SN34 sybil 0.545",
+    href: "/tools/check",
+    cta: "Inspect all 5 rules",
   },
   {
-    title: "A dated record a later run cannot rewrite",
-    body: "A read is stored as it stood when it was taken, and the series is what makes a direction checkable. A single read cannot tell you whether a subnet is widening or narrowing.",
-    proof: "an earlier read's direction was overturned on netuid 2 and netuid 28",
+    title: "Reward model checked against mainnet + btauth/1",
+    body: "Weights-to-rewards simulation verified directly against mainnet incentive distributions, alongside byte-for-byte ed25519/sr25519 golden vector conformance.",
+    proof: "17 mainnet subnets · median TVD 0.001",
+    href: "/docs/fidelity",
+    cta: "Read fidelity proof",
   },
   {
-    title: "Five real subnet rules, reproduced from source",
-    body: "Not paraphrased: the official template, SN22's paid volume, SN34's generator pay, SN44's exponent, and a harmonic rank decay. Two of them ship with the defect the run found.",
-    proof: "SN34 hands a Sybil farm 0.545 of honest weight against a 0.40 limit",
-  },
-];
-
-const BUILDING = [
-  {
-    title: "A ranking that cannot be gamed",
-    body: "Every subnet's state is a reading of four chain facts: how many slots are free, how many miners were paid, how much the largest took, and how old the subnet is. No score, because a score invites its own optimisation and then stops meaning anything.",
-    test: "A subnet's stage must not change when its description, logo or marketing does — only when its payout does.",
-  },
-  {
-    title: "The entry question, answered",
-    body: "“I have one GPU and eight hours a day — which subnet can I still get into?” The answer is not a ranking, it is a set of facts about a specific person's situation: registration cost, free slots, whether the rule has room for a newcomer.",
-    test: "For every subnet the page recommends, the chain must show a free slot and at least two paid miners on the day it is read.",
-  },
-  {
-    title: "Publishing what cannot be audited",
-    body: "Two thirds of the network does not publish its scoring code, so its rule cannot be checked from outside. That is a fact about the ecosystem worth stating plainly rather than hiding as a gap in the tool.",
-    test: "Count it, name it, and never label an unaudited subnet with a verdict that implies the rule was checked.",
+    title: "SHA-256 cited history series & reversal detection",
+    body: "Append-only JSONL observations with deterministic CSV export hashes and automatic detection of mid-window direction reversals.",
+    proof: "182 reads · SN2 & SN28 reversals documented",
+    href: "/subnets/supply",
+    cta: "View reversal charts",
   },
 ];
 
-const NOT_STARTED = [
+const IN_PROGRESS = [
   {
-    title: "Creating a subnet from a template",
-    why: "A guided flow that runs the seven adversaries before the subnet is created, so the rule is tested before it costs anyone money. Deliberately after the ranking, because a creation tool without an audience produces subnets nobody finds.",
+    title: "24h payout, paid-miner & slot delta columns (D+1)",
+    body: "Comparing consecutive daily fetch_yield.py snapshots to show real 24h changes in TAO payout, alpha price, paid UIDs, and disappearing open slots.",
+    test: "Waiting on Day-2 (2026-12-03) on-chain snapshot — zero synthetic deltas.",
   },
   {
-    title: "Subscription or API pricing",
-    why: "The ranking and the entry data are infrastructure, and infrastructure that charges at the door does not get adopted. Any paid layer, if it exists, will be the audit work at the top, not access to the facts.",
+    title: "Automated multi-day history recording cadence",
+    body: "Running scheduled twice-daily metagraph reads across the full network to expand historical trend depth beyond the initial 32-subnet series.",
+    test: "≥ 7 consecutive days of gap-tolerant observations with zero empty block-1 reads.",
   },
   {
-    title: "Custody of anyone's stake",
-    why: "Never. A tool that holds a user's TAO is a regulated intermediary, and the failure mode is someone else's money. Entry means instructions a user runs with their own wallet.",
+    title: "Third-party validator tunnel templates",
+    body: "Expanding the sn22_tunnel.py pattern so subnet teams with external validator dependencies can plug assay into their existing pytest suite in under 20 lines.",
+    test: "At least 3 distinct third-party repos running live module tests cleanly in CI.",
   },
 ];
 
-export default function Roadmap() {
+const DEFERRED = [
+  {
+    title: "Custody of user TAO or wallets",
+    tag: "NEVER",
+    why: "A terminal that holds user funds becomes a regulated custodian with catastrophic failure modes. Entry stays 100% non-custodial via copyable native btcli commands.",
+  },
+  {
+    title: "Yield forecasts or opaque 0–100 hype scores",
+    tag: "NEVER",
+    why: "Predicting future APY or selling composite grades invites gaming. Every number on as2ay traces to an observed Finney block or a deterministic test run.",
+  },
+  {
+    title: "Paywalling subnet data or basic entry discovery",
+    tag: "DEFERRED",
+    why: "Market infrastructure needs open adoption first. Any commercial layer belongs at deep custom mechanism audits for subnet teams, not gating public chain facts.",
+  },
+];
+
+export default function RoadmapPage() {
   return (
     <>
       <SiteNav current="/roadmap" />
       <main>
-        {/* `PageHead` carries no measure of its own — every page that uses it
-            wraps it in a Band, and this one has to do the same or the header
-            runs the full viewport width while the bodies below stay centred. */}
-        <Band gap={4} measure={1000}>
-          <PageHead
-            crumb="Roadmap"
-            kicker="What is shipped, what is being built"
-            title="What is finished, what is being built, and what is deliberately not started."
-            lede={
-              <>
-                <p>
-                  A roadmap that only lists ambitions is a wish. Each stage below
-                  names the test it has to pass before the next one begins.
+        <Band gap={5} measure={1240}>
+          <header className="wb-head">
+            <nav className="page-crumb" aria-label="Breadcrumb">
+              <Link href="/">as2ay</Link>
+              <span aria-hidden>/</span>
+              <span aria-current="page">Roadmap</span>
+            </nav>
+            <div className="wb-head-row">
+              <div>
+                <p className="wb-kicker">
+                  status tracks · proof-gated progression · no fake dates
                 </p>
-                <p>
-                  Nothing here is dated, because a date says when something will be
-                  attempted, not when it will be true.
+                <h1 className="wb-title">
+                  What is shipped, what is active, and what we refuse to build.
+                </h1>
+                <p className="wb-sub">
+                  Every shipped item links directly to a verifiable page or
+                  number. Every active item states the concrete test that moves
+                  it to shipped.
                 </p>
-              </>
-            }
-          />
-        </Band>
+              </div>
+            </div>
+          </header>
 
-        <Band divided gap={5} measure={1100}>
-          <BandEyebrow>shipped · every claim has a number beside it</BandEyebrow>
-          <div className="road-grid">
-            {SHIPPED.map((item) => (
-              <article key={item.title} className="road-card">
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <p className="road-proof">{item.proof}</p>
-              </article>
-            ))}
+          {/* 3-Track Status Board */}
+          <div className="rm-tracks">
+            {/* Track 1: Shipped */}
+            <section className="rm-track rm-track-shipped">
+              <header className="rm-track-head">
+                <CheckCircle2 size={16} className="ic-green" />
+                <h2>Shipped</h2>
+                <span className="tr-col-count">{SHIPPED.length}</span>
+              </header>
+              <div className="rm-cards">
+                {SHIPPED.map((item) => (
+                  <article key={item.title} className="rm-card">
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                    <div className="rm-proof-row">
+                      <span className="rm-proof">{item.proof}</span>
+                      <Link href={item.href} className="rm-link">
+                        <span>{item.cta}</span>
+                        <ArrowUpRight size={12} />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Track 2: In Progress */}
+            <section className="rm-track rm-track-active">
+              <header className="rm-track-head">
+                <Clock size={16} className="ic-amber" />
+                <h2>In Progress</h2>
+                <span className="tr-col-count">{IN_PROGRESS.length}</span>
+              </header>
+              <div className="rm-cards">
+                {IN_PROGRESS.map((item) => (
+                  <article key={item.title} className="rm-card">
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                    <div className="rm-gate">
+                      <span>DONE WHEN</span>
+                      <p>{item.test}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Track 3: Deliberately Not Built / Never */}
+            <section className="rm-track rm-track-never">
+              <header className="rm-track-head">
+                <ShieldOff size={16} className="ic-red" />
+                <h2>Deferred / Never</h2>
+                <span className="tr-col-count">{DEFERRED.length}</span>
+              </header>
+              <div className="rm-cards">
+                {DEFERRED.map((item) => (
+                  <article key={item.title} className="rm-card rm-card-muted">
+                    <div className="rm-card-top">
+                      <h3>{item.title}</h3>
+                      <span
+                        className={`wb-tag ${
+                          item.tag === "NEVER" ? "wb-tag-red" : "wb-tag-amber"
+                        }`}
+                      >
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p>{item.why}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
-        </Band>
-
-        <Band divided gap={5} measure={1100}>
-          <BandEyebrow>building now · and the test that decides it is done</BandEyebrow>
-          <div className="road-list">
-            {BUILDING.map((item) => (
-              <article key={item.title} className="road-row">
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <p className="road-test">
-                  <span>done when</span> {item.test}
-                </p>
-              </article>
-            ))}
-          </div>
-        </Band>
-
-        <Band divided gap={5} measure={1100}>
-          <BandEyebrow>not started · and why not yet</BandEyebrow>
-          <div className="road-list">
-            {NOT_STARTED.map((item) => (
-              <article key={item.title} className="road-row road-row-muted">
-                <h3>{item.title}</h3>
-                <p>{item.why}</p>
-              </article>
-            ))}
-          </div>
-        </Band>
-
-        <Band gap={4} measure={1100}>
-          <p className="road-close">
-            The order is fixed; the timing is not. A stage moves to “shipped” when
-            its test passes, not when a date arrives — and the{" "}
-            <Link href="/subnets/supply">network page</Link> is where that test is visible.
-          </p>
         </Band>
       </main>
       <SiteFooter />

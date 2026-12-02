@@ -2,27 +2,8 @@
 
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Terminal } from "lucide-react";
 
-/**
- * Command output, on the page's own surface.
- *
- * Every code block on this site used to be a black rectangle with a syntax theme
- * imported from a dark palette. Nine of them. On a warm paper layout that reads
- * as a screenshot pasted in from another product — 生硬, which is the word the
- * owner used, and accurate: a hard-edged dark object dropped into a soft light
- * page has no relationship to anything around it.
- *
- * The output is not the problem. Terminal output *should* look like terminal
- * output — mono face, tabular figures, aligned columns. It just does not need to
- * be black. A light card with a hairline border, a tinted header, a left accent
- * rule and a warm code surface keeps the authority of a terminal without
- * breaking the page it sits on.
- *
- * Colour is applied per line by meaning, not by syntax highlighting: a PASS, a
- * FAIL, a heading, a dimmed aside. That is the only structure these outputs
- * carry, and highlighting keywords in shell output would be decoration.
- */
 type Tone = "pass" | "fail" | "warn" | "head" | "dim" | "plain";
 
 function toneOf(line: string): Tone {
@@ -34,7 +15,8 @@ function toneOf(line: string): Tone {
   if (/^\s*(assay|template\/|rewards\/|\$)/.test(line)) return "head";
   if (/^[─━─=-]{6,}$/.test(t)) return "dim";
   if (/^\s*\d+\s/.test(line)) return "plain";
-  if (/^(  )?(paid|top-1|gini|turnover|\w+\s{2,}[\d.]+%?\s*→)/i.test(line)) return "warn";
+  if (/^(  )?(paid|top-1|gini|turnover|\w+\s{2,}[\d.]+%?\s*→)/i.test(line))
+    return "warn";
   return "plain";
 }
 
@@ -68,19 +50,17 @@ export function OutputBlock({
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1600);
     } catch {
-      /* the text is selectable either way */
+      /* selectable */
     }
   };
 
   return (
     <div className="out">
       <div className="out-bar">
-        <span className="out-dots" aria-hidden>
-          <i />
-          <i />
-          <i />
+        <span className="out-badge">
+          <Terminal size={12} strokeWidth={2.2} aria-hidden />
+          <span className="out-title">{title ?? "output"}</span>
         </span>
-        <span className="out-title">{title ?? "output"}</span>
         <button
           type="button"
           className="out-copy"
@@ -98,14 +78,21 @@ export function OutputBlock({
 
       <div
         className="out-body"
-        style={maxHeight !== undefined ? { maxHeight, overflowY: "auto" } : undefined}
+        style={
+          maxHeight !== undefined
+            ? { maxHeight, overflowY: "auto" }
+            : undefined
+        }
       >
         <motion.ol
           className="out-lines"
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.035 } } }}
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.025 } },
+          }}
         >
           {lines.map((line, i) => (
             <motion.li
@@ -114,7 +101,7 @@ export function OutputBlock({
               data-tone={toneOf(line)}
               variants={{
                 hidden: { opacity: 0 },
-                show: { opacity: 1, transition: { duration: 0.24 } },
+                show: { opacity: 1, transition: { duration: 0.2 } },
               }}
             >
               {showLineNumbers ? (

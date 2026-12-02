@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Code } from "@astryxdesign/core/Code";
-import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Banner } from "@astryxdesign/core/Banner";
 import { List } from "@astryxdesign/core/List";
 import { Item } from "@astryxdesign/core/Item";
@@ -17,18 +16,8 @@ import {
 } from "@astryxdesign/core/Table";
 import type { Page, Section } from "@/lib/docs";
 import { OutputBlock } from "./output-block";
+import { ShikiCode } from "./shiki-code";
 
-/**
- * Render one page from lib/docs.ts.
- *
- * The content stayed where it was; only the rendering changed. Every block now
- * resolves to an Astryx primitive, which is what lets a docs page inherit the
- * site's tokens instead of a second, parallel set of CSS rules — the old version
- * declared its own table, callout and code styles, and they drifted.
- *
- * `Inline` keeps working the way the source expects: text with `code` spans,
- * without pulling in a markdown parser.
- */
 function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
   return (
@@ -44,18 +33,26 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-/** Blocks that end in a terminal read as terminal output; the rest as source. */
+function mapLang(
+  language: string,
+): "python" | "yaml" | "bash" | "json" | "text" {
+  const l = language.toLowerCase();
+  if (l === "python" || l === "py") return "python";
+  if (l === "yaml" || l === "yml") return "yaml";
+  if (l === "bash" || l === "sh" || l === "shell") return "bash";
+  if (l === "json") return "json";
+  return "text";
+}
+
 function CodeSample({ language, code }: { language: string; code: string }) {
   if (language === "terminal") {
     return <OutputBlock code={code} maxHeight={520} />;
   }
   return (
-    <CodeBlock
+    <ShikiCode
       code={code}
-      language={language}
-      hasLanguageLabel
-      width="100%"
-      size="sm"
+      lang={mapLang(language)}
+      caption={language}
       maxHeight={520}
     />
   );
@@ -100,57 +97,59 @@ function Block({ block }: { block: Section["body"][number] }): ReactNode {
 
     case "table":
       return (
-        <Table density="compact" dividers="rows" textOverflow="wrap">
-          <TableHeader>
-            <TableRow>
-              {block.head.map((h) => (
-                <TableHeaderCell key={h}>{h}</TableHeaderCell>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {block.rows.map((row, i) => (
-              <TableRow key={i}>
-                {row.map((cell, j) => (
-                  <TableCell key={j}>
-                    {j === 0 ? (
-                      <Text type="body">{cell}</Text>
-                    ) : (
-                      <Text type="supporting" color="secondary">
-                        {cell}
-                      </Text>
-                    )}
-                  </TableCell>
+        <div className="table-scroll">
+          <Table density="compact" dividers="rows" textOverflow="wrap">
+            <TableHeader>
+              <TableRow>
+                {block.head.map((h) => (
+                  <TableHeaderCell key={h}>{h}</TableHeaderCell>
                 ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {block.rows.map((row, i) => (
+                <TableRow key={i}>
+                  {row.map((cell, j) => (
+                    <TableCell key={j}>
+                      {j === 0 ? (
+                        <Text type="body">{cell}</Text>
+                      ) : (
+                        <Text type="supporting" color="secondary">
+                          {cell}
+                        </Text>
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       );
 
     case "formula":
-      return (
-        <CodeBlock code={block.text} language="plaintext" hasCopyButton={false} width="100%" />
-      );
+      return <ShikiCode code={block.text} lang="text" caption="formula" />;
 
     case "stats":
       return (
-        <Table density="compact" dividers="rows">
-          <TableBody>
-            {block.rows.map(([k, v]) => (
-              <TableRow key={k}>
-                <TableCell>
-                  <Text type="body">{k}</Text>
-                </TableCell>
-                <TableCell>
-                  <Text type="code" hasTabularNumbers>
-                    {v}
-                  </Text>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <div className="table-scroll">
+          <Table density="compact" dividers="rows">
+            <TableBody>
+              {block.rows.map(([k, v]) => (
+                <TableRow key={k}>
+                  <TableCell>
+                    <Text type="body">{k}</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text type="code" hasTabularNumbers>
+                      {v}
+                    </Text>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       );
 
     default:
