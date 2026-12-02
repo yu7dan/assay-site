@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { PageHead } from "@/components/page-head";
 import { Band } from "@/components/band";
 import health from "@/lib/data/health-2026-12-02.json";
 import { SubnetBoard } from "./board";
 
 export const metadata: Metadata = {
-  title: "The network",
+  title: "Subnet Market — The network",
   description:
-    "Every Bittensor subnet with what it actually paid miners last epoch: TAO distributed, how many UIDs shared it, and how much room is left.",
+    "Every Bittensor subnet with what it actually paid miners last epoch: TAO distributed, alpha price, how many UIDs shared it, and non-custodial entry commands.",
 };
 
 export const dynamic = "force-static";
@@ -51,51 +52,56 @@ export default function SubnetsPage() {
     <>
       <SiteNav current="/subnets" />
       <main>
-        <Band gap={4} measure={1180}>
-          <PageHead
-            crumb="The network"
-            kicker={
-              asOf
-                ? `assay health · read ${asOf} · ${totalTao.toFixed(0)} TAO per round to miners`
-                : "assay health"
-            }
-            title="What each subnet paid, and who shared it."
-            lede={
-              <>
-                <p>
-                  Two facts decide whether a subnet is worth entering: how much it
-                  distributed, and how many UIDs shared it. A subnet paying 5 TAO to
-                  one miner is not a 5-TAO opportunity — it is a seat already taken.
-                </p>
-                <p>
-                  Every figure is a chain read, and nothing here forecasts what you
-                  would earn: that depends on where you rank under a rule this tool
-                  does not model, and on the price of the subnet&apos;s own token,
-                  which moves.
-                </p>
-              </>
-            }
-          />
-        </Band>
+        <Band gap={4} measure={1240}>
+          <header className="mkt-head">
+            <div className="mkt-head-top">
+              <nav className="page-crumb" aria-label="Breadcrumb">
+                <Link href="/">as2ay</Link>
+                <span aria-hidden>/</span>
+                <span aria-current="page">Subnets</span>
+              </nav>
 
-        <Band gap={2} measure={1180}>
+              <div className="mkt-live-pill">
+                <StatusDot variant="success" label="On-chain snapshot verified" isPulsing />
+                <span>
+                  {asOf ? `Chain read ${asOf}` : "On-chain read"} · {rows.length} subnets
+                </span>
+              </div>
+            </div>
+
+            <div className="mkt-head-row">
+              <div className="mkt-head-copy">
+                <h1 className="mkt-title">What each subnet paid, and who shared it.</h1>
+                <p className="mkt-sub">
+                  Real miner-half TAO payout per epoch converted at each subnet&apos;s alpha
+                  price, paired with UID concentration and non-custodial entry commands.
+                  Chain reads only — nothing here forecasts future yield.
+                </p>
+              </div>
+              <Link href="/subnets/supply" className="mkt-head-link">
+                <span>Supply structure</span>
+                <ArrowRight size={14} strokeWidth={2} aria-hidden />
+              </Link>
+            </div>
+          </header>
+
           <SubnetBoard
             rows={rows}
             counts={counts}
             totalTao={totalTao}
             asOf={asOf}
           />
-        </Band>
 
-        <Band gap={3} measure={1180}><div className="board-foot">
-          <p>
-            Produced by <code>assay health</code>. Payout is{" "}
-            <code>Σ emission × alpha price</code> over the miner half only —
-            validators take the other half, and a UID with zero incentive is not
-            in the denominator. Raw rows and the columns&apos; definitions are on{" "}
-            <Link href="/subnets/supply">Supply structure</Link>.
-          </p>
-        </div></Band>
+          <footer className="board-foot">
+            <p>
+              Produced by <code>assay health</code>. Payout is{" "}
+              <code>Σ emission × alpha price</code> over the miner half only — validators
+              take the other half, and UIDs with zero incentive are excluded from the
+              denominator. Raw methodology and historical supply trends live on{" "}
+              <Link href="/subnets/supply">Supply structure</Link>.
+            </p>
+          </footer>
+        </Band>
       </main>
       <SiteFooter />
     </>
