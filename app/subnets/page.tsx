@@ -34,6 +34,11 @@ export type Row = {
   per_miner_tao: number | null;
   alpha_price: number | null;
   share_of_network: number | null;
+
+  /** From `SubtensorModule.Identities` — the owner's own claim, on the chain. */
+  github_repo: string;
+  subnet_url: string;
+  about: string;
 };
 
 const rows = (health.subnets as Row[]) ?? [];

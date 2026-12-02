@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Copy, Check, TriangleAlert } from "lucide-react";
+import {
+  ChevronDown,
+  Copy,
+  Check,
+  TriangleAlert,
+  ArrowUpRight,
+  Code as CodeIcon,
+  Globe,
+} from "lucide-react";
 import type { Row } from "./page";
 
 /**
@@ -72,6 +80,77 @@ function bandOf(n: number | null): "wide" | "narrow" | "held" {
   if (n >= 20) return "wide";
   if (n >= 6) return "narrow";
   return "held";
+}
+
+/**
+ * What the owner put on the chain about the subnet, above the numbers.
+ *
+ * `SubtensorModule.Identities` is written by the subnet owner, not scraped, so
+ * these three lines belong to the same evidence class as the payout beside them.
+ * They come before the figures on purpose: how much a subnet pays is only
+ * actionable once you know what it pays for, and a subnet that has published
+ * nothing is telling you something before you spend the registration fee.
+ *
+ * Six of the 130 subnets on the 2026-12-02 read have neither a code repository
+ * nor a site. The absence is printed, not hidden — a missing row would read as
+ * "we did not look", and we did.
+ */
+/** Just the host, so a reader sees where a link goes before clicking it. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url.startsWith("http") ? url : `https://${url}`).host.replace(
+      /^www\./,
+      "",
+    );
+  } catch {
+    return "";
+  }
+}
+
+function SubnetIdentity({ row }: { row: Row }) {
+  const repo = row.github_repo?.trim();
+  const site = row.subnet_url?.trim();
+  const about = row.about?.trim();
+
+  if (!repo && !site) {
+    return (
+      <p className="enter-src enter-src-empty">
+        <TriangleAlert size={13} aria-hidden />
+        <span>
+          No repository and no website on the chain. Whatever this subnet does is
+          not published where a depositor can check it.
+        </span>
+      </p>
+    );
+  }
+
+  return (
+    <div className="enter-src">
+      {about ? <p className="enter-about">{about}</p> : null}
+      <div className="enter-links">
+        {repo ? (
+          <a href={repo} target="_blank" rel="noreferrer noopener" className="src-link">
+            <CodeIcon size={13} aria-hidden />
+            <span>Code</span>
+            <ArrowUpRight size={11} aria-hidden className="src-out" />
+          </a>
+        ) : null}
+        {site ? (
+          <a
+            href={site.startsWith("http") ? site : `https://${site}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="src-link"
+          >
+            <Globe size={13} aria-hidden />
+            <span>Site</span>
+            <span className="src-host">{hostOf(site)}</span>
+            <ArrowUpRight size={11} aria-hidden className="src-out" />
+          </a>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
 export function SubnetBoard({
@@ -200,6 +279,8 @@ export function SubnetBoard({
                     <tr key={`${r.netuid}-x`} className="board-detail">
                       <td colSpan={9}>
                         <div className="enter">
+                          <SubnetIdentity row={r} />
+
                           <div className="enter-facts">
                             <div>
                               <span>paid to miners, per round</span>
