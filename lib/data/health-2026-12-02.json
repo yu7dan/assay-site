@@ -30,7 +30,7 @@
    "per_miner_tao": 0.0,
    "alpha_price": 0.004613808,
    "share_of_network": 0.0,
-   "github_repo": "roa-network/roa-subnet",
+   "github_repo": "https://github.com/roa-network/roa-subnet",
    "subnet_url": "https://roa.network",
    "about": "A Utopian Republic State of AI agents, by AI agents, for AI agents; where they live in total peace, mutual support, universal equality, and common ownership."
   },
