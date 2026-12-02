@@ -10,9 +10,9 @@ void main() {
 }
 `;
 
-// Theme-aware Bayer-threshold dither field:
-// Dark mode: molten furnace orange & cold steel silver over #090C10
-// Light mode: warm furnace apricot & cool slate mist over warm paper
+// Dual-theme Bayer-threshold WebGL dither field:
+// Dark (#0a0b0d): molten furnace orange & cold steel cyan pulses along the flanks
+// Light (#faf8f4): warm terracotta apricot & soft indigo slate mist over warm paper
 const fragmentShader = `
 precision mediump float;
 uniform vec2 uResolution;
@@ -32,26 +32,29 @@ float bayer4(vec2 p) {
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
-  float sideField = smoothstep(0.04, 0.30, abs(uv.x - 0.5) * 2.0);
-  float verticalFade = smoothstep(0.02, 0.14, uv.y) * (1.0 - smoothstep(0.84, 0.99, uv.y));
-  float wave = 0.5
-    + 0.28 * sin(uv.x * 13.0 + sin(uv.y * 5.8 - uTime * 0.78) * 2.45 + cos(uv.y * 3.8 + uTime * 0.42))
-    + 0.22 * cos(uv.x * 7.2 - uv.y * 7.8 + uTime * 0.56);
-  float cloud = smoothstep(0.28, 0.74, wave);
+  float centerDist = abs(uv.x - 0.5) * 2.0;
+  float sideField = smoothstep(0.08, 0.44, centerDist);
+  float verticalFade = smoothstep(0.0, 0.18, uv.y) * (1.0 - smoothstep(0.80, 1.0, uv.y));
+  float wave = 0.52
+    + 0.26 * sin(uv.x * 11.5 + sin(uv.y * 5.2 - uTime * 0.72) * 2.3 + cos(uv.y * 3.4 + uTime * 0.38))
+    + 0.20 * cos(uv.x * 6.8 - uv.y * 7.2 + uTime * 0.50);
+  float cloud = smoothstep(0.24, 0.76, wave);
   float strength = sideField * verticalFade * cloud;
-  float threshold = (bayer4(floor(gl_FragCoord.xy / 7.0)) + 0.5) / 16.0;
+  float threshold = (bayer4(floor(gl_FragCoord.xy / 6.0)) + 0.5) / 16.0;
   float squares = step(threshold, strength);
 
-  vec3 lightCool = vec3(0.80, 0.83, 0.98);
-  vec3 lightWarm = vec3(1.0, 0.78, 0.66);
-  vec3 lightTint = mix(lightCool, lightWarm, smoothstep(0.0, 1.0, uv.x));
+  // Light warm paper palette: cool slate mist -> warm furnace apricot
+  vec3 lightCool = vec3(0.45, 0.53, 0.78);
+  vec3 lightWarm = vec3(0.92, 0.36, 0.10);
+  vec3 lightTint = mix(lightCool, lightWarm, smoothstep(0.06, 0.94, uv.x));
 
-  vec3 darkCool = vec3(0.40, 0.54, 0.78);
-  vec3 darkWarm = vec3(1.0, 0.42, 0.16);
-  vec3 darkTint = mix(darkCool, darkWarm, smoothstep(0.05, 0.95, uv.x));
+  // Dark obsidian palette: crisp steel blue -> molten furnace orange
+  vec3 darkCool = vec3(0.22, 0.52, 0.86);
+  vec3 darkWarm = vec3(1.0, 0.38, 0.14);
+  vec3 darkTint = mix(darkCool, darkWarm, smoothstep(0.06, 0.94, uv.x));
 
   vec3 tint = mix(lightTint, darkTint, uDark);
-  float alpha = mix(0.36, 0.34, uDark);
+  float alpha = mix(0.28, 0.50, uDark);
   gl_FragColor = vec4(tint, squares * alpha);
 }
 `;
@@ -76,9 +79,11 @@ export function HeroBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
   const darkRef = useRef(1.0);
+  const drawNowRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     darkRef.current = resolvedTheme === "light" ? 0.0 : 1.0;
+    drawNowRef.current?.();
   }, [resolvedTheme]);
 
   useEffect(() => {
@@ -126,14 +131,18 @@ export function HeroBackground() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let lastFrame = 0;
+    let lastTime = 0;
 
     const draw = (time: number) => {
+      lastTime = time;
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(timeLocation, reducedMotion.matches ? 0 : time * 0.001);
+      gl.uniform1f(timeLocation, reducedMotion.matches ? 1.8 : time * 0.001 + 1.8);
       gl.uniform1f(darkLocation, darkRef.current);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
+
+    drawNowRef.current = () => draw(lastTime);
 
     const resize = () => {
       const bounds = host.getBoundingClientRect();
@@ -142,7 +151,7 @@ export function HeroBackground() {
       canvas.height = Math.max(1, Math.floor(bounds.height * ratio));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-      draw(0);
+      draw(lastTime);
     };
 
     const animate = (time: number) => {
@@ -160,12 +169,13 @@ export function HeroBackground() {
 
     const onMotionChange = () => {
       window.cancelAnimationFrame(frame);
-      if (reducedMotion.matches) draw(0);
+      if (reducedMotion.matches) draw(lastTime);
       else frame = window.requestAnimationFrame(animate);
     };
     reducedMotion.addEventListener("change", onMotionChange);
 
     return () => {
+      drawNowRef.current = null;
       observer.disconnect();
       reducedMotion.removeEventListener("change", onMotionChange);
       window.cancelAnimationFrame(frame);
@@ -176,5 +186,5 @@ export function HeroBackground() {
     };
   }, []);
 
-  return <canvas className="hero-dither" ref={canvasRef} aria-hidden="true" />;
+  return <canvas className="hm-hero-canvas" ref={canvasRef} aria-hidden="true" />;
 }

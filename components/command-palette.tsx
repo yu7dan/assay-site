@@ -60,14 +60,14 @@ const SUBNETS = ((health.subnets as MiniSubnet[]) ?? [])
   .sort((a, b) => (b.miner_tao ?? 0) - (a.miner_tao ?? 0));
 
 const NAV_ITEMS = [
-  { label: "Subnet Trenches", sub: "GMGN-style 3-column board & 130-subnet screener", href: "/subnets", icon: Layers },
+  { label: "Subnet Market", sub: "Modular 130-subnet discovery, supply health & direct staking", href: "/subnets", icon: Layers },
   { label: "Supply structure", sub: "130-subnet charts, Gini*, and SN2/SN28 reversals", href: "/subnets/supply", icon: Activity },
   { label: "Check a rule", sub: "Interactive 5-subnet adversarial workbench", href: "/tools/check", icon: ShieldCheck },
   { label: "Command reference", sub: "Searchable reference for all 13 CLI commands", href: "/tools/cli", icon: Terminal },
   { label: "GitHub Action", sub: "Interactive CI workflow builder & PR summary", href: "/tools/ci", icon: GitBranch },
   { label: "Documentation", sub: "Adapters, scenarios, fidelity, btauth/1", href: "/docs", icon: BookOpen },
   { label: "Reports & raw CSV", sub: "Dated chain reads with SHA-256 verification", href: "/reports", icon: FileSpreadsheet },
-  { label: "Roadmap", sub: "Shipped proof, active tests, deferred items", href: "/roadmap", icon: Map },
+  { label: "Roadmap", sub: "Commercial flywheel & Phase 01–04 trajectory", href: "/roadmap", icon: Map },
 ];
 
 const CLI_QUICK = [
@@ -187,7 +187,7 @@ export function CommandPaletteProvider({
                       <Command.Item
                         key={`sn-${s.netuid}`}
                         value={`sn${s.netuid} ${s.name} ${s.stage}`}
-                        onSelect={() => go(`/subnets?sn=${s.netuid}`)}
+                        onSelect={() => go(`/subnets/${s.netuid}`)}
                         className="cmdk-item"
                       >
                         <span className="cmdk-sn-badge">SN{s.netuid}</span>

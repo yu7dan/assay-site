@@ -7,9 +7,9 @@ import { SubnetBoard } from "./board";
 import type { SubnetRow } from "./types";
 
 export const metadata: Metadata = {
-  title: "Subnet Trenches — Bittensor live market",
+  title: "Subnet Market — Live Bittensor discovery & staking",
   description:
-    "GMGN-style Bittensor subnet trenches and 130-subnet screener: new creations, almost-full bonding slots, migrated payout leaders, on-chain code & Discord transparency, and non-custodial btcli entry.",
+    "Modular Bittensor subnet market across all 130 subnets: new launches, open slots, active payout leaders, on-chain code & Discord transparency, and direct non-custodial wallet staking.",
 };
 
 export const dynamic = "force-static";
@@ -23,7 +23,7 @@ export default function SubnetsPage() {
   return (
     <>
       <SiteNav current="/subnets" />
-      <main className="tr-workbench">
+      <main className="mk-main">
         <Suspense fallback={null}>
           <SubnetBoard
             rows={rows}

@@ -20,9 +20,9 @@ const NAV_ITEMS: Destination[] = [
     href: "/subnets",
     menu: [
       {
-        label: "Subnet Trenches",
+        label: "Subnet Market",
         href: "/subnets",
-        blurb: "Live 3-column on-chain market & 130-subnet screener",
+        blurb: "Live 130-subnet discovery, supply health & direct wallet staking",
         tag: "LIVE",
       },
       {

@@ -209,7 +209,7 @@ export default function SupplyPage() {
               </div>
               <div className="wb-head-links">
                 <Link href="/subnets" className="tr-head-cta">
-                  <span>Open Subnet Trenches</span>
+                  <span>Open Subnet Market</span>
                   <ArrowRight size={14} />
                 </Link>
                 {reportLinks.map((rl) => (

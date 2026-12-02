@@ -29,11 +29,11 @@ export const metadata: Metadata = {
     template: "%s — as2ay",
   },
   description:
-    "Live Bittensor subnet trenches, on-chain miner payout structure across all 130 subnets, and seven scripted adversaries to test incentive mechanisms before emission leaves.",
+    "Live Bittensor subnet discovery, direct non-custodial wallet staking, on-chain miner payout structure across all 130 subnets, and seven scripted adversaries to audit incentive mechanisms before emission leaves.",
   openGraph: {
     title: "as2ay — Bittensor subnet market & incentive mechanism auditor",
     description:
-      "On-chain subnet trenches, 130-subnet payout structure, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
+      "Live 130-subnet market, direct non-custodial staking, supply structure telemetry, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
     type: "website",
     siteName: "as2ay",
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "as2ay — Bittensor subnet market & incentive mechanism auditor",
     description:
-      "On-chain subnet trenches and adversarial incentive testing for Bittensor.",
+      "Live Bittensor subnet market, native wallet staking, and adversarial incentive auditing.",
   },
 };
 
