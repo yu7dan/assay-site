@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { PageHead } from "@/components/page-head";
+import { Band } from "@/components/band";
 import health from "@/lib/data/health-2026-12-02.json";
 import { SubnetBoard } from "./board";
 
@@ -45,7 +46,7 @@ export default function SubnetsPage() {
     <>
       <SiteNav current="/subnets" />
       <main>
-        <div className="board-head">
+        <Band gap={4} measure={1180}>
           <PageHead
             crumb="The network"
             kicker={
@@ -70,16 +71,18 @@ export default function SubnetsPage() {
               </>
             }
           />
-        </div>
+        </Band>
 
-        <SubnetBoard
-          rows={rows}
-          counts={counts}
-          totalTao={totalTao}
-          asOf={asOf}
-        />
+        <Band gap={2} measure={1180}>
+          <SubnetBoard
+            rows={rows}
+            counts={counts}
+            totalTao={totalTao}
+            asOf={asOf}
+          />
+        </Band>
 
-        <div className="board-foot">
+        <Band gap={3} measure={1180}><div className="board-foot">
           <p>
             Produced by <code>assay health</code>. Payout is{" "}
             <code>Σ emission × alpha price</code> over the miner half only —
@@ -87,7 +90,7 @@ export default function SubnetsPage() {
             in the denominator. Raw rows and the columns&apos; definitions are on{" "}
             <Link href="/subnets/supply">Supply structure</Link>.
           </p>
-        </div>
+        </div></Band>
       </main>
       <SiteFooter />
     </>

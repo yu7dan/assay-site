@@ -3846,11 +3846,7 @@ body {
    gets the width: rows are 46px, numbers are tabular and right-aligned, and the
    only decoration is the band colour on "shared by", which is the one column
    that separates an opportunity from a locked seat. */
-.board-head { padding-top: 24px; }
-.board {
-  margin: 28px auto 0;
-  width: min(1180px, calc(100vw - 48px));
-}
+.board { margin-top: 6px; }
 .board-bar {
   display: flex;
   align-items: center;
@@ -3912,7 +3908,7 @@ body {
 }
 .board-row:hover { background: #fbfaf7; }
 .board-row[data-open="true"] { background: #fdf8f4; }
-.board-table td { padding: 9px 10px; vertical-align: middle; }
+.board-table td { padding: 7px 10px; vertical-align: middle; }
 .board-table td.num {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-variant-numeric: tabular-nums;
@@ -4017,8 +4013,7 @@ body {
 }
 .board-legend .band { min-width: 0; margin-right: 4px; font-size: 11px; padding: 1px 6px; }
 .board-foot {
-  width: min(1180px, calc(100vw - 48px));
-  margin: 30px auto 60px;
+  margin: 26px 0 40px;
   padding-top: 16px;
   border-top: 1px solid var(--line, #e2ded5);
 }
@@ -4031,7 +4026,5 @@ body {
   border-radius: 4px;
 }
 @media (max-width: 720px) {
-  .board { width: calc(100vw - 24px); }
-  .board-foot { width: calc(100vw - 24px); }
   .board-table { font-size: 12.5px; min-width: 780px; }
 }
