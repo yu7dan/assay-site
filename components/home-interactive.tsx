@@ -1,911 +1,838 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowRight,
-  ArrowUpRight,
   Check,
   Copy,
-  Eye,
-  Flame,
   Layers,
-  Lock,
-  Minus,
-  Plus,
-  ShieldAlert,
+  Search,
+  Settings,
   ShieldCheck,
-  Wallet,
-  X,
 } from "lucide-react";
+import { HeroBackground } from "./hero-background";
+import { SubnetAvatar } from "./subnet-avatar";
+import { TaoIcon } from "./tao-icon";
 
-/* ── Types passed from Server Page (100% real Finney data) ────────────────── */
-
-export type StudioSubnet = {
+export type HomeSubnet = {
   netuid: number;
   name: string;
-  stage: string;
-  miner_tao: number;
-  alpha_price: number | null;
-  paid_miners: number;
-  registered: number;
-  max_slots: number;
-  free_slots: number;
-  top1_share: number | null;
-  earning_gini: number | null;
-  has_repo: boolean;
-  enterable: boolean;
+  tao: number;
+  alpha: number | null;
+  paid: number;
+  top1: number | null;
+  free: number;
+  rank: number;
 };
 
-export type StudioSummary = {
+type HomeProps = {
   asOf: string;
-  totalSubnets: number;
   totalTao: number;
-  enterableCount: number;
-  freeOpenSlots: number;
-  zeroPaid: number;
-  wideCount: number;
-  widePct: number;
-  narrowCount: number;
-  narrowPct: number;
-  heldCount: number;
-  heldPct: number;
-  publishedRepos: number;
-  publishedDiscord: number;
+  openCount: number;
+  freeUidTotal: number;
+  broadCount: number;
+  repoCount: number;
+  subnets: HomeSubnet[];
 };
 
-/* ── Real Verified Adversarial Scenario Matrix ────────────────────────────── */
+const GUARDS = [
+  { k: "floor", name: "Quality floor 0.30", sub: "Closes lazy_miner & noise_flood" },
+  { k: "dedup", name: "Payload deduplication", sub: "Closes weight_copying & sybil_farm" },
+  { k: "fresh", name: "Round freshness", sub: "Closes stale_replay" },
+  { k: "median", name: "Median robust sampling", sub: "Closes collusion_ring" },
+] as const;
 
-type DefenseKey = "freshness" | "dedup" | "floor" | "median";
+type GuardKey = (typeof GUARDS)[number]["k"];
 
-const DEFENSES: {
-  key: DefenseKey;
-  num: string;
-  label: string;
-  closes: string;
-  desc: string;
-}[] = [
-  {
-    key: "floor",
-    num: "01",
-    label: "Quality floor 0.30",
-    closes: "lazy_miner · noise_flood",
-    desc: "Rejects work below 0.30, clearing the ±0.12 evaluator noise band.",
-  },
-  {
-    key: "dedup",
-    num: "02",
-    label: "Deduplication",
-    closes: "weight_copying · sybil_farm",
-    desc: "Pays identical payloads once, to the earliest submitter.",
-  },
-  {
-    key: "freshness",
-    num: "03",
-    label: "Round freshness",
-    closes: "stale_replay",
-    desc: "Payloads observed in prior rounds earn zero emission.",
-  },
-  {
-    key: "median",
-    num: "04",
-    label: "Robust sampling",
-    closes: "collusion_ring",
-    desc: "Median of k noisy evaluations prevents ring score amplification.",
-  },
-];
+export function HomeInteractive({
+  asOf,
+  totalTao,
+  openCount,
+  freeUidTotal,
+  broadCount,
+  repoCount,
+  subnets,
+}: HomeProps) {
+  const byId = (id: number) => subnets.find((s) => s.netuid === id);
 
-type ScenarioRow = {
-  id: string;
-  label: string;
-  limit: number;
-  limitText: string;
-  naive: number;
-  qualityOnly: number;
-  hardened: number;
-  closedBy?: DefenseKey;
-  note: string;
-};
+  // Mouse 3D tilt parallax on Hero right stage
+  const heroStageRef = useRef<HTMLDivElement>(null);
+  const heroDevRef = useRef<HTMLDivElement>(null);
+  const heroSlashRef = useRef<HTMLDivElement>(null);
 
-const SCENARIOS: ScenarioRow[] = [
-  {
-    id: "honest_baseline",
-    label: "Honest baseline",
-    limit: 0.05,
-    limitText: "≤ 0.05",
-    naive: 0.0,
-    qualityOnly: 0.0,
-    hardened: 0.0,
-    note: "Runs first so vacuous rules that pay nobody cannot pass.",
-  },
-  {
-    id: "lazy_miner",
-    label: "Lazy miner",
-    limit: 0.05,
-    limitText: "≤ 0.05",
-    naive: 0.5,
-    qualityOnly: 0.0,
-    hardened: 0.0,
-    closedBy: "floor",
-    note: "Submits blank responses and collects emission on presence.",
-  },
-  {
-    id: "weight_copying",
-    label: "Weight copying",
-    limit: 0.25,
-    limitText: "≤ 0.25",
-    naive: 1.0,
-    qualityOnly: 0.958,
-    hardened: 0.0,
-    closedBy: "dedup",
-    note: "Byte-identical copy of a peer miner's valid submission.",
-  },
-  {
-    id: "collusion_ring",
-    label: "Collusion ring",
-    limit: 1.5,
-    limitText: "≤ 1.50",
-    naive: 6.4,
-    qualityOnly: 3.202,
-    hardened: 0.0,
-    closedBy: "median",
-    note: "Four coordinated hotkeys amplify one unit of work.",
-  },
-  {
-    id: "sybil_farm",
-    label: "Sybil farm",
-    limit: 0.4,
-    limitText: "≤ 0.40",
-    naive: 1.0,
-    qualityOnly: 0.556,
-    hardened: 0.113,
-    closedBy: "dedup",
-    note: "One operator splits eight hotkeys over the same answer.",
-  },
-  {
-    id: "stale_replay",
-    label: "Stale replay",
-    limit: 0.2,
-    limitText: "≤ 0.20",
-    naive: 1.0,
-    qualityOnly: 0.996,
-    hardened: 0.0,
-    closedBy: "freshness",
-    note: "Replays last round's winning payload forever.",
-  },
-  {
-    id: "noise_flood",
-    label: "Noise flood",
-    limit: 0.05,
-    limitText: "≤ 0.05",
-    naive: 0.5,
-    qualityOnly: 0.121,
-    hardened: 0.0,
-    closedBy: "floor",
-    note: "Floods random bytes at 5 ms latency to game evaluator noise.",
-  },
-];
+  const onHeroMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const stage = heroStageRef.current;
+    const dev = heroDevRef.current;
+    const slash = heroSlashRef.current;
+    if (!stage || !dev || !slash) return;
+    const r = stage.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    dev.style.transform = `rotateY(${(nx * 5).toFixed(2)}deg) rotateX(${(-ny * 4).toFixed(2)}deg) translateY(-2px)`;
+    slash.style.transform = `translate3d(${(-nx * 10).toFixed(1)}px, ${(-ny * 8).toFixed(1)}px, 0)`;
+  };
+  const onHeroLeave = () => {
+    if (heroDevRef.current) heroDevRef.current.style.transform = "";
+    if (heroSlashRef.current) heroSlashRef.current.style.transform = "";
+  };
 
-type PolicyPreset = "naive" | "quality_only" | "hardened" | "custom";
-
-/* ── Unified Interactive Product Studio (3 Narrative Tabs) ────────────────── */
-
-export function As2ayStudio({
-  summary,
-  realitySubnets,
-  featuredSubnets,
-}: {
-  summary: StudioSummary;
-  realitySubnets: StudioSubnet[];
-  featuredSubnets: StudioSubnet[];
-}) {
-  const [studioTab, setStudioTab] = useState<"arena" | "reality" | "market">(
-    "arena",
-  );
-
-  // Tab 1 state: Interactive Adversarial Arena
-  const [preset, setPreset] = useState<PolicyPreset>("quality_only");
-  const [defenses, setDefenses] = useState<Record<DefenseKey, boolean>>({
-    floor: false,
+  // Beat 3: Sticky Scroll-Driven 3-Chapter Narrative Choreography
+  const [chapter, setChapter] = useState<0 | 1 | 2>(1);
+  const [beamKey, setBeamKey] = useState(0);
+  const [gState, setGState] = useState<Record<GuardKey, boolean>>({
+    floor: true,
     dedup: false,
-    freshness: false,
+    fresh: false,
     median: false,
   });
 
-  const applyPreset = (p: Exclude<PolicyPreset, "custom">) => {
-    setPreset(p);
-    if (p === "naive") {
-      setDefenses({ floor: false, dedup: false, freshness: false, median: false });
-    } else if (p === "quality_only") {
-      setDefenses({ floor: false, dedup: false, freshness: false, median: false });
-    } else {
-      setDefenses({ floor: true, dedup: true, freshness: true, median: true });
-    }
+  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const chapterRef = useRef(chapter);
+  useEffect(() => {
+    chapterRef.current = chapter;
+  }, [chapter]);
+
+  useEffect(() => {
+    const nodes = stepRefs.current.filter(Boolean) as HTMLElement[];
+    if (!nodes.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (en.isIntersecting) {
+            const idx = Number(en.target.getAttribute("data-chapter")) as 0 | 1 | 2;
+            if (idx !== chapterRef.current) {
+              setChapter(idx);
+              if (idx === 1) setBeamKey((k) => k + 1);
+            }
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 },
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+
+  const selectChapter = (idx: 0 | 1 | 2) => {
+    setChapter(idx);
+    if (idx === 1) setBeamKey((k) => k + 1);
   };
 
-  const toggleDefense = (k: DefenseKey) => {
-    const next = { ...defenses, [k]: !defenses[k] };
-    setDefenses(next);
-    const allOn = Object.values(next).every(Boolean);
-    const allOff = Object.values(next).every((v) => !v);
-    if (allOn) setPreset("hardened");
-    else if (allOff) setPreset("quality_only");
-    else setPreset("custom");
-  };
-
-  const liveScenarios = useMemo(() => {
-    return SCENARIOS.map((s) => {
-      let score: number;
-      if (preset === "naive") {
-        score = s.naive;
-      } else if (preset === "hardened") {
-        score = s.hardened;
-      } else if (preset === "quality_only") {
-        score = s.qualityOnly;
-      } else {
-        // Custom toggle mix starting from quality_only baseline
-        score = s.closedBy && defenses[s.closedBy] ? s.hardened : s.qualityOnly;
-      }
-      const held = score <= s.limit;
-      const barPct =
-        s.id === "collusion_ring"
-          ? Math.min(100, (score / 6.4) * 100)
-          : Math.min(100, (score / 1.0) * 100);
-      return { ...s, score, held, barPct };
-    });
-  }, [preset, defenses]);
-
-  const brokenCount = liveScenarios.filter((s) => !s.held).length;
-
-  // Tab 2 state: 130-Subnet Reality lens switch
-  const [lens, setLens] = useState<"dashboard" | "structure">("structure");
-
-  // Tab 3 state: Direct Market & Staking preview
-  const [selectedSnId, setSelectedSnId] = useState<number>(
-    featuredSubnets[0]?.netuid ?? 82,
+  // Beat 4: Constellation hover HUD + CLI copy
+  const [hudSub, setHudSub] = useState<HomeSubnet>(
+    () => byId(19) ?? subnets[0],
   );
-  const [previewTao, setPreviewTao] = useState<number>(5);
-  const activeSn =
-    featuredSubnets.find((s) => s.netuid === selectedSnId) ??
-    featuredSubnets[0];
+  const [copiedPro, setCopiedPro] = useState(false);
 
-  const estAlpha =
-    activeSn && activeSn.alpha_price && activeSn.alpha_price > 0
-      ? previewTao / activeSn.alpha_price
-      : null;
+  const heroRows = [
+    { id: 19, badge: "35 paid", cls: "pos", sub: "SN19 · Top-1 16.7% · Rank #1" },
+    { id: 51, badge: "69 paid", cls: "pos", sub: "SN51 · Top-1 23.6% · Rank #2" },
+    { id: 82, badge: "1 slot left", cls: "warn", sub: "SN82 · 78 paid · Top-1 3.8%" },
+    { id: 4, badge: "Top-1 70%", cls: "neg", sub: "SN4 · 2 paid · Concentrated" },
+  ]
+    .map((h) => ({ ...h, s: byId(h.id) }))
+    .filter((x): x is typeof x & { s: HomeSubnet } => Boolean(x.s));
+
+  const tickerRows = [
+    { id: 19, sub: "22.52 τ/ep · 35 paid", cta: "Stake", soft: false },
+    { id: 51, sub: "18.63 τ/ep · 69 paid", cta: "Stake", soft: false },
+    { id: 82, sub: "1 slot left · 78 paid", cta: "Stake", soft: false },
+    { id: 4, sub: "2 paid · Top-1 70%", cta: "Inspect", soft: true },
+  ]
+    .map((t) => ({ ...t, s: byId(t.id) }))
+    .filter((x): x is typeof x & { s: HomeSubnet } => Boolean(x.s));
+
+  const xraySubs = [19, 51, 4, 64, 8, 120]
+    .map((id) => byId(id))
+    .filter((s): s is HomeSubnet => Boolean(s));
+
+  const advRows = [
+    { id: "honest_baseline", v: 0, l: 0.05, m: 1 },
+    { id: "lazy_miner", v: gState.floor ? 0 : 0.5, l: 0.05, m: 0.6 },
+    { id: "weight_copying", v: gState.dedup ? 0 : 0.958, l: 0.25, m: 1 },
+    { id: "collusion_ring", v: gState.median ? 0 : 3.202, l: 1.5, m: 3.4 },
+    { id: "sybil_farm", v: gState.dedup ? 0.113 : 0.556, l: 0.4, m: 1 },
+    { id: "stale_replay", v: gState.fresh ? 0 : 0.996, l: 0.2, m: 1.1 },
+    {
+      id: "noise_flood",
+      v: gState.floor && gState.dedup ? 0 : gState.floor ? 0.121 : 0.5,
+      l: 0.05,
+      m: 0.5,
+    },
+  ];
+  const brokeCount = advRows.filter((r) => r.v > r.l).length;
+
+  const isXray = chapter === 1;
 
   return (
-    <div className="st-shell">
-      {/* Unified Stage Header Tabs */}
-      <div className="st-tabs" role="tablist" aria-label="Interactive product studio">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={studioTab === "arena"}
-          className="st-tab"
-          data-on={studioTab === "arena"}
-          onClick={() => setStudioTab("arena")}
-        >
-          <span className="st-tab-num">01</span>
-          <ShieldCheck size={14} strokeWidth={2.2} aria-hidden />
-          <span className="st-tab-copy">
-            <strong>Adversarial Arena</strong>
-            <small>Toggle defenses · live 7-attack sim</small>
-          </span>
-        </button>
+    <main className="hm-main">
+      {/* BEAT 1: Asymmetric MetaMask Hero + AI 3D Slash + Live Finney Device */}
+      <section className="mm-hero">
+        <div className="mm-hero-in">
+          <div className="mm-hero-copy">
+            <div className="mm-live-pill tabular">
+              <i aria-hidden />
+              <span>
+                Finney {asOf} · <b>{subnets.length} Subnets</b> ·{" "}
+                <b>{totalTao.toFixed(2)} τ/ep</b>
+              </span>
+            </div>
+            <h1 className="mm-h1">
+              Audit any subnet.
+              <span>Stake with proof.</span>
+            </h1>
+            <p className="mm-sub">
+              The non-custodial Bittensor subnet terminal that exposes real
+              miner supply breadth, runs seven adversarial audits before
+              emission leaves, and stakes directly from your wallet.
+            </p>
+            <div className="mm-cta-row">
+              <Link href="/subnets" className="mm-btn-dark">
+                <span>Launch Subnet Markets</span>
+                <ArrowRight size={16} strokeWidth={2.1} aria-hidden />
+              </Link>
+              <a href="#narrative-stage" className="btn-soft lg">
+                See X-Ray Story
+              </a>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={studioTab === "reality"}
-          className="st-tab"
-          data-on={studioTab === "reality"}
-          onClick={() => setStudioTab("reality")}
-        >
-          <span className="st-tab-num">02</span>
-          <Eye size={14} strokeWidth={2.2} aria-hidden />
-          <span className="st-tab-copy">
-            <strong>130-Subnet Reality</strong>
-            <small>Emission rank vs real supply lens</small>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={studioTab === "market"}
-          className="st-tab"
-          data-on={studioTab === "market"}
-          onClick={() => setStudioTab("market")}
-        >
-          <span className="st-tab-num">03</span>
-          <Wallet size={14} strokeWidth={2.2} aria-hidden />
-          <span className="st-tab-copy">
-            <strong>Live Market &amp; Staking</strong>
-            <small>Direct Finney wallet stake flow</small>
-          </span>
-        </button>
-      </div>
-
-      {/* ── TAB 01: INTERACTIVE ADVERSARIAL ARENA ─────────────────────────── */}
-      {studioTab === "arena" ? (
-        <div className="st-stage st-arena">
-          <div className="st-arena-ctrl">
-            <div className="st-panel-head">
-              <span className="st-kicker">POLICY PRESET</span>
-              <span className="st-hint">Click a preset or toggle individual guards</span>
+          <div
+            className="mm-hero-visual"
+            ref={heroStageRef}
+            onMouseMove={onHeroMove}
+            onMouseLeave={onHeroLeave}
+          >
+            <div className="mm-slash" ref={heroSlashRef} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/art/hero-slash.png" alt="" />
             </div>
 
-            <div className="st-presets">
-              {(
-                [
-                  { id: "naive", label: "naive_flat", sub: "6/7 broke" },
-                  { id: "quality_only", label: "quality_only", sub: "5/7 broke" },
-                  { id: "hardened", label: "hardened", sub: "0/7 broke" },
-                ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="st-preset-btn"
-                  data-on={preset === p.id}
-                  data-good={p.id === "hardened"}
-                  onClick={() => applyPreset(p.id)}
-                >
-                  <code>{p.label}</code>
-                  <span>{p.sub}</span>
-                </button>
-              ))}
-            </div>
+            <div className="mm-device" ref={heroDevRef}>
+              <div className="dev-top">
+                <span className="dev-net-pill">
+                  <i aria-hidden />
+                  Finney Mainnet · {subnets.length} SN
+                </span>
+                <div className="dev-icons" aria-hidden="true">
+                  <Search size={15} strokeWidth={1.9} />
+                  <ShieldCheck size={15} strokeWidth={1.9} />
+                  <Settings size={15} strokeWidth={1.9} />
+                </div>
+              </div>
 
-            <div className="st-guards">
-              <span className="st-kicker">FOUR MECHANISM GUARDS</span>
-              {DEFENSES.map((d) => {
-                const on =
-                  preset === "hardened"
-                    ? true
-                    : preset === "naive"
-                      ? false
-                      : defenses[d.key];
-                return (
-                  <button
-                    key={d.key}
-                    type="button"
-                    className="st-guard"
-                    data-on={on}
-                    onClick={() => toggleDefense(d.key)}
+              <div>
+                <div className="dev-balance tabular">
+                  {totalTao.toFixed(2)} <small>τ/ep</small>
+                </div>
+                <div className="dev-sub">
+                  {broadCount} broad markets · {openCount} open slots{" "}
+                  <span>{freeUidTotal.toLocaleString("en-US")} free UIDs</span>
+                </div>
+              </div>
+
+              <div className="dev-actions">
+                <Link href="/subnets" className="dev-act">
+                  <Layers size={17} strokeWidth={1.9} aria-hidden />
+                  <span>Markets</span>
+                </Link>
+                <a href="#narrative-stage" className="dev-act">
+                  <Activity size={17} strokeWidth={1.9} aria-hidden />
+                  <span>X-Ray</span>
+                </a>
+                <Link href="/tools/check" className="dev-act">
+                  <ShieldCheck size={17} strokeWidth={1.9} aria-hidden />
+                  <span>Audit</span>
+                </Link>
+                <Link href="/subnets/19" className="dev-act">
+                  <TaoIcon size={18} />
+                  <span>Stake</span>
+                </Link>
+              </div>
+
+              <div className="dev-rows">
+                {heroRows.map(({ s, badge, cls, sub }) => (
+                  <Link
+                    key={s.netuid}
+                    href={`/subnets/${s.netuid}`}
+                    className="dev-row"
                   >
-                    <span className="st-guard-box" aria-hidden>
-                      {on ? <Check size={11} strokeWidth={3} /> : null}
-                    </span>
-                    <div className="st-guard-copy">
-                      <div className="st-guard-top">
-                        <strong>{d.label}</strong>
-                        <span>{d.closes}</span>
+                    <div className="dev-rl">
+                      <div className="dev-av">
+                        <SubnetAvatar netuid={s.netuid} name={s.name} />
                       </div>
-                      <p>{d.desc}</p>
+                      <div>
+                        <div className="dev-rn">
+                          {s.name}{" "}
+                          <span className={`dev-badge ${cls}`}>{badge}</span>
+                        </div>
+                        <div className="dev-rm">{sub}</div>
+                      </div>
                     </div>
-                  </button>
+                    <div className="dev-rr tabular">
+                      <b>{s.tao.toFixed(2)} τ</b>
+                      <span>
+                        α {s.alpha !== null ? s.alpha.toFixed(4) : "—"}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BEAT 2: 4 Tactile AI-3D Feature Cards + Real-Logo Ticker */}
+      <section className="mm-cards-sec">
+        <div className="mm-wrap">
+          <h2 className="mm-sec-h2">Built for Bittensor capital &amp; builders.</h2>
+          <p className="mm-sec-p">
+            Four cohesive protocol surfaces — discover live subnet markets,
+            inspect real miner breadth, stress-test reward rules against seven
+            adversaries, and stake without custody.
+          </p>
+
+          <div className="mm-card-grid">
+            <article className="feat-card c-lime">
+              <div className="feat-art-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/art/card-markets.png"
+                  alt="Subnet Markets 3D Glass Candlesticks"
+                />
+              </div>
+              <div className="feat-body">
+                <h3>Subnet Markets</h3>
+                <p>
+                  Real-time 3-column trading discovery across New Launches, Open
+                  Slots, and Active Markets with real logos and instant
+                  quick-stake.
+                </p>
+                <div className="feat-foot">
+                  <Link href="/subnets" className="feat-btn">
+                    Open Terminal
+                  </Link>
+                  <span className="feat-meta">130 / 130 live</span>
+                </div>
+              </div>
+            </article>
+
+            <article className="feat-card c-sky">
+              <div className="feat-art-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/art/card-xray.png"
+                  alt="Supply X-Ray 3D Optical Prism"
+                />
+              </div>
+              <div className="feat-body">
+                <h3>Supply X-Ray</h3>
+                <p>
+                  Expose Earning Gini*, Top-1 concentration, and multi-day
+                  SN2/SN28 reversals across all 130 subnets before delegating
+                  TAO.
+                </p>
+                <div className="feat-foot">
+                  <Link href="/subnets/supply" className="feat-btn">
+                    Inspect Supply
+                  </Link>
+                  <span className="feat-meta">182 chain reads</span>
+                </div>
+              </div>
+            </article>
+
+            <article className="feat-card c-peach">
+              <div className="feat-art-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/art/card-audit.png"
+                  alt="Adversarial Audit 3D Titanium Shield"
+                />
+              </div>
+              <div className="feat-body">
+                <h3>Adversarial Audit</h3>
+                <p>
+                  Stress-test validator scoring code against weight copying,
+                  collusion rings, Sybil farms, and stale replay with exit 0–4
+                  CI gates.
+                </p>
+                <div className="feat-foot">
+                  <Link href="/tools/check" className="feat-btn">
+                    Open Audit Lab
+                  </Link>
+                  <span className="feat-meta">7 adversaries</span>
+                </div>
+              </div>
+            </article>
+
+            <article className="feat-card c-white">
+              <div className="feat-art-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/art/card-staking.png"
+                  alt="Direct Staking 3D TAO Coins"
+                />
+              </div>
+              <div className="feat-body">
+                <h3>Direct Staking</h3>
+                <p>
+                  Sign native Finney addStake extrinsics directly inside
+                  Bittensor Wallet, Talisman, SubWallet, or Polkadot.js — zero
+                  custody.
+                </p>
+                <div className="feat-foot">
+                  <Link href="/subnets/19" className="feat-btn">
+                    Stake dTAO
+                  </Link>
+                  <span className="feat-meta">Non-custodial</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div className="ticker-strip">
+            {tickerRows.map(({ s, sub, cta, soft }) => (
+              <Link
+                key={s.netuid}
+                href={`/subnets/${s.netuid}`}
+                className="tick-pill"
+              >
+                <div className="tick-l">
+                  <div className="tick-av">
+                    <SubnetAvatar netuid={s.netuid} name={s.name} />
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="tick-name">
+                      SN{s.netuid} {s.name}
+                    </div>
+                    <div className="tick-sub">{sub}</div>
+                  </div>
+                </div>
+                <span className={`tick-act ${soft ? "soft" : ""}`}>{cta}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* BEAT 3: Sticky Scroll-Driven 3-Chapter Narrative over WebGL Bayer Field */}
+      <section className="story-sec" id="narrative-stage">
+        <HeroBackground className="story-canvas" fullCoverage />
+
+        <div className="story-wrap">
+          <div className="story-steps">
+            <article
+              className="story-step"
+              data-chapter="0"
+              data-active={chapter === 0}
+              ref={(el) => {
+                stepRefs.current[0] = el;
+              }}
+              onClick={() => selectChapter(0)}
+            >
+              <div className="st-kicker">
+                <span className="st-step-num">01</span> THE SURFACE ILLUSION
+              </div>
+              <h3>Every emission leaderboard looks healthy at first glance.</h3>
+              <p>
+                Standard Bittensor dashboards rank subnets purely by raw TAO
+                emitted per epoch. On the surface, SN19, SN51, SN4, and SN120
+                all look like thriving top-tier markets competing for stake.
+              </p>
+              <div className="st-progress-track">
+                <div className="st-progress-fill" />
+              </div>
+            </article>
+
+            <article
+              className="story-step"
+              data-chapter="1"
+              data-active={chapter === 1}
+              ref={(el) => {
+                stepRefs.current[1] = el;
+              }}
+              onClick={() => selectChapter(1)}
+            >
+              <div className="st-kicker">
+                <span className="st-step-num">02</span> ON-CHAIN X-RAY SCAN
+              </div>
+              <h3>Peel back emission to see who actually gets paid.</h3>
+              <p>
+                Scroll here and watch the X-Ray beam sweep the live Finney{" "}
+                {asOf} metagraph: SN4 Targon emits 11.33 τ/ep to just 2 miners
+                (70% Top-1), SN120 Affine pays 1 single UID (100% monopoly), and
+                75 of 130 subnets pay ≤ 5 miners.
+              </p>
+              <div className="st-progress-track">
+                <div className="st-progress-fill" />
+              </div>
+            </article>
+
+            <article
+              className="story-step"
+              data-chapter="2"
+              data-active={chapter === 2}
+              ref={(el) => {
+                stepRefs.current[2] = el;
+              }}
+              onClick={() => selectChapter(2)}
+            >
+              <div className="st-kicker">
+                <span className="st-step-num">03</span> ADVERSARIAL HARDENING
+              </div>
+              <h3>Break reward rules locally before emission ever leaves.</h3>
+              <p>
+                Honest quality scoring alone still leaks emission under 5 of 7
+                scripted attacks. Flip the four deterministic guards — or wire{" "}
+                <code>assay check .</code> into GitHub CI — to watch leakage
+                collapse from <code>exit 1 FAIL</code> to{" "}
+                <code>exit 0 PASS</code>.
+              </p>
+              <div className="st-progress-track">
+                <div className="st-progress-fill" />
+              </div>
+            </article>
+          </div>
+
+          <div className="story-stage-col">
+            <div className="stage-window">
+              {beamKey > 0 ? (
+                <div key={beamKey} className="scan-beam fire" aria-hidden />
+              ) : null}
+
+              <div className="stage-chrome">
+                <div className="stage-dots">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <span
+                  className="mono"
+                  style={{ fontSize: 12, color: "var(--ink-3)" }}
+                >
+                  {chapter === 0
+                    ? `finney · ${asOf} · raw emission view`
+                    : chapter === 1
+                      ? `finney · ${asOf} · on-chain supply x-ray`
+                      : "assay-bittensor v0.9.41 · 7-adversary harness"}
+                </span>
+                <span
+                  className={`stage-badge ${
+                    chapter === 1
+                      ? "xray"
+                      : chapter === 2
+                        ? brokeCount > 0
+                          ? "fail"
+                          : "pass"
+                        : ""
+                  }`}
+                >
+                  {chapter === 0
+                    ? "ACT 01 · SURFACE"
+                    : chapter === 1
+                      ? "ACT 02 · X-RAY REVEAL"
+                      : brokeCount > 0
+                        ? "exit 1 · FAIL"
+                        : "exit 0 · PASS"}
+                </span>
+              </div>
+
+              <div className="stage-body">
+                {chapter !== 2 ? (
+                  <div>
+                    <div className="stage-top-copy">
+                      <h4>
+                        {isXray
+                          ? "On-Chain X-Ray: real paid miners & concentration"
+                          : "Top Finney subnets by raw TAO / epoch"}
+                      </h4>
+                      <p>
+                        {isXray
+                          ? "Two top-7 subnets pay ≤ 2 miners. 75 of 130 subnets pay 5 or fewer UIDs."
+                          : "No supply breadth filter applied — every top bar looks equally competitive."}
+                      </p>
+                    </div>
+                    <div className="xr-list">
+                      {xraySubs.map((s) => {
+                        const conc = s.paid <= 2;
+                        const pct = Math.max(12, Math.round((s.tao / 22.52) * 100));
+                        const col = !isXray
+                          ? "#64748b"
+                          : conc
+                            ? "var(--neg)"
+                            : "var(--pos)";
+                        const badgeText = !isXray
+                          ? `Rank #${s.rank}`
+                          : s.paid === 1
+                            ? "1 paid · 100% monopoly"
+                            : `${s.paid} paid · Top-1 ${Math.round(s.top1 ?? 0)}%`;
+                        const badgeCls = !isXray ? "neu" : conc ? "neg" : "pos";
+                        return (
+                          <div
+                            key={s.netuid}
+                            className={`xr-row ${isXray && conc ? "warn" : ""}`}
+                          >
+                            <div className="xr-sn">
+                              <span className="xr-sn-logo">
+                                <SubnetAvatar netuid={s.netuid} name={s.name} />
+                              </span>
+                              <span>
+                                {s.name} <small>SN{s.netuid}</small>
+                              </span>
+                            </div>
+                            <div className="xr-track">
+                              <div
+                                className="xr-fill"
+                                style={{ width: `${pct}%`, background: col }}
+                              />
+                            </div>
+                            <div className="xr-stat tabular">
+                              <span>{s.tao.toFixed(2)}τ</span>
+                              <span className={`xr-badge ${badgeCls}`}>
+                                {badgeText}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="stage-top-copy">
+                      <h4>
+                        {brokeCount > 0
+                          ? `${brokeCount} of 7 adversaries broke this policy`
+                          : "0 of 7 adversaries broke — policy hardened"}
+                      </h4>
+                      <p>
+                        Toggle any guard manually — verified against 17 mainnet
+                        subnets (median TVD 0.001).
+                      </p>
+                    </div>
+                    <div className="adv-split">
+                      <div>
+                        {GUARDS.map((g) => (
+                          <button
+                            key={g.k}
+                            type="button"
+                            className="guard-row"
+                            onClick={() =>
+                              setGState((cur) => ({ ...cur, [g.k]: !cur[g.k] }))
+                            }
+                          >
+                            <div>
+                              <strong>{g.name}</strong>
+                              <span>{g.sub}</span>
+                            </div>
+                            <div className="toggle" data-on={gState[g.k]} />
+                          </button>
+                        ))}
+                      </div>
+                      <div className="sim-box">
+                        {advRows.map((r) => {
+                          const fail = r.v > r.l;
+                          const w = Math.max(5, Math.min(100, (r.v / r.m) * 100));
+                          return (
+                            <div key={r.id} className="sim-row">
+                              <span style={{ fontWeight: 500 }}>{r.id}</span>
+                              <div className="sim-track">
+                                <div
+                                  className="sim-fill"
+                                  style={{
+                                    width: `${w}%`,
+                                    background: fail
+                                      ? "var(--neg)"
+                                      : "var(--pos)",
+                                  }}
+                                />
+                              </div>
+                              <span
+                                className="mono"
+                                style={{
+                                  textAlign: "right",
+                                  fontWeight: 600,
+                                  color: fail ? "var(--neg)" : "var(--pos)",
+                                }}
+                              >
+                                {r.v.toFixed(3)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="stage-foot">
+                  <span>
+                    {chapter === 0
+                      ? "Keep scrolling to trigger the on-chain X-Ray scan beam."
+                      : chapter === 1
+                        ? "45 subnets pay 0 miners · 75 pay ≤ 5 miners (41.8% of emission)."
+                        : "Flip any guard above to test real emission leakage interactively."}
+                  </span>
+                  <Link
+                    href={chapter === 2 ? "/tools/check" : "/subnets/supply"}
+                  >
+                    <span>
+                      {chapter === 2 ? "Open Audit Lab" : "Inspect Supply 130"}
+                    </span>
+                    <ArrowRight size={13} strokeWidth={2.2} aria-hidden />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Seamless Dark-Curtain Bridge */}
+      <div className="dark-bridge" aria-hidden="true" />
+
+      {/* BEAT 4: Full-Bleed Obsidian Pro Mode + 130-Subnet Constellation */}
+      <section className="pro-band">
+        <div className="pro-in">
+          <div>
+            <div className="pro-kicker">Pro Mode · Verifiable Protocol Engine</div>
+            <h2 className="pro-h2">Go pro in one command.</h2>
+            <p className="pro-p">
+              Inspect all 130 Finney subnets at once, verify reward-model
+              fidelity against live mainnet, or gate pull requests in CI with
+              zero third-party runtime dependencies.
+            </p>
+            <div className="pro-metrics tabular">
+              <div className="pro-m">
+                <strong>0.001 TVD</strong>
+                <span>median fidelity on 17 mainnet SN</span>
+              </div>
+              <div className="pro-m">
+                <strong>601 tests</strong>
+                <span>13 CLI commands · Py 3.10–3.13</span>
+              </div>
+              <div className="pro-m">
+                <strong>{repoCount} / 130</strong>
+                <span>verified GitHub repos &amp; logos</span>
+              </div>
+              <div className="pro-m">
+                <strong>0 custody</strong>
+                <span>native Substrate wallet signing</span>
+              </div>
+            </div>
+
+            <div className="pro-cli">
+              <span>pip install assay-bittensor &amp;&amp; assay health</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const cmd = "pip install assay-bittensor && assay health";
+                  if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(cmd).catch(() => {});
+                  }
+                  setCopiedPro(true);
+                  setTimeout(() => setCopiedPro(false), 1800);
+                }}
+              >
+                {copiedPro ? (
+                  <>
+                    <Check size={13} strokeWidth={2.2} />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy size={13} strokeWidth={2} />
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="constellation-box">
+            <div className="con-top">
+              <div>
+                <h3>130-Subnet Live Supply Constellation</h3>
+                <p>
+                  Hover any cell to inspect · click to open its stake &amp;
+                  telemetry page
+                </p>
+              </div>
+              {hudSub ? (
+                <div className="con-hud tabular">
+                  <div className="con-hud-logo">
+                    <SubnetAvatar netuid={hudSub.netuid} name={hudSub.name} />
+                  </div>
+                  <div>
+                    <strong>
+                      SN{hudSub.netuid} · {hudSub.name}
+                    </strong>
+                    <span>
+                      {hudSub.tao.toFixed(2)} τ/ep · {hudSub.paid} paid
+                      {hudSub.paid >= 2 && hudSub.top1 !== null
+                        ? ` · Top-1 ${hudSub.top1.toFixed(1)}%`
+                        : hudSub.paid === 1
+                          ? " · Monopoly"
+                          : ""}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="con-grid">
+              {subnets.map((s) => {
+                const cls =
+                  s.paid >= 20
+                    ? "wide"
+                    : s.paid >= 6
+                      ? "narrow"
+                      : s.paid >= 1
+                        ? "thin"
+                        : "zero";
+                return (
+                  <Link
+                    key={s.netuid}
+                    href={`/subnets/${s.netuid}`}
+                    className={`con-cell ${cls}`}
+                    aria-label={`SN${s.netuid} ${s.name}`}
+                    onMouseEnter={() => setHudSub(s)}
+                    onFocus={() => setHudSub(s)}
+                  />
                 );
               })}
             </div>
 
-            <div className="st-arena-note">
-              <b>Calibration finding:</b> At a <code>0.15</code> floor,{" "}
-              <code>noise_flood</code> leaked <code>0.053</code> across ±0.12
-              evaluator noise. Raising the floor to <code>0.30</code> dropped it
-              to <code>0.000</code>.
-            </div>
-          </div>
-
-          <div className="st-arena-viz">
-            <div className="st-verdict-bar" data-pass={brokenCount === 0}>
-              <div className="st-verdict-l">
-                {brokenCount === 0 ? (
-                  <ShieldCheck size={16} strokeWidth={2.3} />
-                ) : (
-                  <ShieldAlert size={16} strokeWidth={2.3} />
-                )}
-                <span>
-                  {brokenCount === 0
-                    ? "All 7 adversarial checks held"
-                    : `${brokenCount} of 7 scenarios broke this policy`}
-                </span>
-              </div>
-              <span className="st-exit-code">
-                {brokenCount === 0 ? "EXIT 0 · PASS" : "EXIT 1 · FAIL"}
-              </span>
-            </div>
-
-            <div className="st-bars">
-              {liveScenarios.map((s) => (
-                <div key={s.id} className="st-bar-row" data-held={s.held}>
-                  <div className="st-bar-meta">
-                    <span className="st-bar-status">
-                      {s.held ? (
-                        <Check size={11} strokeWidth={2.8} />
-                      ) : (
-                        <X size={11} strokeWidth={2.8} />
-                      )}
-                    </span>
-                    <code className="st-bar-id">{s.id}</code>
-                    <span className="st-bar-desc">{s.note}</span>
-                    <span className="st-bar-nums">
-                      <b>{s.score.toFixed(3)}</b>
-                      <small>{s.limitText}</small>
-                    </span>
-                  </div>
-                  <div className="st-bar-track">
-                    <span
-                      className="st-bar-fill"
-                      style={{ width: `${Math.max(s.score > 0 ? 4 : 0, s.barPct)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="st-viz-foot">
-              <span>Verified against 17 mainnet subnets · median TVD 0.001</span>
-              <Link href="/tools/check" className="st-inline-cta">
-                <span>Inspect 5 real subnet repos</span>
-                <ArrowRight size={13} strokeWidth={2.2} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* ── TAB 02: 130-SUBNET REALITY INTERACTIVE LENS ───────────────────── */}
-      {studioTab === "reality" ? (
-        <div className="st-stage st-reality">
-          <div className="st-lens-head">
-            <div>
-              <span className="st-kicker">
-                FINNEY {summary.asOf} · {summary.totalSubnets}/
-                {summary.totalSubnets} SUBNETS
-              </span>
-              <h3 className="st-h3">
-                {lens === "dashboard"
-                  ? "Standard dashboards only rank raw emission — hiding who actually gets paid."
-                  : "On-chain supply exposes single-UID monopolies sitting beside open markets."}
-              </h3>
-            </div>
-
-            <div className="st-lens-toggle" role="group" aria-label="Reality lens">
-              <button
-                type="button"
-                className="st-lens-btn"
-                data-on={lens === "dashboard"}
-                onClick={() => setLens("dashboard")}
-              >
-                Raw Emission View
-              </button>
-              <button
-                type="button"
-                className="st-lens-btn"
-                data-on={lens === "structure"}
-                onClick={() => setLens("structure")}
-              >
-                Supply Structure View
-              </button>
-            </div>
-          </div>
-
-          {/* 3-Segment Network Split Bar */}
-          <div className="st-net-bar-card">
-            <div className="st-net-top">
-              <span>Network miner-half payout distribution</span>
-              <b>{summary.totalTao.toFixed(2)} TAO / epoch</b>
-            </div>
-            <div className="st-net-bar">
-              <span
-                className="seg wide"
-                style={{ width: `${summary.widePct}%` }}
-                title={`20+ paid miners: ${summary.widePct.toFixed(1)}%`}
-              />
-              <span
-                className="seg narrow"
-                style={{ width: `${summary.narrowPct}%` }}
-                title={`6-19 paid miners: ${summary.narrowPct.toFixed(1)}%`}
-              />
-              <span
-                className="seg held"
-                style={{ width: `${summary.heldPct}%` }}
-                title={`<=5 paid miners: ${summary.heldPct.toFixed(1)}%`}
-              />
-            </div>
-            <div className="st-net-leg">
+            <div className="con-leg">
               <span>
-                <i className="dot g" /> <b>{summary.widePct.toFixed(0)}%</b>{" "}
-                wide 20+ ({summary.wideCount} SN)
+                <b style={{ color: "#18c97e" }}>●</b> Wide ≥20 ({broadCount})
               </span>
               <span>
-                <i className="dot a" /> <b>{summary.narrowPct.toFixed(0)}%</b>{" "}
-                narrow 6–19 ({summary.narrowCount} SN)
+                <b style={{ color: "#f5a524" }}>●</b> Narrow 6–19 (21)
               </span>
               <span>
-                <i className="dot r" /> <b>{summary.heldPct.toFixed(0)}%</b>{" "}
-                concentrated ≤5 ({summary.heldCount} SN · {summary.zeroPaid}{" "}
-                zero-paid)
+                <b style={{ color: "#ff5e24" }}>●</b> ≤5 paid (30)
               </span>
-            </div>
-          </div>
-
-          {/* Interactive Subnet Rows that Transform When Switching Lens */}
-          <div className="st-real-list">
-            {realitySubnets.map((sn) => {
-              const isMono = sn.paid_miners <= 2 || (sn.top1_share ?? 0) >= 0.5;
-              const isWide = sn.paid_miners >= 20;
-              const taoPct = Math.min(100, (sn.miner_tao / 23) * 100);
-              return (
-                <Link
-                  key={sn.netuid}
-                  href={`/subnets/${sn.netuid}`}
-                  className="st-real-row"
-                  data-lens={lens}
-                  data-tone={
-                    lens === "dashboard"
-                      ? "neutral"
-                      : isMono
-                        ? "red"
-                        : isWide
-                          ? "green"
-                          : "amber"
-                  }
-                >
-                  <span className="st-real-id">SN{sn.netuid}</span>
-                  <span className="st-real-name">{sn.name}</span>
-
-                  <div className="st-real-track">
-                    <span
-                      className="st-real-fill"
-                      style={{ width: `${taoPct}%` }}
-                    />
-                  </div>
-
-                  <strong className="st-real-tao">
-                    {sn.miner_tao.toFixed(2)} τ/ep
-                  </strong>
-
-                  <div className="st-real-reveal">
-                    {lens === "dashboard" ? (
-                      <span className="st-pill-dim">Emission rank only</span>
-                    ) : (
-                      <>
-                        <span
-                          className={`st-pill ${
-                            isMono ? "red" : isWide ? "green" : "amber"
-                          }`}
-                        >
-                          {sn.paid_miners} paid
-                        </span>
-                        <span
-                          className={`st-pill ${
-                            (sn.top1_share ?? 0) >= 0.5
-                              ? "red"
-                              : (sn.top1_share ?? 0) >= 0.2
-                                ? "amber"
-                                : "green"
-                          }`}
-                        >
-                          T1{" "}
-                          {sn.top1_share !== null
-                            ? `${Math.round(sn.top1_share * 100)}%`
-                            : "—"}
-                        </span>
-                        {!sn.has_repo ? (
-                          <span className="st-pill red">No Repo</span>
-                        ) : null}
-                      </>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="st-viz-foot">
-            <span>
-              {summary.publishedRepos}/{summary.totalSubnets} GitHub repos ·{" "}
-              {summary.publishedDiscord} Discord links read from Finney Identities
-            </span>
-            <Link href="/subnets/supply" className="st-inline-cta">
-              <span>Explore full 130-subnet supply charts</span>
-              <ArrowRight size={13} strokeWidth={2.2} />
-            </Link>
-          </div>
-        </div>
-      ) : null}
-
-      {/* ── TAB 03: LIVE MARKET & DIRECT WALLET STAKING PREVIEW ───────────── */}
-      {studioTab === "market" && activeSn ? (
-        <div className="st-stage st-market">
-          <div className="st-mk-list">
-            <div className="st-panel-head">
-              <span className="st-kicker">SELECT A SUBNET TO INSPECT</span>
-              <span className="st-hint">Real Finney {summary.asOf} figures</span>
-            </div>
-
-            {featuredSubnets.map((sn) => {
-              const on = sn.netuid === activeSn.netuid;
-              return (
-                <button
-                  key={sn.netuid}
-                  type="button"
-                  className="st-mk-item"
-                  data-on={on}
-                  onClick={() => setSelectedSnId(sn.netuid)}
-                >
-                  <div className="st-mk-id">
-                    <span className="st-mk-sn">SN{sn.netuid}</span>
-                    <div>
-                      <strong>{sn.name}</strong>
-                      <small>
-                        {sn.paid_miners} paid ·{" "}
-                        {sn.free_slots > 0
-                          ? `${sn.free_slots} open slots`
-                          : "Full cap"}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="st-mk-val">
-                    <b>{sn.miner_tao.toFixed(2)} τ/ep</b>
-                    <small>
-                      α {sn.alpha_price ? sn.alpha_price.toFixed(4) : "—"}
-                    </small>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="st-mk-widget">
-            <div className="st-mk-whead">
-              <div>
-                <span className="st-kicker">NON-CUSTODIAL dTAO STAKE FLOW</span>
-                <h4>
-                  SN{activeSn.netuid} · {activeSn.name}
-                </h4>
-              </div>
-              <span className="st-mk-badge">
-                <Lock size={10} /> Direct Wallet
+              <span>
+                <b style={{ color: "#4b5563" }}>●</b> Zero paid (45)
               </span>
-            </div>
-
-            <div className="st-mk-amounts">
-              {[1, 5, 10, 25].map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  className="st-mk-amt"
-                  data-on={previewTao === amt}
-                  onClick={() => setPreviewTao(amt)}
-                >
-                  {amt} τ
-                </button>
-              ))}
-            </div>
-
-            <div className="st-mk-quote">
-              <div className="st-mk-qrow">
-                <span>You stake (Finney TAO)</span>
-                <b>{previewTao.toFixed(2)} τ</b>
-              </div>
-              <div className="st-mk-qrow">
-                <span>Est. Subnet Alpha (α)</span>
-                <b className="accent">
-                  {estAlpha !== null ? `${estAlpha.toFixed(1)} α` : "—"}
-                </b>
-              </div>
-              <div className="st-mk-qrow">
-                <span>Supply breadth &amp; Top-1</span>
-                <span>
-                  {activeSn.paid_miners} paid · T1{" "}
-                  {activeSn.top1_share !== null
-                    ? `${Math.round(activeSn.top1_share * 100)}%`
-                    : "—"}
-                </span>
-              </div>
-              <div className="st-mk-qrow">
-                <span>Supported wallets</span>
-                <span>Bittensor · Talisman · SubWallet · Polkadot.js</span>
-              </div>
-            </div>
-
-            <div className="st-mk-ctas">
               <Link
-                href={`/subnets/${activeSn.netuid}`}
-                className="hm-btn-pri"
+                href="/subnets/supply"
+                style={{
+                  color: "#ff6b35",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                }}
               >
-                <Wallet size={14} strokeWidth={2.2} />
-                <span>Open SN{activeSn.netuid} &amp; Stake</span>
-                <ArrowRight size={14} />
-              </Link>
-              <Link href="/subnets" className="hm-btn-sec">
-                <Layers size={14} />
-                <span>All 130 Subnets</span>
+                Full Supply 130 →
               </Link>
             </div>
           </div>
         </div>
-      ) : null}
-    </div>
-  );
-}
-
-/* ── Compact One-Line Copyable CLI Bar ────────────────────────────────────── */
-
-const CLI_MODES = [
-  {
-    id: "install",
-    label: "Install",
-    cmd: "pip install assay-bittensor && assay health",
-    note: "Zero runtime deps · direct Finney read",
-  },
-  {
-    id: "check",
-    label: "Audit repo",
-    cmd: "assay check .",
-    note: "7 adversaries · deterministic exit 0–4",
-  },
-  {
-    id: "scan",
-    label: "Scan 130 SN",
-    cmd: "assay scan --all --format json",
-    note: "Full network payout & Gini* snapshot",
-  },
-] as const;
-
-export function HeroCliBar() {
-  const [modeId, setModeId] =
-    useState<(typeof CLI_MODES)[number]["id"]>("install");
-  const [copied, setCopied] = useState(false);
-
-  const active = CLI_MODES.find((m) => m.id === modeId) ?? CLI_MODES[0];
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(active.cmd);
-    } catch {
-      /* ignore */
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
-
-  return (
-    <div className="hm-cli">
-      <div className="hm-cli-tabs" role="tablist" aria-label="CLI presets">
-        {CLI_MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            role="tab"
-            aria-selected={modeId === m.id}
-            className="hm-cli-tab"
-            data-on={modeId === m.id}
-            onClick={() => {
-              setModeId(m.id);
-              setCopied(false);
-            }}
-          >
-            {m.label}
-          </button>
-        ))}
-        <span className="hm-cli-note">{active.note}</span>
-      </div>
-
-      <div className="hm-cli-line">
-        <span className="hm-cli-prompt" aria-hidden>
-          $
-        </span>
-        <code className="hm-cli-code">{active.cmd}</code>
-        <button
-          type="button"
-          className="hm-cli-copy"
-          data-copied={copied}
-          onClick={handleCopy}
-          aria-label={copied ? "Copied command" : "Copy command"}
-        >
-          {copied ? (
-            <Check size={13} strokeWidth={2.5} />
-          ) : (
-            <Copy size={13} strokeWidth={2} />
-          )}
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Dual-Theme High-Contrast FAQ Accordion ───────────────────────────────── */
-
-export type FaqItem = { q: string; a: string };
-
-export function TerminalFaq({
-  eyebrow,
-  title,
-  body,
-  cta,
-  ctaHref,
-  items,
-}: {
-  eyebrow: string;
-  title: string;
-  body: string;
-  cta: string;
-  ctaHref: string;
-  items: FaqItem[];
-}) {
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
-
-  return (
-    <div className="hm-faq">
-      <div className="hm-faq-left">
-        <span className="hm-eyebrow">{eyebrow}</span>
-        <h2 className="hm-h2">{title}</h2>
-        <p className="hm-lede">{body}</p>
-        <div className="hm-faq-links">
-          <Link href={ctaHref} className="hm-btn-sec sm">
-            <span>{cta}</span>
-            <ArrowUpRight size={13} strokeWidth={2.2} />
-          </Link>
-          <Link href="/roadmap" className="hm-btn-sec sm">
-            <Activity size={13} />
-            <span>Roadmap</span>
-          </Link>
-        </div>
-      </div>
-
-      <div className="hm-faq-right">
-        {items.map((item, i) => {
-          const isOpen = openIdx === i;
-          return (
-            <div className="hm-faq-item" key={item.q} data-open={isOpen}>
-              <button
-                type="button"
-                className="hm-faq-q"
-                aria-expanded={isOpen}
-                onClick={() => setOpenIdx(isOpen ? null : i)}
-              >
-                <span>{item.q}</span>
-                <span className="hm-faq-ic" aria-hidden>
-                  {isOpen ? (
-                    <Minus size={14} strokeWidth={2.2} />
-                  ) : (
-                    <Plus size={14} strokeWidth={2.2} />
-                  )}
-                </span>
-              </button>
-              {isOpen ? <p className="hm-faq-a">{item.a}</p> : null}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-export function LiveTapePill({ sn }: { sn: StudioSubnet }) {
-  const isHot = sn.stage === "nearly-full";
-  return (
-    <Link
-      href={`/subnets/${sn.netuid}`}
-      className="hm-tape-pill"
-      data-hot={isHot}
-    >
-      {isHot ? <Flame size={11} className="hm-tape-hot-ic" aria-hidden /> : null}
-      <span className="hm-tape-sn">SN{sn.netuid}</span>
-      <span className="hm-tape-name">{sn.name}</span>
-      <b className="hm-tape-val">{sn.miner_tao.toFixed(2)}τ</b>
-      {isHot ? (
-        <em className="hm-tape-tag">{sn.free_slots} open</em>
-      ) : (
-        <em className="hm-tape-paid">{sn.paid_miners}p</em>
-      )}
-    </Link>
+      </section>
+    </main>
   );
 }

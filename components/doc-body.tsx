@@ -1,22 +1,6 @@
 import type { ReactNode } from "react";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
-import { Code } from "@astryxdesign/core/Code";
-import { Banner } from "@astryxdesign/core/Banner";
-import { List } from "@astryxdesign/core/List";
-import { Item } from "@astryxdesign/core/Item";
-import { VStack } from "@astryxdesign/core/VStack";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-} from "@astryxdesign/core/Table";
+import { AlertTriangle, Info } from "lucide-react";
 import type { Page, Section } from "@/lib/docs";
-import { OutputBlock } from "./output-block";
-import { ShikiCode } from "./shiki-code";
 
 function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
@@ -24,7 +8,7 @@ function Inline({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
-          <Code key={i}>{part.slice(1, -1)}</Code>
+          <code key={i}>{part.slice(1, -1)}</code>
         ) : (
           <span key={i}>{part}</span>
         ),
@@ -33,28 +17,17 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-function mapLang(
-  language: string,
-): "python" | "yaml" | "bash" | "json" | "text" {
-  const l = language.toLowerCase();
-  if (l === "python" || l === "py") return "python";
-  if (l === "yaml" || l === "yml") return "yaml";
-  if (l === "bash" || l === "sh" || l === "shell") return "bash";
-  if (l === "json") return "json";
-  return "text";
-}
-
-function CodeSample({ language, code }: { language: string; code: string }) {
-  if (language === "terminal") {
-    return <OutputBlock code={code} maxHeight={520} />;
-  }
+function CodeCard({ language, code }: { language: string; code: string }) {
   return (
-    <ShikiCode
-      code={code}
-      lang={mapLang(language)}
-      caption={language}
-      maxHeight={520}
-    />
+    <div className="code-box-dark">
+      <div className="code-box-head">
+        <span>{language === "terminal" ? "terminal" : language}</span>
+        <span>assay</span>
+      </div>
+      <pre>
+        <code>{code}</code>
+      </pre>
+    </div>
   );
 }
 
@@ -62,93 +35,128 @@ function Block({ block }: { block: Section["body"][number] }): ReactNode {
   switch (block.kind) {
     case "p":
       return (
-        <Text as="p" type="body" display="block">
+        <p className="doc-p">
           <Inline text={block.text} />
-        </Text>
+        </p>
       );
 
     case "h3":
       return (
-        <Heading level={3} id={block.id}>
+        <h3
+          id={block.id}
+          style={{
+            margin: "24px 0 10px",
+            fontSize: 17,
+            fontWeight: 700,
+            letterSpacing: "-0.015em",
+            color: "var(--ink-1)",
+          }}
+        >
           {block.text}
-        </Heading>
+        </h3>
       );
 
     case "code":
-      return <CodeSample language={block.lang} code={block.code} />;
+      return <CodeCard language={block.lang} code={block.code} />;
 
     case "note":
       return (
-        <Banner
-          status={block.warn ? "warning" : "info"}
-          title={block.warn ? "Caution" : "Note"}
-          description={<Inline text={block.text} />}
-        />
+        <div
+          className={`doc-callout ${block.warn ? "" : "pos"}`}
+          style={
+            block.warn
+              ? {
+                  background: "var(--warn-soft)",
+                  borderColor: "rgba(217, 119, 6, 0.25)",
+                }
+              : undefined
+          }
+        >
+          {block.warn ? (
+            <AlertTriangle
+              size={18}
+              strokeWidth={2}
+              style={{ color: "var(--warn)" }}
+              aria-hidden
+            />
+          ) : (
+            <Info size={18} strokeWidth={2} aria-hidden />
+          )}
+          <div>
+            <strong>{block.warn ? "Caution: " : "Note: "}</strong>
+            <Inline text={block.text} />
+          </div>
+        </div>
       );
 
     case "list":
       return (
-        <List listStyle="disc" density="compact">
+        <ul
+          style={{
+            margin: "0 0 18px",
+            paddingLeft: 20,
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            color: "var(--ink-2)",
+            fontSize: 15,
+            lineHeight: 1.65,
+          }}
+        >
           {block.items.map((item) => (
-            <Item key={item} label={<Inline text={item} />} />
+            <li key={item}>
+              <Inline text={item} />
+            </li>
           ))}
-        </List>
+        </ul>
       );
 
     case "table":
       return (
-        <div className="table-scroll">
-          <Table density="compact" dividers="rows" textOverflow="wrap">
-            <TableHeader>
-              <TableRow>
+        <div className="doc-tbl-wrap">
+          <table className="doc-tbl">
+            <thead>
+              <tr>
                 {block.head.map((h) => (
-                  <TableHeaderCell key={h}>{h}</TableHeaderCell>
+                  <th key={h}>{h}</th>
                 ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+              </tr>
+            </thead>
+            <tbody>
               {block.rows.map((row, i) => (
-                <TableRow key={i}>
+                <tr key={i}>
                   {row.map((cell, j) => (
-                    <TableCell key={j}>
-                      {j === 0 ? (
-                        <Text type="body">{cell}</Text>
-                      ) : (
-                        <Text type="supporting" color="secondary">
-                          {cell}
-                        </Text>
-                      )}
-                    </TableCell>
+                    <td key={j}>
+                      {j === 0 ? <b>{cell}</b> : <Inline text={cell} />}
+                    </td>
                   ))}
-                </TableRow>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
         </div>
       );
 
     case "formula":
-      return <ShikiCode code={block.text} lang="text" caption="formula" />;
+      return <CodeCard language="formula" code={block.text} />;
 
     case "stats":
       return (
-        <div className="table-scroll">
-          <Table density="compact" dividers="rows">
-            <TableBody>
+        <div className="doc-tbl-wrap">
+          <table className="doc-tbl">
+            <tbody>
               {block.rows.map(([k, v]) => (
-                <TableRow key={k}>
-                  <TableCell>
-                    <Text type="body">{k}</Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text type="code" hasTabularNumbers>
-                      {v}
-                    </Text>
-                  </TableCell>
-                </TableRow>
+                <tr key={k}>
+                  <td>
+                    <b>{k}</b>
+                  </td>
+                  <td>
+                    <span className="code-badge">{v}</span>
+                  </td>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
         </div>
       );
 
@@ -157,30 +165,29 @@ function Block({ block }: { block: Section["body"][number] }): ReactNode {
   }
 }
 
-export function DocBody({ page }: { page: Page }) {
+export function DocBody({
+  page,
+  groupTitle,
+}: {
+  page: Page;
+  groupTitle?: string;
+}) {
   return (
     <article>
-      <VStack gap={3} className="border-b border-default pb-6">
-        <Heading level={1}>{page.title}</Heading>
-        <Text type="large" color="secondary" display="block">
-          {page.lede}
-        </Text>
-      </VStack>
+      {groupTitle ? <div className="doc-crumb">{groupTitle}</div> : null}
+      <h1 className="doc-h1">{page.title}</h1>
+      <p className="doc-lede">{page.lede}</p>
 
-      <VStack gap={8} className="pt-8">
-        {page.sections.map((section) => (
-          <VStack gap={4} key={section.id} id={section.id}>
-            <Heading level={2} id={`${section.id}-title`}>
-              {section.title}
-            </Heading>
-            <VStack gap={4}>
-              {section.body.map((block, i) => (
-                <Block block={block} key={i} />
-              ))}
-            </VStack>
-          </VStack>
-        ))}
-      </VStack>
+      {page.sections.map((section) => (
+        <section key={section.id} id={section.id}>
+          <h2 className="doc-h2" id={`${section.id}-title`}>
+            {section.title}
+          </h2>
+          {section.body.map((block, i) => (
+            <Block block={block} key={i} />
+          ))}
+        </section>
+      ))}
     </article>
   );
 }

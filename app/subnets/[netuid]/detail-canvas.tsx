@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -15,578 +15,669 @@ import {
   YAxis,
 } from "recharts";
 import {
-  AlertTriangle,
-  ArrowUpRight,
+  Activity,
+  BarChart3,
   Check,
-  Code2,
-  Copy,
+  GitBranch,
   Globe,
   MessageCircle,
+  Share2,
   ShieldAlert,
-  ShieldCheck,
-  Terminal,
+  TrendingUp,
+  Users,
 } from "lucide-react";
-import {
-  bandOf,
-  discordInfo,
-  fmt,
-  hostOf,
-  occupancyPct,
-  repoSlug,
-  safeExternalUrl,
-  type SubnetRow,
-} from "../types";
+import { SubnetAvatar } from "@/components/subnet-avatar";
 import type { SeriesPoint } from "@/lib/subnet-series";
+import type { SubnetRow } from "../types";
 
-type SeriesMetric =
+type MetricKey =
   | "earning_miners"
   | "top1_pct"
   | "earning_gini"
   | "earning_fraction_pct";
 
-const METRIC_META: Record<
-  SeriesMetric,
-  { label: string; color: string; unit: string }
-> = {
-  earning_miners: { label: "Paid Miners", color: "#22c55e", unit: " UIDs" },
-  top1_pct: { label: "Top-1 Share", color: "#f59e0b", unit: "%" },
-  earning_gini: { label: "Earning Gini*", color: "#ff5a1f", unit: "" },
-  earning_fraction_pct: {
-    label: "Earning Fraction",
-    color: "#38bdf8",
-    unit: "%",
+const METRICS: {
+  key: MetricKey;
+  label: string;
+  short: string;
+  unit: string;
+  color: string;
+}[] = [
+  {
+    key: "earning_miners",
+    label: "Paid Miners",
+    short: "Paid Miners",
+    unit: "",
+    color: "#009e52",
   },
-};
+  {
+    key: "top1_pct",
+    label: "Top-1 Share",
+    short: "Top-1",
+    unit: "%",
+    color: "#ff551a",
+  },
+  {
+    key: "earning_gini",
+    label: "Earning Gini*",
+    short: "Gini*",
+    unit: "",
+    color: "#d4820a",
+  },
+  {
+    key: "earning_fraction_pct",
+    label: "Earning Fraction",
+    short: "Fraction",
+    unit: "%",
+    color: "#2563eb",
+  },
+];
 
-const AUDITED_IDS = new Set([22, 34, 44]);
+function safeUrl(u: string | null | undefined): string | null {
+  const s = (u ?? "").trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s)) return s;
+  return `https://${s}`;
+}
 
 export function DetailCanvas({
   row,
+  rank,
   series,
   peers,
-  payoutRank,
-  totalSubnets,
 }: {
   row: SubnetRow;
+  rank: number;
   series: SeriesPoint[];
   peers: SubnetRow[];
-  payoutRank: number;
-  totalSubnets: number;
 }) {
-  const [metric, setMetric] = useState<SeriesMetric>("earning_miners");
-  const [tab, setTab] = useState<"supply" | "identity" | "miners">("supply");
-  const [copiedReg, setCopiedReg] = useState(false);
-
-  const repoUrl = safeExternalUrl(row.github_repo);
-  const siteUrl = safeExternalUrl(row.subnet_url);
-  const disc = discordInfo(row.discord);
-  const slug = repoSlug(row.github_repo);
-  const band = bandOf(row.paid_miners);
-  const occ = occupancyPct(row);
-  const paidCount = row.paid_miners ?? 0;
-  const paidRatio =
-    row.registered && row.registered > 0
-      ? Math.min(100, (paidCount / row.registered) * 100)
-      : 0;
-  const top1Comparable = paidCount >= 2 && row.top1_share !== null;
-  const top1Pct = top1Comparable ? (row.top1_share ?? 0) * 100 : null;
-  const giniComparable = paidCount >= 2 && row.earning_gini !== null;
-  const giniVal = giniComparable ? row.earning_gini : null;
-
   const hasSeries = series.length >= 2;
-  const mMeta = METRIC_META[metric];
+  const [metric, setMetric] = useState<MetricKey>("earning_miners");
+  const [chartType, setChartType] = useState<"line" | "bar">(
+    hasSeries ? "line" : "bar",
+  );
+  const [shared, setShared] = useState(false);
+
+  const mMeta = METRICS.find((m) => m.key === metric) ?? METRICS[0];
+  const repoUrl = safeUrl(row.github_repo);
+  const siteUrl = safeUrl(row.subnet_url);
+  const discUrl = safeUrl(row.discord);
+
+  const paid = row.paid_miners ?? 0;
+  const reg = row.registered ?? 0;
+  const maxSlots = row.max_slots ?? 0;
+  const freeSlots = row.free_slots ?? 0;
+  const unpaid = Math.max(0, reg - paid);
+  const paidPct = reg > 0 ? (paid / reg) * 100 : 0;
+  const unpaidPct = 100 - paidPct;
+  const t1Pct = row.top1_share !== null ? row.top1_share * 100 : null;
+
+  // Compute primary readout & real multi-day delta
+  const firstVal = hasSeries ? series[0][metric] : 0;
+  const lastVal = hasSeries ? series[series.length - 1][metric] : 0;
+  const diffVal = lastVal - firstVal;
+  const diffPct = firstVal ? ((diffVal / firstVal) * 100).toFixed(1) : "0.0";
+  const isNegDelta =
+    metric === "top1_pct" ? diffVal > 0 : diffVal < 0;
 
   const peerData = peers.map((p) => ({
+    netuid: p.netuid,
     label: `SN${p.netuid}`,
     name: p.name,
-    netuid: p.netuid,
     tao: Number((p.miner_tao ?? 0).toFixed(2)),
     paid: p.paid_miners ?? 0,
     isCurrent: p.netuid === row.netuid,
   }));
 
-  const regCmd = `btcli subnets register --netuid ${row.netuid}`;
-  const copyReg = async () => {
-    try {
-      await navigator.clipboard.writeText(regCmd);
-    } catch {
-      /* ignore */
-    }
-    setCopiedReg(true);
-    setTimeout(() => setCopiedReg(false), 1600);
-  };
-
   return (
-    <div className="sd-canvas">
-      {/* Dynamic Data Chart Card */}
-      <section className="sd-chart-card" aria-label="On-chain data chart">
-        <div className="sd-chart-head">
-          <div>
-            <span className="sd-kicker">
-              {hasSeries
-                ? `MULTI-DAY FINNEY STREAM · ${series.length} ON-CHAIN READS`
-                : `NETWORK POSITIONING · RANK #${payoutRank} OF ${totalSubnets} · DAY-1 STREAM`}
-            </span>
-            <h2 className="sd-chart-title">
-              {hasSeries
-                ? `${mMeta.label} over observed Finney blocks`
-                : `Miner-half payout vs adjacent subnets (τ/epoch)`}
-            </h2>
+    <div>
+      {/* Asset Header */}
+      <div className="uni-head">
+        <div className="uni-id">
+          <div className="uni-emblem">
+            <SubnetAvatar netuid={row.netuid} name={row.name} />
           </div>
+          <div className="uni-title-row">
+            <h1>{row.name}</h1>
+            <span className="uni-ticker">SN{row.netuid}</span>
+          </div>
+        </div>
 
-          {hasSeries ? (
-            <div className="sd-metric-pills" role="tablist">
-              {(Object.keys(METRIC_META) as SeriesMetric[]).map((k) => (
+        <div className="uni-head-icons">
+          {repoUrl ? (
+            <a
+              className="uni-ic-btn"
+              href={repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="GitHub Repository"
+              aria-label="GitHub Repository"
+            >
+              <GitBranch size={17} strokeWidth={1.85} />
+            </a>
+          ) : null}
+          {siteUrl ? (
+            <a
+              className="uni-ic-btn"
+              href={siteUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="Official Website"
+              aria-label="Official Website"
+            >
+              <Globe size={17} strokeWidth={1.85} />
+            </a>
+          ) : null}
+          {discUrl ? (
+            <a
+              className="uni-ic-btn"
+              href={discUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="Discord"
+              aria-label="Discord"
+            >
+              <MessageCircle size={17} strokeWidth={1.85} />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            className="uni-ic-btn"
+            title="Copy subnet link"
+            aria-label="Copy subnet link"
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                navigator.clipboard?.writeText(window.location.href).catch(() => {});
+              }
+              setShared(true);
+              setTimeout(() => setShared(false), 1600);
+            }}
+          >
+            {shared ? (
+              <Check size={17} strokeWidth={2.1} color="var(--pos)" />
+            ) : (
+              <Share2 size={16} strokeWidth={1.85} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Hero Metric Readout */}
+      {hasSeries ? (
+        <>
+          <div className="uni-price tabular">
+            {metric === "earning_gini"
+              ? lastVal.toFixed(2)
+              : lastVal}
+            {mMeta.unit} <small>{mMeta.label}</small>
+          </div>
+          <div className={`uni-delta ${isNegDelta ? "neg" : ""}`}>
+            <span>
+              {diffVal >= 0 ? "▲" : "▼"} {diffVal >= 0 ? "+" : ""}
+              {diffVal.toFixed(metric === "earning_gini" ? 2 : 1)}
+              {mMeta.unit} ({diffPct}%)
+            </span>
+            <span className="muted">across {series.length} Finney blocks</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="uni-price tabular">
+            {(row.miner_tao ?? 0).toFixed(2)} τ <small>/ epoch</small>
+          </div>
+          <div className="uni-delta">
+            <span>Rank #{rank} of 130 subnets</span>
+            <span className="muted">· Day-1 Finney stream recording</span>
+          </div>
+        </>
+      )}
+
+      {/* Frameless Chart (Right-Aligned Y-Axis, Line or Bar) */}
+      <div className="uni-chart-wrap">
+        {hasSeries && chartType === "line" ? (
+          <ResponsiveContainer width="100%" height={265}>
+            <AreaChart
+              data={series}
+              margin={{ top: 14, right: 6, left: 6, bottom: 4 }}
+            >
+              <defs>
+                <linearGradient id="uniAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={mMeta.color} stopOpacity={0.26} />
+                  <stop offset="100%" stopColor={mMeta.color} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                stroke="var(--hairline)"
+                strokeDasharray="3 4"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                orientation="right"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={42}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--hairline-strong)",
+                  borderRadius: 12,
+                  fontSize: 12.5,
+                  color: "var(--ink-1)",
+                  boxShadow: "var(--shadow-md)",
+                }}
+                formatter={(val) => [`${val}${mMeta.unit}`, mMeta.label]}
+                labelFormatter={(lbl, payload) => {
+                  const pt = payload?.[0]?.payload as SeriesPoint | undefined;
+                  return pt
+                    ? `${lbl} UTC · Block #${pt.block.toLocaleString("en-US")}`
+                    : String(lbl);
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey={metric}
+                stroke={mMeta.color}
+                strokeWidth={2.4}
+                fill="url(#uniAreaGrad)"
+                isAnimationActive={false}
+                dot={{ r: 3.5, fill: mMeta.color, strokeWidth: 0 }}
+                activeDot={{ r: 5.5, fill: mMeta.color }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        ) : hasSeries && chartType === "bar" ? (
+          <ResponsiveContainer width="100%" height={265}>
+            <BarChart
+              data={series}
+              margin={{ top: 14, right: 6, left: 6, bottom: 4 }}
+            >
+              <CartesianGrid
+                stroke="var(--hairline)"
+                strokeDasharray="3 4"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                orientation="right"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={42}
+              />
+              <Tooltip
+                cursor={{ fill: "var(--bg-subtle)" }}
+                contentStyle={{
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--hairline-strong)",
+                  borderRadius: 12,
+                  fontSize: 12.5,
+                  color: "var(--ink-1)",
+                }}
+                formatter={(val) => [`${val}${mMeta.unit}`, mMeta.label]}
+              />
+              <Bar
+                dataKey={metric}
+                fill={mMeta.color}
+                radius={[8, 8, 2, 2]}
+                maxBarSize={46}
+                isAnimationActive={false}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <ResponsiveContainer width="100%" height={265}>
+            <BarChart
+              data={peerData}
+              margin={{ top: 14, right: 6, left: 6, bottom: 4 }}
+            >
+              <CartesianGrid
+                stroke="var(--hairline)"
+                strokeDasharray="3 4"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="label"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                orientation="right"
+                tick={{ fill: "var(--ink-3)", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={44}
+                unit="τ"
+              />
+              <Tooltip
+                cursor={{ fill: "var(--bg-subtle)" }}
+                contentStyle={{
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--hairline-strong)",
+                  borderRadius: 12,
+                  fontSize: 12.5,
+                  color: "var(--ink-1)",
+                }}
+                formatter={(val, _name, item) => {
+                  const p = item?.payload as { name?: string; paid?: number };
+                  return [
+                    `${val} τ/ep · ${p?.paid ?? 0} paid miners`,
+                    p?.name ?? "Subnet",
+                  ];
+                }}
+              />
+              <Bar
+                dataKey="tao"
+                radius={[8, 8, 2, 2]}
+                maxBarSize={52}
+                animationDuration={320}
+              >
+                {peerData.map((entry) => (
+                  <Cell
+                    key={entry.netuid}
+                    fill={entry.isCurrent ? "var(--accent)" : "var(--bg-hover)"}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+
+      {/* Control Strip Directly Beneath Chart (Exact Uniswap Pattern) */}
+      <div className="uni-ctrl-bar">
+        <div className="uni-ctrl-l">
+          <div className="uni-pill-group">
+            <span className="uni-pbtn" data-on="true">
+              {hasSeries ? `${series.length} Finney Reads` : "Rank Peers"}
+            </span>
+            <span className="uni-pbtn">Finney {row.sampled ?? "2026-12-02"}</span>
+          </div>
+        </div>
+
+        {hasSeries ? (
+          <div className="uni-ctrl-r">
+            <div className="uni-pill-group">
+              <button
+                type="button"
+                className="uni-pbtn"
+                data-on={chartType === "line"}
+                onClick={() => setChartType("line")}
+                title="Line chart"
+                aria-label="Line chart"
+              >
+                <TrendingUp size={14} strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                className="uni-pbtn"
+                data-on={chartType === "bar"}
+                onClick={() => setChartType("bar")}
+                title="Bar chart"
+                aria-label="Bar chart"
+              >
+                <BarChart3 size={14} strokeWidth={2} />
+              </button>
+            </div>
+
+            <div className="uni-pill-group">
+              {METRICS.map((m) => (
                 <button
-                  key={k}
+                  key={m.key}
                   type="button"
-                  role="tab"
-                  aria-selected={metric === k}
-                  className="sd-mpill"
-                  data-on={metric === k}
-                  onClick={() => setMetric(k)}
+                  className="uni-pbtn"
+                  data-on={metric === m.key}
+                  onClick={() => setMetric(m.key)}
                 >
-                  {METRIC_META[k].label}
+                  {m.short}
                 </button>
               ))}
             </div>
-          ) : (
-            <span className="sd-stream-tag">
-              Multi-day stream recording · Finney {row.sampled ?? "2026-12-02"}
-            </span>
-          )}
-        </div>
+          </div>
+        ) : null}
+      </div>
 
-        <div className="sd-chart-box">
-          {hasSeries ? (
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart
-                data={series}
-                margin={{ top: 12, right: 14, left: -12, bottom: 2 }}
-              >
-                <defs>
-                  <linearGradient id="sdAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor={mMeta.color}
-                      stopOpacity={0.32}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor={mMeta.color}
-                      stopOpacity={0.02}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  stroke="var(--line)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "var(--ink-3)", fontSize: 11 }}
-                  axisLine={{ stroke: "var(--line)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: "var(--ink-3)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--line-strong)",
-                    borderRadius: 8,
-                    fontSize: 12,
-                    color: "var(--ink)",
-                  }}
-                  formatter={(val) => [`${val}${mMeta.unit}`, mMeta.label]}
-                  labelFormatter={(lbl, payload) => {
-                    const pt = payload?.[0]?.payload as SeriesPoint | undefined;
-                    return pt
-                      ? `${lbl} UTC · Block #${pt.block.toLocaleString("en-US")}`
-                      : String(lbl);
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey={metric}
-                  stroke={mMeta.color}
-                  strokeWidth={2.4}
-                  fill="url(#sdAreaGrad)"
-                  animationDuration={360}
-                  dot={{ r: 3.5, fill: mMeta.color, strokeWidth: 0 }}
-                  activeDot={{ r: 5.5, fill: mMeta.color }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart
-                data={peerData}
-                margin={{ top: 14, right: 14, left: -10, bottom: 4 }}
-              >
-                <CartesianGrid
-                  stroke="var(--line)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "var(--ink-3)", fontSize: 11 }}
-                  axisLine={{ stroke: "var(--line)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: "var(--ink-3)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  unit="τ"
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--surface-hover)" }}
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--line-strong)",
-                    borderRadius: 8,
-                    fontSize: 12,
-                    color: "var(--ink)",
-                  }}
-                  formatter={(val, _name, item) => {
-                    const p = item?.payload as { name?: string; paid?: number };
-                    return [
-                      `${val} τ/ep · ${p?.paid ?? 0} paid miners`,
-                      p?.name ?? "Subnet",
-                    ];
-                  }}
-                />
-                <Bar
-                  dataKey="tao"
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={52}
-                  animationDuration={360}
-                >
-                  {peerData.map((entry) => (
-                    <Cell
-                      key={entry.netuid}
-                      fill={entry.isCurrent ? "#ff5a1f" : "#374151"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          )}
+      {/* Frameless 4-Column Core Stats Strip */}
+      <div className="uni-stats-4 tabular">
+        <div className="u-stat">
+          <label>Miner Payout / ep</label>
+          <strong>{(row.miner_tao ?? 0).toFixed(2)} τ</strong>
+        </div>
+        <div className="u-stat">
+          <label>Alpha Price</label>
+          <strong>
+            {row.alpha_price ? `${row.alpha_price.toFixed(5)} τ` : "—"}
+          </strong>
+        </div>
+        <div className="u-stat">
+          <label>Top-1 Miner Share</label>
+          <strong className={t1Pct !== null && t1Pct > 50 ? "neg" : "pos"}>
+            {paid >= 2 && t1Pct !== null
+              ? `${t1Pct.toFixed(1)}%`
+              : paid === 1
+                ? "100%"
+                : "—"}
+          </strong>
+        </div>
+        <div className="u-stat">
+          <label>Earning Gini* (G*)</label>
+          <strong
+            className={
+              row.earning_gini !== null && row.earning_gini > 0.7 ? "warn" : ""
+            }
+          >
+            {paid >= 2 && row.earning_gini !== null
+              ? row.earning_gini.toFixed(2)
+              : "—"}
+          </strong>
+        </div>
+      </div>
+
+      {/* Uniswap-Style Split Ratio Bar (Paid vs Unpaid Registered UIDs) */}
+      <section className="uni-ratio-sec tabular">
+        <div className="uni-ratio-head">
+          <span>Miner Supply Breadth</span>
+          <span className="mono" style={{ fontSize: 12 }}>
+            Finney {row.sampled ?? "2026-12-02"}
+          </span>
+        </div>
+        <div className="uni-ratio-big">{reg} Registered UIDs</div>
+        <div className="uni-split-bar">
+          <div
+            className="uni-split-pos"
+            style={{ width: `${Math.max(paid > 0 ? 3 : 0, paidPct).toFixed(1)}%` }}
+          />
+          <div
+            className="uni-split-neg"
+            style={{
+              width: `${Math.max(unpaid > 0 ? 3 : 0, unpaidPct).toFixed(1)}%`,
+            }}
+          />
+        </div>
+        <div className="uni-ratio-foot">
+          <div className="rf-pos">
+            <span>
+              <b>{paid} Paid Miners</b> ({paidPct.toFixed(1)}%)
+            </span>
+            <span className="rf-meta">
+              <Users size={13} strokeWidth={2} /> {row.validators ?? 0} validators
+            </span>
+          </div>
+          <div className="rf-neg">
+            <span>
+              <b>{unpaid} Unpaid UIDs</b> ({unpaidPct.toFixed(1)}%)
+            </span>
+            <span className="rf-meta">
+              {freeSlots > 0
+                ? `${freeSlots} open slots`
+                : `Full cap (${maxSlots})`}
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* Deep Telemetry & Identity Tabs */}
-      <section className="sd-tabs-card">
-        <div className="sd-subtabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "supply"}
-            className="sd-subtab"
-            data-on={tab === "supply"}
-            onClick={() => setTab("supply")}
+      {/* About & Verified On-Chain Links */}
+      <section className="uni-about">
+        <h2 className="uni-sec-h2">About</h2>
+        <p>
+          {(row.about ?? "").trim() ||
+            `${row.name} (SN${row.netuid}) is an active Bittensor Finney subnet distributing ${(row.miner_tao ?? 0).toFixed(2)} τ per epoch to ${paid} earning miner UIDs across ${row.validators ?? 0} active validators. All structural metrics are read directly from Finney metagraph state without yield forecasts.`}
+        </p>
+        <div className="uni-link-pills">
+          <a
+            className="uni-lpill"
+            href={`https://taostats.io/subnets/${row.netuid}/chart`}
+            target="_blank"
+            rel="noreferrer"
           >
-            Supply &amp; Risk
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "identity"}
-            className="sd-subtab"
-            data-on={tab === "identity"}
-            onClick={() => setTab("identity")}
-          >
-            Identity &amp; Audit
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "miners"}
-            className="sd-subtab"
-            data-on={tab === "miners"}
-            onClick={() => setTab("miners")}
-          >
-            For Miners
-          </button>
+            <Activity size={13} strokeWidth={2} />
+            Taostats
+          </a>
+          {repoUrl ? (
+            <a
+              className="uni-lpill"
+              href={repoUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <GitBranch size={13} strokeWidth={2} />
+              GitHub
+            </a>
+          ) : (
+            <span className="uni-lpill warn">
+              <ShieldAlert size={13} strokeWidth={2} />
+              No On-Chain Repo
+            </span>
+          )}
+          {siteUrl ? (
+            <a
+              className="uni-lpill"
+              href={siteUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Globe size={13} strokeWidth={2} />
+              Website
+            </a>
+          ) : null}
+          {discUrl ? (
+            <a
+              className="uni-lpill"
+              href={discUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle size={13} strokeWidth={2} />
+              Discord
+            </a>
+          ) : null}
         </div>
+      </section>
 
-        {/* Tab 1: Supply & Risk */}
-        {tab === "supply" ? (
-          <div className="sd-tab-body">
-            <div className="sd-kpi-grid">
-              <div className="sd-kpi accent">
-                <span>Miner Payout / Epoch</span>
-                <strong>{fmt.tao(row.miner_tao)} τ</strong>
-                <small>
-                  Rank #{payoutRank}/{totalSubnets} ·{" "}
-                  {row.share_of_network !== null
-                    ? `${(row.share_of_network * 100).toFixed(2)}% of network`
-                    : "—"}
-                </small>
-              </div>
-              <div className="sd-kpi">
-                <span>Alpha Price</span>
-                <strong>{fmt.alpha(row.alpha_price)} τ</strong>
-                <small>1 subnet α in TAO</small>
-              </div>
-              <div className="sd-kpi">
-                <span>Paid Miners</span>
-                <strong className={`tone-${band}`}>
-                  {fmt.int(row.paid_miners)}
-                </strong>
-                <small>
-                  of {fmt.int(row.registered)} registered ·{" "}
-                  {row.validators ?? 0} validators
-                </small>
-              </div>
-              <div className="sd-kpi">
-                <span>Earning Gini* (G*)</span>
-                <strong
-                  className={
-                    giniVal === null
-                      ? "tone-dim"
-                      : giniVal >= 0.75
-                        ? "tone-red"
-                        : giniVal >= 0.45
-                          ? "tone-amber"
-                          : "tone-green"
-                  }
-                >
-                  {fmt.gini(giniVal)}
-                </strong>
-                <small>
-                  {giniVal === null
-                    ? "requires ≥2 paid miners"
-                    : giniVal >= 0.75
-                      ? "highly concentrated"
-                      : giniVal >= 0.45
-                        ? "moderately skewed"
-                        : "broadly distributed"}
-                </small>
-              </div>
-              <div className="sd-kpi">
-                <span>Top-1 Share</span>
-                <strong
-                  className={
-                    top1Pct === null
-                      ? paidCount === 1
-                        ? "tone-red"
-                        : "tone-dim"
-                      : top1Pct >= 50
-                        ? "tone-red"
-                        : top1Pct >= 20
-                          ? "tone-amber"
-                          : "tone-green"
-                  }
-                >
-                  {top1Pct !== null
-                    ? `${top1Pct.toFixed(1)}%`
-                    : paidCount === 1
-                      ? "100%"
-                      : "—"}
-                </strong>
-                <small>largest single earning UID</small>
-              </div>
-              <div className="sd-kpi">
-                <span>Slot Capacity</span>
-                <strong>
-                  {fmt.int(row.registered)} / {fmt.int(row.max_slots)}
-                </strong>
-                <small>
-                  {row.free_slots
-                    ? `${fmt.int(row.free_slots)} open slots`
-                    : "Full cap"}
-                </small>
-              </div>
-            </div>
-
-            <div className="sd-gauges">
-              <div className="sd-gauge">
-                <div className="sd-g-top">
-                  <span>Slot Occupancy</span>
-                  <b>
-                    {occ.toFixed(1)}% ·{" "}
-                    {row.free_slots ? `${row.free_slots} free` : "FULL"}
-                  </b>
-                </div>
-                <div className="sd-g-track">
-                  <span
-                    className={`sd-g-fill ${
-                      row.stage === "nearly-full"
-                        ? "amber"
-                        : row.free_slots
-                          ? "green"
-                          : "orange"
-                    }`}
-                    style={{ width: `${occ}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="sd-gauge">
-                <div className="sd-g-top">
-                  <span>Registered UIDs Earning Positive Incentive</span>
-                  <b>{paidRatio.toFixed(1)}%</b>
-                </div>
-                <div className="sd-g-track">
-                  <span
-                    className={`sd-g-fill ${
-                      paidRatio >= 35
-                        ? "green"
-                        : paidRatio >= 10
-                          ? "amber"
-                          : "red"
-                    }`}
-                    style={{ width: `${paidRatio}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {row.stage === "held" || row.stage === "void" || !repoUrl ? (
-              <div className="sd-risk-box">
-                <AlertTriangle size={15} />
-                <div>
-                  <strong>Structural risk flag on SN{row.netuid}</strong>
-                  <p>
-                    {row.stage === "held"
-                      ? "Only 1 miner UID received positive emission this epoch (single-UID monopoly)."
-                      : row.stage === "void"
-                        ? "Zero miner UIDs received positive incentive this epoch — emission went to validators only."
-                        : "This subnet has not published a GitHub repository in SubtensorModule.Identities, preventing independent code verification."}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {/* Tab 2: On-Chain Identity & Audit */}
-        {tab === "identity" ? (
-          <div className="sd-tab-body">
-            <p className="sd-about">
-              {row.about ||
-                "No description published in SubtensorModule.Identities for this subnet."}
-            </p>
-
-            <div className="sd-id-links">
-              {repoUrl ? (
-                <a
-                  href={repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="sd-id-btn"
-                >
-                  <Code2 size={14} />
-                  <span>{slug || "GitHub repository"}</span>
-                  <ArrowUpRight size={12} />
-                </a>
-              ) : (
-                <span className="sd-id-miss">
-                  <ShieldAlert size={14} /> No GitHub repository published
-                </span>
-              )}
-
-              {siteUrl ? (
-                <a
-                  href={siteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="sd-id-btn"
-                >
-                  <Globe size={14} />
-                  <span>{hostOf(siteUrl) || "Website"}</span>
-                  <ArrowUpRight size={12} />
-                </a>
-              ) : null}
-
-              {disc ? (
-                disc.url ? (
-                  <a
-                    href={disc.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="sd-id-btn"
+      {/* Recent Finney Reads Ledger (or Adjacent Rank Peers) */}
+      <section className="uni-ledger">
+        <h2 className="uni-sec-h2">
+          {hasSeries ? "Recent Finney Reads" : "Adjacent-Rank Finney Subnets"}
+        </h2>
+        {hasSeries ? (
+          <table className="uni-tbl tabular">
+            <thead>
+              <tr>
+                <th>Observed UTC</th>
+                <th>Block</th>
+                <th className="r">Paid Miners</th>
+                <th className="r">Earning %</th>
+                <th className="r">Top-1 Share</th>
+                <th className="r">Earning Gini*</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...series].reverse().map((pt) => (
+                <tr key={pt.block}>
+                  <td className="mono" style={{ color: "var(--ink-2)" }}>
+                    {pt.label} UTC
+                  </td>
+                  <td className="mono">#{pt.block.toLocaleString("en-US")}</td>
+                  <td className="r uni-tag-pos">{pt.earning_miners}</td>
+                  <td className="r">{pt.earning_fraction_pct}%</td>
+                  <td className="r">{pt.top1_pct}%</td>
+                  <td className="r mono">{pt.earning_gini.toFixed(3)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="uni-tbl tabular">
+            <thead>
+              <tr>
+                <th>Subnet</th>
+                <th className="r">Payout / ep</th>
+                <th className="r">Paid Miners</th>
+                <th className="r">Top-1 Share</th>
+                <th className="r">Slots</th>
+              </tr>
+            </thead>
+            <tbody>
+              {peers.map((p) => {
+                const pPaid = p.paid_miners ?? 0;
+                return (
+                  <tr
+                    key={p.netuid}
+                    style={
+                      p.netuid === row.netuid
+                        ? { background: "var(--accent-soft)" }
+                        : undefined
+                    }
                   >
-                    <MessageCircle size={14} />
-                    <span>Discord</span>
-                    <ArrowUpRight size={12} />
-                  </a>
-                ) : (
-                  <span className="sd-id-btn">
-                    <MessageCircle size={14} />
-                    <span>{disc.label}</span>
-                  </span>
-                )
-              ) : null}
-            </div>
-
-            {AUDITED_IDS.has(row.netuid) ? (
-              <div className="sd-audit-banner">
-                <ShieldCheck size={16} />
-                <div>
-                  <strong>Mechanism source audit available</strong>
-                  <p>
-                    SN{row.netuid}&apos;s scoring logic has been reproduced and
-                    tested against all 7 scripted adversaries.
-                  </p>
-                </div>
-                <Link href="/tools/check" className="sd-id-btn">
-                  <span>Inspect audit</span>
-                  <ArrowUpRight size={12} />
-                </Link>
-              </div>
-            ) : (
-              <div className="sd-audit-note">
-                Want to run the 7-adversary mechanism suite on SN{row.netuid}
-                &apos;s validator repo? Run <code>assay check .</code> locally
-                or explore our{" "}
-                <Link href="/tools/check">interactive audit workbench</Link>.
-              </div>
-            )}
-          </div>
-        ) : null}
-
-        {/* Tab 3: For Miners (secondary path, kept away from stakers) */}
-        {tab === "miners" ? (
-          <div className="sd-tab-body">
-            <div className="sd-miner-row">
-              <div>
-                <span className="sd-kicker">MINER UID REGISTRATION</span>
-                <p className="sd-miner-desc">
-                  Current Finney registration burn fee:{" "}
-                  <b>{fmt.burn(row.burn_tao)} τ</b> (
-                  {row.free_slots
-                    ? `${fmt.int(row.free_slots)} open slots available`
-                    : "subnet at full cap — new registration replaces lowest-incentive UID"}
-                  ).
-                </p>
-              </div>
-            </div>
-
-            <div className="sd-reg-cmd">
-              <Terminal size={13} className="ic" />
-              <code>{regCmd}</code>
-              <button type="button" onClick={copyReg}>
-                {copiedReg ? (
-                  <>
-                    <Check size={12} /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy size={12} /> Copy
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        ) : null}
+                    <td>
+                      <Link
+                        href={`/subnets/${p.netuid}`}
+                        style={{
+                          color: "inherit",
+                          textDecoration: "none",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {p.name}{" "}
+                        <span
+                          className="mono"
+                          style={{ color: "var(--ink-3)", fontWeight: 500 }}
+                        >
+                          SN{p.netuid}
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="r">
+                      <b>{(p.miner_tao ?? 0).toFixed(2)} τ</b>
+                    </td>
+                    <td className="r uni-tag-pos">{pPaid}</td>
+                    <td className="r">
+                      {pPaid >= 2 && p.top1_share !== null
+                        ? `${(p.top1_share * 100).toFixed(1)}%`
+                        : "—"}
+                    </td>
+                    <td className="r mono">
+                      {p.registered ?? 0}/{p.max_slots ?? 0}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </section>
     </div>
   );

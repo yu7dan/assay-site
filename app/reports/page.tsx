@@ -6,14 +6,13 @@ import Link from "next/link";
 import { ArrowUpRight, FileSpreadsheet, FileText, ShieldCheck } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Band, BandEyebrow } from "@/components/band";
+import { DocsShell } from "@/components/docs-shell";
 import { CopyChip } from "@/components/copy-chip";
-import { latestReportLinks } from "@/lib/reports";
 
 export const metadata: Metadata = {
-  title: "Reports — Dated on-chain measurements & SHA-256 CSV exports",
+  title: "Dated Audit Reports & SHA-256 CSV Exports — as2ay",
   description:
-    "Reproducible Bittensor chain reports and raw CSV observation series with SHA-256 checksums and exact block ranges.",
+    "Reproducible Bittensor Finney chain reports and raw CSV observation series with SHA-256 checksums and exact block ranges.",
 };
 
 export const dynamic = "force-static";
@@ -150,153 +149,235 @@ export default function ReportsIndex() {
   const citation =
     shape && latest && newestCsv
       ? [
-          `assay (${latest.date}). Subnet structure report — ${latest.date}.`,
-          `Window ${shape.first}–${shape.last}, blocks ${shape.blockFirst?.toLocaleString("en-US")}–${shape.blockLast?.toLocaleString("en-US")},`,
-          `${shape.reads} reads across ${shape.subnets} subnets (CSV sha256 ${newestCsv.sha256.slice(0, 12)}).`,
-          version ? `assay-bittensor ${version}.` : "",
-          `${SITE}/reports/${latest.slug}`,
+          `as2ay / assay (${latest.date}). Subnet structure report (${shape.reads} Finney reads across ${shape.subnets} subnets).`,
+          `  blocks  ${shape.blockFirst}..${shape.blockLast}  (${shape.first} → ${shape.last})`,
+          `  report  ${SITE}/reports/${latest.slug}`,
+          `  csv     ${SITE}/reports/${newestCsv.slug}`,
+          `  sha256  ${newestCsv.sha256}`,
+          version ? `  method  assay-bittensor ${version}` : null,
         ]
           .filter(Boolean)
-          .join(" ")
+          .join("\n")
       : null;
+
+  const toc = [
+    { id: "citation", label: "1. Verifiable citation" },
+    { id: "rendered", label: "2. Rendered HTML reports" },
+    { id: "csv", label: "3. Raw CSV + SHA-256" },
+  ];
 
   return (
     <>
-      <SiteNav current="/reports" />
-      <main>
-        <Band gap={5} measure={1160}>
-          <header className="wb-head">
-            <nav className="page-crumb" aria-label="Breadcrumb">
-              <Link href="/">as2ay</Link>
-              <span aria-hidden>/</span>
-              <span aria-current="page">Reports</span>
-            </nav>
+      <SiteNav />
+      <DocsShell activeHref="/reports" toc={toc}>
+        <div className="doc-crumb">On-Chain Research · Verifiable Archive</div>
+        <h1 className="doc-h1">Dated Audit Reports &amp; SHA-256 Exports</h1>
+        <p className="doc-lede">
+          Every dated report states exactly how many Finney subnets were read,
+          the exact block range it spans, and the SHA-256 digest of the raw CSV
+          backing every chart and table.
+        </p>
 
-            <div className="wb-head-row">
-              <div>
-                <p className="wb-kicker">
-                  dated chain reads · block-pinned · sha-256 verifiable
-                </p>
-                <h1 className="wb-title">
-                  Measurements, with coverage &amp; checksums attached.
-                </h1>
-                <p className="wb-sub">
-                  Every report states exactly how much of the network it read,
-                  which block range it spans, and the SHA-256 digest of the raw
-                  CSV behind its numbers.
-                </p>
-              </div>
-              <div className="wb-head-links">
-                {latestReportLinks().map((l) => (
-                  <Link key={l.href} href={l.href} className="wb-pill-link">
-                    <span>{l.label}</span>
-                    <ArrowUpRight size={12} />
-                  </Link>
-                ))}
-              </div>
+        {shape && newestCsv ? (
+          <div className="kpi-strip">
+            <div className="kpi">
+              <label>Recorded Chain Reads</label>
+              <strong>{shape.reads}</strong>
+              <span>across {shape.subnets} tracked subnets</span>
             </div>
-          </header>
+            <div className="kpi">
+              <label>First Block</label>
+              <strong>{shape.blockFirst?.toLocaleString("en-US")}</strong>
+              <span>→ {shape.blockLast?.toLocaleString("en-US")}</span>
+            </div>
+            <div className="kpi">
+              <label>Capture Window</label>
+              <strong className="pos">{shape.days}d</strong>
+              <span>{shape.last}</span>
+            </div>
+            <div className="kpi">
+              <label>Latest CSV SHA-256</label>
+              <strong style={{ fontSize: 18, fontFamily: "var(--font-mono), monospace" }}>
+                {newestCsv.sha256.slice(0, 10)}…
+              </strong>
+              <span>{newestCsv.slug}</span>
+            </div>
+          </div>
+        ) : null}
 
-          {shape && newestCsv ? (
-            <div className="sup-kpi-row">
-              <div className="sup-kpi">
-                <span className="sup-kpi-label">Recorded chain reads</span>
-                <strong className="sup-kpi-val">{shape.reads}</strong>
-                <span className="sup-kpi-sub">across {shape.subnets} tracked subnets</span>
-              </div>
-              <div className="sup-kpi">
-                <span className="sup-kpi-label">Block span</span>
-                <strong className="sup-kpi-val">
-                  {shape.blockFirst?.toLocaleString("en-US")}
-                </strong>
-                <span className="sup-kpi-sub">
-                  → {shape.blockLast?.toLocaleString("en-US")}
-                </span>
-              </div>
-              <div className="sup-kpi">
-                <span className="sup-kpi-label">Window</span>
-                <strong className="sup-kpi-val">{shape.days}d</strong>
-                <span className="sup-kpi-sub">{shape.last}</span>
-              </div>
-              <div className="sup-kpi">
-                <span className="sup-kpi-label">Latest CSV SHA-256</span>
-                <div className="rep-sha-val">
-                  <code>{newestCsv.sha256.slice(0, 12)}…</code>
-                  <CopyChip value={newestCsv.sha256} label="Copy SHA" compact />
+        {citation ? (
+          <>
+            <h2 className="doc-h2" id="citation">
+              1. Block-pinned reproducible citation
+            </h2>
+            <div className="res-card">
+              <div className="res-head" style={{ marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <ShieldCheck size={16} style={{ color: "var(--pos)" }} aria-hidden />
+                  <h3>SHA-256 &amp; Finney block provenance</h3>
                 </div>
-                <span className="sup-kpi-sub">{newestCsv.slug}</span>
-              </div>
-            </div>
-          ) : null}
-
-          {citation ? (
-            <div className="rep-cite-card">
-              <div className="rep-cite-top">
-                <span className="rep-cite-label">
-                  <ShieldCheck size={14} /> Reproducible Citation (block + SHA-256 pinned)
-                </span>
                 <CopyChip value={citation} label="Copy citation" />
               </div>
-              <pre className="rep-cite-pre">{citation}</pre>
+              <div className="code-box-dark" style={{ margin: 0 }}>
+                <pre>
+                  <code>{citation}</code>
+                </pre>
+              </div>
             </div>
-          ) : null}
-        </Band>
+          </>
+        ) : null}
 
-        <Band divided gap={5} measure={1160}>
-          <BandEyebrow>rendered reports ({all.length})</BandEyebrow>
-          <div className="rep-list">
-            {all.map((r) => (
-              <Link
-                key={r.slug}
-                href={`/reports/${r.slug}`}
-                className="rep-item"
+        <h2 className="doc-h2" id="rendered">
+          2. Rendered HTML reports ({all.length})
+        </h2>
+        <div className="doc-tbl-wrap">
+          <table className="doc-tbl">
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Size</th>
+                <th style={{ textAlign: "right" }}>Open</th>
+              </tr>
+            </thead>
+            <tbody>
+              {all.map((r) => (
+                <tr key={r.slug}>
+                  <td>
+                    <Link
+                      href={`/reports/${r.slug}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                        color: "var(--ink-1)",
+                        fontWeight: 600,
+                        textDecoration: "none",
+                      }}
+                    >
+                      <FileText size={14} style={{ color: "var(--accent)" }} aria-hidden />
+                      <span>{r.title}</span>
+                    </Link>
+                  </td>
+                  <td>
+                    <span className={`code-badge ${r.kind === "structure" ? "ok" : ""}`}>
+                      {r.kind}
+                    </span>
+                  </td>
+                  <td style={{ fontFamily: "var(--font-mono), monospace", fontSize: 12 }}>
+                    {r.date}
+                  </td>
+                  <td style={{ fontFamily: "var(--font-mono), monospace", fontSize: 12 }}>
+                    {(r.size / 1024).toFixed(0)} KB
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <Link
+                      href={`/reports/${r.slug}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        color: "var(--accent)",
+                        fontWeight: 600,
+                        textDecoration: "none",
+                        fontSize: 12.5,
+                      }}
+                    >
+                      View <ArrowUpRight size={13} />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 className="doc-h2" id="csv">
+          3. Raw CSV series &amp; SHA-256 digests ({raw.length})
+        </h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
+          {raw.map((r) => (
+            <div className="rm-deliv" key={r.slug}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
               >
-                <span className="rep-ic">
-                  <FileText size={15} />
-                </span>
-                <span className={`wb-tag ${r.kind === "network" ? "wb-tag-blue" : "wb-tag-green"}`}>
-                  {r.kind}
-                </span>
-                <span className="rep-title">{r.title}</span>
-                <span className="rep-meta">{(r.size / 1024).toFixed(0)} KB</span>
-                <ArrowUpRight size={14} className="rep-arrow" />
-              </Link>
-            ))}
-          </div>
-        </Band>
-
-        <Band divided variant="muted" gap={5} measure={1160}>
-          <BandEyebrow>raw csv series + sha-256 verification ({raw.length})</BandEyebrow>
-          <div className="rep-list">
-            {raw.map((r) => (
-              <div key={r.slug} className="rep-csv-item">
-                <div className="rep-csv-main">
-                  <span className="rep-ic">
-                    <FileSpreadsheet size={15} />
-                  </span>
-                  <span className="wb-tag wb-tag-amber">CSV</span>
-                  <Link href={`/reports/${r.slug}`} className="rep-title-link">
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <FileSpreadsheet size={15} style={{ color: "var(--warn)" }} aria-hidden />
+                  <Link
+                    href={`/reports/${r.slug}`}
+                    style={{
+                      color: "var(--ink-1)",
+                      fontWeight: 700,
+                      textDecoration: "none",
+                      fontSize: 14.5,
+                    }}
+                  >
                     {r.title}
                   </Link>
-                  <span className="rep-meta">
+                  <span className="code-badge warn">CSV</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12 }}>
+                  <span style={{ fontFamily: "var(--font-mono), monospace", color: "var(--ink-3)" }}>
                     {r.rows} rows · {(r.size / 1024).toFixed(0)} KB
                   </span>
                   {r.legend ? (
-                    <Link href={`/reports/${r.legend}`} className="wb-pill-link">
-                      Column schema
+                    <Link
+                      href={`/reports/${r.legend}`}
+                      style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}
+                    >
+                      Schema →
                     </Link>
                   ) : null}
                 </div>
-                <div className="rep-csv-hash">
-                  <span className="rep-hash-label">SHA-256</span>
-                  <code className="rep-hash-code">{r.sha256}</code>
-                  <CopyChip value={r.sha256} label="Copy" compact />
-                </div>
               </div>
-            ))}
-          </div>
-        </Band>
-      </main>
+              <div
+                style={{
+                  marginTop: 6,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  background: "var(--bg-subtle)",
+                  border: "1px solid var(--hairline)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <code
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: 11,
+                    color: "var(--ink-2)",
+                    wordBreak: "break-all",
+                  }}
+                >
+                  sha256: {r.sha256}
+                </code>
+                <CopyChip value={r.sha256} label="Copy SHA" compact />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="doc-pager">
+          <Link href="/roadmap" className="pager-card">
+            <span>Protocol &amp; Vision</span>
+            <strong>← Roadmap &amp; Flywheel</strong>
+          </Link>
+          <Link href="/subnets" className="pager-card r">
+            <span>Live Discovery</span>
+            <strong>Open Subnet Markets →</strong>
+          </Link>
+        </div>
+      </DocsShell>
       <SiteFooter />
     </>
   );

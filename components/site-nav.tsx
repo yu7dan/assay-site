@@ -3,225 +3,278 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { ArrowUpRight, ChevronDown, Moon, Search, Sun } from "lucide-react";
-import { BrandMark } from "./brand-mark";
+import {
+  BarChart3,
+  BookOpen,
+  ChevronDown,
+  Layers,
+  Menu,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  X,
+} from "lucide-react";
 import { useCommandPalette } from "./command-palette";
-import { ASSAY_VERSION } from "@/lib/version";
-
-type Destination = {
-  label: string;
-  href: string;
-  menu?: { label: string; href: string; blurb: string; tag?: string }[];
-};
-
-const NAV_ITEMS: Destination[] = [
-  {
-    label: "Subnets",
-    href: "/subnets",
-    menu: [
-      {
-        label: "Subnet Market",
-        href: "/subnets",
-        blurb: "Live 130-subnet discovery, supply health & direct wallet staking",
-        tag: "LIVE",
-      },
-      {
-        label: "Supply structure",
-        href: "/subnets/supply",
-        blurb: "130-subnet payout distributions, Gini*, and SN2/SN28 reversals",
-      },
-    ],
-  },
-  {
-    label: "Tools",
-    href: "/tools/check",
-    menu: [
-      {
-        label: "Check a rule",
-        href: "/tools/check",
-        blurb: "Interactive 5-subnet adversarial mechanism workbench",
-      },
-      {
-        label: "Command reference",
-        href: "/tools/cli",
-        blurb: "Searchable catalog of all 13 commands & exit codes",
-      },
-      {
-        label: "GitHub Action",
-        href: "/tools/ci",
-        blurb: "Interactive workflow builder & PR verdict summary",
-      },
-    ],
-  },
-  { label: "Docs", href: "/docs" },
-  { label: "Roadmap", href: "/roadmap" },
-];
-
-function NavItem({
-  item,
-  current,
-}: {
-  item: Destination;
-  current: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const scheduleClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpen(false), 120);
-  };
-  const cancelClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-  };
-  useEffect(() => () => cancelClose(), []);
-
-  const hasMenu = Boolean(item.menu?.length);
-
-  return (
-    <div
-      className="tnav-slot"
-      onMouseEnter={() => {
-        if (!hasMenu) return;
-        cancelClose();
-        setOpen(true);
-      }}
-      onMouseLeave={scheduleClose}
-    >
-      <Link
-        href={item.href}
-        className="tnav-item"
-        data-current={current}
-        aria-current={current ? "page" : undefined}
-        aria-haspopup={hasMenu ? "menu" : undefined}
-        aria-expanded={hasMenu ? open : undefined}
-      >
-        <span>{item.label}</span>
-        {hasMenu ? (
-          <ChevronDown
-            size={11}
-            strokeWidth={2.2}
-            className="tnav-caret"
-            aria-hidden
-          />
-        ) : null}
-      </Link>
-
-      {hasMenu && open ? (
-        <div className="tnav-menu" role="menu">
-          {item.menu!.map((entry) => (
-            <Link
-              key={entry.href}
-              href={entry.href}
-              role="menuitem"
-              className="tnav-menu-item"
-              onClick={() => setOpen(false)}
-            >
-              <span className="tnav-menu-head">
-                <span className="tnav-menu-label">{entry.label}</span>
-                {entry.tag ? (
-                  <span className="tnav-menu-tag">{entry.tag}</span>
-                ) : null}
-              </span>
-              <span className="tnav-menu-blurb">{entry.blurb}</span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 const emptySubscribe = () => () => {};
 
-export function SiteNav({ current }: { current?: string }) {
+const DOCS_MENU = [
+  {
+    href: "/docs",
+    icon: BookOpen,
+    title: "Developer Guides",
+    sub: "Quickstart, 7 adversaries, adapters & exit 0–4",
+  },
+  {
+    href: "/subnets/supply",
+    icon: BarChart3,
+    title: "Supply 130 Research",
+    sub: "Interactive Finney miner breadth & Gini* study",
+  },
+  {
+    href: "/roadmap",
+    icon: Layers,
+    title: "Protocol Roadmap",
+    sub: "Commercial flywheel & Phase 01–04 trajectory",
+  },
+  {
+    href: "/reports",
+    icon: ShieldCheck,
+    title: "Dated Audit Reports",
+    sub: "SHA-256 verifiable chain reads & subnet audits",
+  },
+];
+
+export function SiteNav({ current = "/" }: { current?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const { toggle: togglePalette } = useCommandPalette();
+  const { setOpen: setCmdkOpen } = useCommandPalette();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false,
   );
+  const isDark = mounted && resolvedTheme === "dark";
 
-  const isLight = mounted && resolvedTheme === "light";
+  const [scrolled, setScrolled] = useState(false);
+  const [dropOpen, setDropOpen] = useState(false);
+  const [mobOpen, setMobOpen] = useState(false);
+  const dropRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const isCurrent = (href: string) =>
-    current === href ||
-    (href !== "/" && (current ?? "").startsWith(href + "/")) ||
-    (href === "/tools/check" && (current ?? "").startsWith("/tools/"));
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (dropRef.current && !dropRef.current.contains(e.target as Node)) {
+        setDropOpen(false);
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  const isMarkets =
+    current === "/subnets" ||
+    (current.startsWith("/subnets/") && current !== "/subnets/supply");
+  const isTools = current.startsWith("/tools");
+  const isDocsGroup =
+    current.startsWith("/docs") ||
+    current === "/subnets/supply" ||
+    current === "/roadmap" ||
+    current.startsWith("/reports");
+
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setDropOpen(false), 140);
+  };
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
 
   return (
-    <header className="tnav">
-      <div className="tnav-inner">
-        <div className="tnav-left">
-          <Link href="/" className="tnav-brand" aria-label="as2ay, home">
-            <BrandMark size={30} />
-            <span className="tnav-word">as2ay</span>
-          </Link>
+    <>
+      <header className={`as-nav ${scrolled ? "scrolled" : ""}`}>
+        <div className="as-nav-in">
+          <div className="as-nav-l">
+            <Link href="/" className="as-brand" aria-label="as2ay home">
+              <span className="as-brand-box">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/assay-small.png" alt="as2ay" />
+              </span>
+              <span className="as-brand-word">as2ay</span>
+            </Link>
 
-          <span className="tnav-sep" aria-hidden />
+            <nav className="as-nav-links" aria-label="Primary navigation">
+              <Link
+                href="/subnets"
+                className="as-nav-link"
+                data-active={isMarkets}
+              >
+                Markets
+              </Link>
+              <Link
+                href="/tools/check"
+                className="as-nav-link"
+                data-active={isTools}
+              >
+                Tools
+              </Link>
 
-          <nav className="tnav-links" aria-label="Primary">
-            {NAV_ITEMS.map((item) => (
-              <NavItem
-                key={item.href}
-                item={item}
-                current={isCurrent(item.href)}
-              />
-            ))}
-          </nav>
+              <div
+                ref={dropRef}
+                className="as-drop"
+                data-open={dropOpen}
+                onMouseEnter={() => {
+                  cancelClose();
+                  setDropOpen(true);
+                }}
+                onMouseLeave={scheduleClose}
+              >
+                <button
+                  type="button"
+                  className="as-drop-btn"
+                  data-active={isDocsGroup}
+                  aria-expanded={dropOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setDropOpen((v) => !v)}
+                >
+                  <span>Docs</span>
+                  <ChevronDown size={13} strokeWidth={2.1} aria-hidden />
+                </button>
+
+                <div className="as-drop-menu" role="menu">
+                  {DOCS_MENU.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="as-nd-item"
+                        role="menuitem"
+                        onClick={() => setDropOpen(false)}
+                      >
+                        <span className="as-nd-ic">
+                          <Icon size={15} strokeWidth={1.9} aria-hidden />
+                        </span>
+                        <div className="as-nd-copy">
+                          <strong>{item.title}</strong>
+                          <span>{item.sub}</span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </nav>
+          </div>
+
+          <div className="as-nav-r">
+            <button
+              type="button"
+              className="as-search-btn"
+              onClick={() => setCmdkOpen(true)}
+              aria-label="Search 130 subnets and docs"
+            >
+              <Search size={15} strokeWidth={1.9} aria-hidden />
+              <span>Search 130 subnets…</span>
+              <kbd>⌘K</kbd>
+            </button>
+
+            <div className="as-theme-pill" role="group" aria-label="Theme switch">
+              <button
+                type="button"
+                data-on={!isDark}
+                onClick={() => setTheme("light")}
+                aria-label="Switch to light mode"
+                title="Light Flagship"
+              >
+                <Sun size={15} strokeWidth={1.9} aria-hidden />
+              </button>
+              <button
+                type="button"
+                data-on={isDark}
+                onClick={() => setTheme("dark")}
+                aria-label="Switch to dark mode"
+                title="Soft Obsidian"
+              >
+                <Moon size={15} strokeWidth={1.9} aria-hidden />
+              </button>
+            </div>
+
+            <Link
+              href={isMarkets ? "/subnets/19" : "/subnets"}
+              className="as-cta-pill"
+            >
+              {isMarkets ? "Stake dTAO" : "Launch Markets"}
+            </Link>
+
+            <button
+              type="button"
+              className="as-mob-btn"
+              onClick={() => setMobOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobOpen}
+            >
+              {mobOpen ? (
+                <X size={18} strokeWidth={2} />
+              ) : (
+                <Menu size={18} strokeWidth={2} />
+              )}
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div className="tnav-end">
-          <Link
-            href="/subnets"
-            className="tnav-live"
-            title="Live Finney snapshot — 130 subnets"
-          >
-            <span className="tnav-live-dot" aria-hidden />
-            <span>130 SN</span>
-          </Link>
-
-          <button
-            type="button"
-            className="tnav-search"
-            onClick={togglePalette}
-            aria-label="Open global search (Command+K)"
-            title="Search 130 subnets, CLI commands & docs (⌘K)"
-          >
-            <Search size={13} strokeWidth={2.2} aria-hidden />
-            <span className="tnav-search-text">Search SN, CLI…</span>
-            <kbd className="tnav-search-kbd">⌘K</kbd>
-          </button>
-
-          <button
-            type="button"
-            className="tnav-icon-btn"
-            onClick={() => setTheme(isLight ? "dark" : "light")}
-            aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
-            title={isLight ? "Switch to dark terminal" : "Switch to light paper"}
-          >
-            {isLight ? (
-              <Moon size={14} strokeWidth={2} aria-hidden />
-            ) : (
-              <Sun size={14} strokeWidth={2} aria-hidden />
-            )}
-          </button>
-
-          <span className="tnav-ver">v{ASSAY_VERSION}</span>
-
-          <a
-            href="https://github.com/yu7dan/assay"
-            target="_blank"
-            rel="noreferrer"
-            className="tnav-icon-btn tnav-repo"
-            aria-label="Source on GitHub"
-            title="GitHub repository"
-          >
-            <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden />
-          </a>
-        </div>
+      <div className="as-mob-drawer" data-open={mobOpen}>
+        <Link
+          href="/subnets"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Subnet Markets (130 SN)</span>
+        </Link>
+        <Link
+          href="/tools/check"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Developer Audit Studio</span>
+        </Link>
+        <Link
+          href="/docs"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Developer Guides</span>
+        </Link>
+        <Link
+          href="/subnets/supply"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Supply 130 Research</span>
+        </Link>
+        <Link
+          href="/roadmap"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Protocol Roadmap</span>
+        </Link>
+        <Link
+          href="/reports"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Dated Audit Reports</span>
+        </Link>
       </div>
-    </header>
+    </>
   );
 }

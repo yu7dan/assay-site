@@ -2,25 +2,26 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
+  ArrowDown,
   ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
-  ExternalLink,
   Loader2,
   Lock,
   RefreshCw,
+  Settings,
   ShieldAlert,
   Terminal,
   Wallet,
 } from "lucide-react";
-import { fmt, type SubnetRow } from "../types";
+import { SubnetAvatar } from "@/components/subnet-avatar";
+import { TaoIcon } from "@/components/tao-icon";
+import { type SubnetRow } from "../types";
 
 const FINNEY_WS = "wss://entrypoint-finney.opentensor.ai:443";
 const RAO_PER_TAO = 1_000_000_000;
 
-// Public Finney mainnet validator hotkeys for convenient delegation
 const PUBLIC_VALIDATORS = [
   {
     name: "Taostats & Corcel",
@@ -36,11 +37,7 @@ const PUBLIC_VALIDATORS = [
   },
 ];
 
-type InjectedAccount = {
-  address: string;
-  name?: string;
-};
-
+type InjectedAccount = { address: string; name?: string };
 type InjectedProvider = {
   enable: (originName: string) => Promise<{
     accounts: { get: () => Promise<InjectedAccount[]> };
@@ -48,22 +45,13 @@ type InjectedProvider = {
   }>;
 };
 
-type DetectedWallet = {
-  key: string;
-  label: string;
-};
-
-const KNOWN_WALLETS: { key: string; label: string; installUrl: string }[] = [
+const KNOWN_WALLETS = [
   {
     key: "bittensor-wallet",
     label: "Bittensor Wallet",
     installUrl: "https://bittensor.com/wallet",
   },
-  {
-    key: "talisman",
-    label: "Talisman",
-    installUrl: "https://talisman.xyz/",
-  },
+  { key: "talisman", label: "Talisman", installUrl: "https://talisman.xyz/" },
   {
     key: "subwallet-js",
     label: "SubWallet",
@@ -81,14 +69,29 @@ function shortAddr(addr: string): string {
   return `${addr.slice(0, 6)}…${addr.slice(-6)}`;
 }
 
-export function StakeWidget({ row }: { row: SubnetRow }) {
-  const [mode, setMode] = useState<"stake" | "unstake">("stake");
-  const [amount, setAmount] = useState("5");
+export function StakeWidget({
+  row,
+  rank,
+  initialAmount = "5",
+  inDrawer = false,
+}: {
+  row: SubnetRow;
+  rank?: number;
+  initialAmount?: string;
+  inDrawer?: boolean;
+}) {
+  const [panelMode, setPanelMode] = useState<"stake" | "unstake" | "miners">(
+    "stake",
+  );
+  const [amount, setAmount] = useState(initialAmount);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [validator, setValidator] = useState(PUBLIC_VALIDATORS[0].hotkey);
   const [customValidator, setCustomValidator] = useState("");
   const [useCustomVal, setUseCustomVal] = useState(false);
 
-  const [detected, setDetected] = useState<DetectedWallet[]>([]);
+  const [detected, setDetected] = useState<{ key: string; label: string }[]>(
+    [],
+  );
   const [pickerOpen, setPickerOpen] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [connectedWallet, setConnectedWallet] = useState<string | null>(null);
@@ -102,59 +105,45 @@ export function StakeWidget({ row }: { row: SubnetRow }) {
   const [txState, setTxState] = useState<
     | { phase: "idle" }
     | { phase: "pending"; msg: string }
-    | { phase: "success"; msg: string; hash?: string }
+    | { phase: "success"; msg: string }
     | { phase: "error"; msg: string }
   >({ phase: "idle" });
 
   const [cliOpen, setCliOpen] = useState(false);
   const [copiedCli, setCopiedCli] = useState(false);
+  const [copiedReg, setCopiedReg] = useState(false);
 
-  const hasRepo = Boolean((row.github_repo ?? "").trim());
-  const isHighRisk =
-    row.stage === "held" ||
-    row.stage === "void" ||
-    !hasRepo ||
-    (row.top1_share !== null && row.top1_share >= 0.5);
-
-  // Detect browser Substrate wallets on mount
   useEffect(() => {
-    const detect = () => {
-      const win = window as unknown as {
-        injectedWeb3?: Record<string, InjectedProvider>;
-      };
-      const inj = win.injectedWeb3 ?? {};
-      const found: DetectedWallet[] = [];
+    const scan = () => {
+      const injected = (
+        window as unknown as { injectedWeb3?: Record<string, InjectedProvider> }
+      ).injectedWeb3;
+      if (!injected) return;
+      const found: { key: string; label: string }[] = [];
       for (const kw of KNOWN_WALLETS) {
-        if (inj[kw.key]) {
-          found.push({ key: kw.key, label: kw.label });
-        }
+        if (injected[kw.key]) found.push({ key: kw.key, label: kw.label });
       }
-      // Include any other Substrate wallet extension injected
-      for (const k of Object.keys(inj)) {
-        if (!found.some((f) => f.key === k)) {
-          found.push({ key: k, label: k });
-        }
+      for (const key of Object.keys(injected)) {
+        if (!found.some((w) => w.key === key)) found.push({ key, label: key });
       }
       setDetected(found);
     };
-    detect();
-    const timer = setTimeout(detect, 500);
-    return () => clearTimeout(timer);
+    scan();
+    const t = setTimeout(scan, 700);
+    return () => clearTimeout(t);
   }, []);
 
-  const fetchBalance = useCallback(async (address: string) => {
+  const fetchBalance = useCallback(async (addr: string) => {
     setBalanceLoading(true);
     try {
       const { ApiPromise, WsProvider } = await import("@polkadot/api");
       const provider = new WsProvider(FINNEY_WS, false);
       await provider.connect();
-      const api = await ApiPromise.create({ provider, noInitWarn: true });
-      const info = (await api.query.system.account(address)) as unknown as {
-        data?: { free?: { toString: () => string } };
+      const api = await ApiPromise.create({ provider });
+      const info = (await api.query.system.account(addr)) as unknown as {
+        data: { free: { toString(): string } };
       };
-      const freeRaw = info?.data?.free?.toString() ?? "0";
-      const freeTao = Number(BigInt(freeRaw)) / RAO_PER_TAO;
-      setBalanceTao(Number.isFinite(freeTao) ? freeTao : 0);
+      setBalanceTao(Number(info.data.free.toString()) / RAO_PER_TAO);
       await api.disconnect();
     } catch {
       setBalanceTao(null);
@@ -163,157 +152,114 @@ export function StakeWidget({ row }: { row: SubnetRow }) {
     }
   }, []);
 
-  const connectWallet = async (walletKey: string, label: string) => {
+  const connectWallet = async (key: string, label: string) => {
     setConnecting(true);
     setTxState({ phase: "idle" });
     try {
-      const win = window as unknown as {
-        injectedWeb3?: Record<string, InjectedProvider>;
-      };
-      const ext = win.injectedWeb3?.[walletKey];
-      if (!ext) {
-        throw new Error(`${label} extension not detected in this browser.`);
-      }
-      const injected = await ext.enable("as2ay");
-      const accs = await injected.accounts.get();
-      if (!accs.length) {
+      const injected = (
+        window as unknown as { injectedWeb3?: Record<string, InjectedProvider> }
+      ).injectedWeb3;
+      const prov = injected?.[key];
+      if (!prov) throw new Error(`${label} extension not detected.`);
+      const enabled = await prov.enable("as2ay");
+      const accs = await enabled.accounts.get();
+      if (!accs.length)
         throw new Error(`No accounts authorized in ${label}.`);
-      }
       setConnectedWallet(label);
       setAccounts(accs);
       setSelectedAccount(accs[0].address);
-      setSignerRef(injected.signer);
+      setSignerRef(enabled.signer);
       setPickerOpen(false);
       void fetchBalance(accs[0].address);
     } catch (err) {
       setTxState({
         phase: "error",
-        msg:
-          err instanceof Error
-            ? err.message
-            : "Wallet connection was rejected.",
+        msg: err instanceof Error ? err.message : "Wallet connection cancelled.",
       });
     } finally {
       setConnecting(false);
     }
   };
 
-  const disconnect = () => {
-    setConnectedWallet(null);
-    setAccounts([]);
-    setSelectedAccount(null);
-    setSignerRef(null);
-    setBalanceTao(null);
-    setTxState({ phase: "idle" });
-  };
+  const hasRepo = Boolean((row.github_repo ?? "").trim());
+  const isHighRisk =
+    row.stage === "held" ||
+    row.stage === "void" ||
+    !hasRepo ||
+    (row.top1_share !== null && row.top1_share >= 0.5);
 
-  const numericAmount = useMemo(() => {
-    const n = Number(amount);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  }, [amount]);
-
-  const estAlpha = useMemo(() => {
-    if (!numericAmount || !row.alpha_price || row.alpha_price <= 0) return null;
-    return numericAmount / row.alpha_price;
-  }, [numericAmount, row.alpha_price]);
+  const numericAmt = parseFloat(amount) || 0;
+  const rate = row.alpha_price && row.alpha_price > 0 ? row.alpha_price : 0.01;
+  const estOutput =
+    panelMode === "stake"
+      ? numericAmt / rate
+      : numericAmt * rate;
 
   const activeHotkey = useCustomVal ? customValidator.trim() : validator;
+  const activeValLabel = useMemo(() => {
+    if (useCustomVal) return customValidator.trim() ? shortAddr(customValidator.trim()) : "Custom hotkey";
+    return PUBLIC_VALIDATORS.find((v) => v.hotkey === validator)?.name ?? "Validator";
+  }, [useCustomVal, customValidator, validator]);
+
+  const btcliCmd =
+    panelMode === "stake"
+      ? `btcli stake add --netuid ${row.netuid} --amount ${amount || "5"}`
+      : `btcli stake remove --netuid ${row.netuid} --amount ${amount || "5"}`;
+  const regCmd = `btcli subnet register --netuid ${row.netuid}`;
 
   const submitExtrinsic = async () => {
     if (!selectedAccount || !signerRef) {
-      setPickerOpen(true);
-      return;
-    }
-    if (numericAmount <= 0) {
-      setTxState({ phase: "error", msg: "Enter a TAO amount greater than 0." });
-      return;
-    }
-    if (!activeHotkey || activeHotkey.length < 40) {
-      setTxState({
-        phase: "error",
-        msg: "Select or enter a valid Finney validator SS58 hotkey.",
-      });
+      setPickerOpen((v) => !v);
       return;
     }
     if (isHighRisk && !riskAck) {
       setTxState({
         phase: "error",
-        msg: "Acknowledge the on-chain supply risk notice above before signing.",
+        msg: "Acknowledge the on-chain risk notice above before signing.",
       });
       return;
     }
+    if (numericAmt <= 0) {
+      setTxState({ phase: "error", msg: "Enter an amount greater than 0." });
+      return;
+    }
+    if (!activeHotkey) {
+      setTxState({ phase: "error", msg: "Provide a validator hotkey." });
+      return;
+    }
 
-    setTxState({ phase: "pending", msg: "Connecting to Finney RPC…" });
+    setTxState({
+      phase: "pending",
+      msg: "Connecting to Finney RPC & awaiting wallet signature…",
+    });
     try {
       const { ApiPromise, WsProvider } = await import("@polkadot/api");
       const provider = new WsProvider(FINNEY_WS, false);
       await provider.connect();
-      const api = await ApiPromise.create({ provider, noInitWarn: true });
+      const api = await ApiPromise.create({ provider });
+      const rao = BigInt(Math.round(numericAmt * RAO_PER_TAO));
+      const tx =
+        panelMode === "stake"
+          ? api.tx.subtensorModule.addStake(activeHotkey, row.netuid, rao)
+          : api.tx.subtensorModule.removeStake(activeHotkey, row.netuid, rao);
 
-      const rao = BigInt(Math.round(numericAmount * RAO_PER_TAO));
-      const txMod = api.tx.subtensorModule as Record<
-        string,
-        (...args: unknown[]) => {
-          signAndSend: (
-            addr: string,
-            opts: { signer: unknown },
-            cb: (res: {
-              status: { isInBlock?: boolean; isFinalized?: boolean; asInBlock?: { toHex: () => string }; asFinalized?: { toHex: () => string } };
-              dispatchError?: { toString: () => string };
-            }) => void,
-          ) => Promise<() => void>;
-        }
-      >;
-
-      const method =
-        mode === "stake" ? txMod?.addStake : txMod?.removeStake;
-      if (!method) {
-        await api.disconnect();
-        throw new Error(
-          `SubtensorModule.${mode === "stake" ? "addStake" : "removeStake"} call unavailable on RPC metadata.`,
-        );
-      }
-
-      setTxState({
-        phase: "pending",
-        msg: `Sign ${mode === "stake" ? "addStake" : "removeStake"} in ${connectedWallet}…`,
-      });
-
-      const extrinsic = method(activeHotkey, row.netuid, rao);
       await new Promise<void>((resolve, reject) => {
-        extrinsic
-          .signAndSend(selectedAccount, { signer: signerRef }, (result) => {
-            if (result.dispatchError) {
-              reject(new Error(result.dispatchError.toString()));
-              return;
-            }
-            if (result.status.isInBlock) {
-              const hash = result.status.asInBlock?.toHex();
-              setTxState({
-                phase: "pending",
-                msg: "Included in Finney block — finalizing…",
-              });
-              if (hash) {
-                setTxState({
-                  phase: "success",
-                  msg: `${mode === "stake" ? "Staked" : "Unstaked"} ${numericAmount} τ on SN${row.netuid}`,
-                  hash,
-                });
-              }
-            }
-            if (result.status.isFinalized) {
-              const hash = result.status.asFinalized?.toHex();
+        tx.signAndSend(
+          selectedAccount,
+          { signer: signerRef as never },
+          (res) => {
+            if (res.dispatchError) {
+              reject(new Error(res.dispatchError.toString()));
+            } else if (res.status.isInBlock || res.status.isFinalized) {
               setTxState({
                 phase: "success",
-                msg: `Finalized on Finney · SN${row.netuid}`,
-                hash,
+                msg: `${panelMode === "stake" ? "Staked" : "Unstaked"} on SN${row.netuid} (block ${res.status.asInBlock?.toString().slice(0, 10) ?? "confirmed"}).`,
               });
               resolve();
             }
-          })
-          .catch(reject);
+          },
+        ).catch(reject);
       });
-
       await api.disconnect();
       void fetchBalance(selectedAccount);
     } catch (err) {
@@ -322,415 +268,470 @@ export function StakeWidget({ row }: { row: SubnetRow }) {
         msg:
           err instanceof Error
             ? err.message
-            : "Transaction cancelled or failed.",
+            : "Transaction rejected or failed.",
       });
     }
   };
 
-  const btcliCmd =
-    mode === "stake"
-      ? `btcli stake add --netuid ${row.netuid} --amount ${numericAmount || 1}`
-      : `btcli stake remove --netuid ${row.netuid} --amount ${numericAmount || 1}`;
-
-  const copyCli = async () => {
-    try {
-      await navigator.clipboard.writeText(btcliCmd);
-    } catch {
-      /* ignore */
-    }
-    setCopiedCli(true);
-    setTimeout(() => setCopiedCli(false), 1600);
-  };
-
-  const applyPct = (pct: number) => {
-    if (balanceTao === null || balanceTao <= 0) return;
-    const usable = Math.max(0, balanceTao - 0.01);
-    setAmount((usable * pct).toFixed(2));
-  };
-
   return (
-    <aside className="sd-stake" aria-label="Direct non-custodial staking">
-      {/* Header & Stake / Unstake Toggle */}
-      <div className="sd-st-head">
-        <div className="sd-st-tabs" role="tablist">
+    <aside className={`uni-stake ${inDrawer ? "in-drawer" : ""}`}>
+      <div className="us-top">
+        <div className="us-tabs" role="tablist">
           <button
             type="button"
             role="tab"
-            aria-selected={mode === "stake"}
-            className="sd-st-tab"
-            data-on={mode === "stake"}
-            onClick={() => {
-              setMode("stake");
-              setTxState({ phase: "idle" });
-            }}
+            className="us-tab"
+            data-on={panelMode === "stake"}
+            onClick={() => setPanelMode("stake")}
           >
-            Stake TAO
+            Stake
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={mode === "unstake"}
-            className="sd-st-tab"
-            data-on={mode === "unstake"}
-            onClick={() => {
-              setMode("unstake");
-              setTxState({ phase: "idle" });
-            }}
+            className="us-tab"
+            data-on={panelMode === "unstake"}
+            onClick={() => setPanelMode("unstake")}
           >
-            Unstake α
+            Unstake
           </button>
-        </div>
-
-        <span className="sd-st-custody" title="Signed locally by your browser wallet">
-          <Lock size={10} /> Non-custodial
-        </span>
-      </div>
-
-      {/* Connected Wallet Bar OR Connect Picker */}
-      {selectedAccount ? (
-        <div className="sd-wal-bar">
-          <div className="sd-wal-info">
-            <span className="sd-wal-dot" aria-hidden />
-            <div>
-              <span className="sd-wal-name">{connectedWallet}</span>
-              {accounts.length > 1 ? (
-                <select
-                  className="sd-wal-select"
-                  value={selectedAccount}
-                  onChange={(e) => {
-                    setSelectedAccount(e.target.value);
-                    void fetchBalance(e.target.value);
-                  }}
-                  aria-label="Select wallet account"
-                >
-                  {accounts.map((a) => (
-                    <option key={a.address} value={a.address}>
-                      {a.name ? `${a.name} · ` : ""}
-                      {shortAddr(a.address)}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <code className="sd-wal-addr">
-                  {shortAddr(selectedAccount)}
-                </code>
-              )}
-            </div>
-          </div>
-
-          <div className="sd-wal-bal">
-            <span>
-              {balanceLoading
-                ? "…"
-                : balanceTao !== null
-                  ? `${balanceTao.toFixed(3)} τ`
-                  : "RPC —"}
-            </span>
-            <button
-              type="button"
-              className="sd-wal-act"
-              onClick={() => void fetchBalance(selectedAccount)}
-              title="Refresh Finney balance"
-            >
-              <RefreshCw size={11} />
-            </button>
-            <button
-              type="button"
-              className="sd-wal-disc"
-              onClick={disconnect}
-            >
-              Disconnect
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="sd-wal-connect">
           <button
             type="button"
-            className="sd-wal-btn"
-            onClick={() => setPickerOpen((o) => !o)}
-            disabled={connecting}
+            role="tab"
+            className="us-tab"
+            data-on={panelMode === "miners"}
+            onClick={() => setPanelMode("miners")}
           >
-            {connecting ? (
-              <Loader2 size={14} className="sd-spin" />
-            ) : (
-              <Wallet size={14} strokeWidth={2.2} />
-            )}
-            <span>
-              {detected.length > 0
-                ? `Connect Substrate Wallet (${detected.length} detected)`
-                : "Connect Bittensor / Substrate Wallet"}
-            </span>
-            <ChevronDown size={13} />
-          </button>
-
-          {pickerOpen ? (
-            <div className="sd-wal-list">
-              {KNOWN_WALLETS.map((kw) => {
-                const installed = detected.some((d) => d.key === kw.key);
-                return installed ? (
-                  <button
-                    key={kw.key}
-                    type="button"
-                    className="sd-wal-opt installed"
-                    onClick={() => void connectWallet(kw.key, kw.label)}
-                  >
-                    <span>{kw.label}</span>
-                    <em>Detected · Connect</em>
-                  </button>
-                ) : (
-                  <a
-                    key={kw.key}
-                    href={kw.installUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="sd-wal-opt"
-                  >
-                    <span>{kw.label}</span>
-                    <small>
-                      Install <ExternalLink size={10} />
-                    </small>
-                  </a>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
-      )}
-
-      {/* Amount Input + Clear Unit Presets */}
-      <div className="sd-field">
-        <div className="sd-field-top">
-          <label htmlFor="sd-amount">
-            {mode === "stake" ? "Amount to stake" : "Amount to unstake"}
-          </label>
-          {balanceTao !== null ? (
-            <span className="sd-bal-hint">
-              Available: <b>{balanceTao.toFixed(3)} τ</b>
-            </span>
-          ) : (
-            <span className="sd-bal-hint">
-              1 α ≈ {fmt.alpha(row.alpha_price)} τ
-            </span>
-          )}
-        </div>
-
-        <div className="sd-input-box">
-          <input
-            id="sd-amount"
-            type="text"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="0.00"
-          />
-          <span className="sd-unit">TAO</span>
-        </div>
-
-        <div className="sd-quick-amts">
-          {["1", "5", "10", "25"].map((v) => (
-            <button
-              key={v}
-              type="button"
-              className="sd-qbtn"
-              data-on={amount === v}
-              onClick={() => setAmount(v)}
-            >
-              {v} τ
-            </button>
-          ))}
-          {balanceTao !== null && balanceTao > 0 ? (
-            <>
-              <button
-                type="button"
-                className="sd-qbtn"
-                onClick={() => applyPct(0.5)}
-              >
-                50%
-              </button>
-              <button
-                type="button"
-                className="sd-qbtn"
-                onClick={() => applyPct(1)}
-              >
-                MAX
-              </button>
-            </>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Validator Delegate Selector */}
-      <div className="sd-field">
-        <div className="sd-field-top">
-          <label htmlFor="sd-val">Validator delegate</label>
-          <button
-            type="button"
-            className="sd-link-sm"
-            onClick={() => setUseCustomVal((v) => !v)}
-          >
-            {useCustomVal ? "Use preset" : "Custom hotkey"}
+            Miners
           </button>
         </div>
-
-        {useCustomVal ? (
-          <input
-            id="sd-val"
-            type="text"
-            className="sd-val-input"
-            value={customValidator}
-            onChange={(e) => setCustomValidator(e.target.value)}
-            placeholder="5Hddm3… (SS58 validator hotkey)"
-          />
-        ) : (
-          <select
-            id="sd-val"
-            className="sd-val-select"
-            value={validator}
-            onChange={(e) => setValidator(e.target.value)}
-          >
-            {PUBLIC_VALIDATORS.map((v) => (
-              <option key={v.hotkey} value={v.hotkey}>
-                {v.name} ({shortAddr(v.hotkey)})
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-
-      {/* Live Conversion & On-Chain Telemetry Summary */}
-      <div className="sd-quote">
-        <div className="sd-q-row">
-          <span>Estimated Subnet Alpha</span>
-          <strong className="green">
-            {estAlpha !== null ? `${estAlpha.toFixed(2)} α` : "—"}
-          </strong>
-        </div>
-        <div className="sd-q-row">
-          <span>Subnet miner payout</span>
-          <b>{fmt.tao(row.miner_tao)} τ / epoch</b>
-        </div>
-        <div className="sd-q-row">
-          <span>Active supply breadth</span>
-          <span>
-            {fmt.int(row.paid_miners)} paid · {row.validators ?? 0} val
-          </span>
-        </div>
-        <div className="sd-q-row">
-          <span>Chain extrinsic</span>
-          <code>
-            SubtensorModule.{mode === "stake" ? "addStake" : "removeStake"}
-          </code>
-        </div>
-      </div>
-
-      {/* Mandatory On-Chain Supply Risk Warning for Held / Void / No-Repo */}
-      {isHighRisk ? (
-        <label className="sd-risk-ack">
-          <input
-            type="checkbox"
-            checked={riskAck}
-            onChange={(e) => setRiskAck(e.target.checked)}
-          />
-          <span>
-            <ShieldAlert size={13} className="ic" />
-            <b>Supply risk notice:</b>{" "}
-            {row.stage === "held"
-              ? "Single-UID monopoly (1 paid miner)."
-              : row.stage === "void"
-                ? "Zero miners paid this epoch."
-                : !hasRepo
-                  ? "No official GitHub repo published on-chain."
-                  : `Top-1 miner holds ${Math.round((row.top1_share ?? 0) * 100)}% of emission.`}{" "}
-            I understand and want to proceed.
-          </span>
-        </label>
-      ) : null}
-
-      {/* Primary Action Button */}
-      <button
-        type="button"
-        className="sd-submit-btn"
-        disabled={txState.phase === "pending"}
-        onClick={() => void submitExtrinsic()}
-      >
-        {txState.phase === "pending" ? (
-          <>
-            <Loader2 size={14} className="sd-spin" />
-            <span>{txState.msg}</span>
-          </>
-        ) : selectedAccount ? (
-          <>
-            <Wallet size={14} strokeWidth={2.2} />
-            <span>
-              {mode === "stake" ? "Sign & Stake" : "Sign & Unstake"}{" "}
-              {numericAmount || 0} τ on SN{row.netuid}
-            </span>
-          </>
-        ) : (
-          <>
-            <Wallet size={14} strokeWidth={2.2} />
-            <span>Connect Wallet to Stake SN{row.netuid}</span>
-          </>
-        )}
-      </button>
-
-      {/* Transaction Feedback */}
-      {txState.phase === "error" ? (
-        <div className="sd-tx-msg err">
-          <AlertTriangle size={13} />
-          <span>{txState.msg}</span>
-        </div>
-      ) : null}
-
-      {txState.phase === "success" ? (
-        <div className="sd-tx-msg ok">
-          <Check size={13} />
-          <span>{txState.msg}</span>
-          {txState.hash ? (
-            <a
-              href={`https://taostats.io/block/${txState.hash}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Explorer <ArrowUpRight size={11} />
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* Seamless Fallbacks: Taostats Web App & Collapsible btcli */}
-      <div className="sd-fallbacks">
-        <a
-          href={`https://taostats.io/subnets/${row.netuid}/chart`}
-          target="_blank"
-          rel="noreferrer"
-          className="sd-fb-link"
-        >
-          <span>Open on Taostats</span>
-          <ArrowUpRight size={12} />
-        </a>
 
         <button
           type="button"
-          className="sd-fb-btn"
-          onClick={() => setCliOpen((o) => !o)}
-          aria-expanded={cliOpen}
+          className="us-gear"
+          data-on={settingsOpen}
+          onClick={() => setSettingsOpen((v) => !v)}
+          aria-label="Validator delegate settings"
+          title="Validator delegate"
         >
-          <Terminal size={12} />
-          <span>btcli fallback</span>
-          <ChevronDown size={11} />
+          <Settings size={17} strokeWidth={1.9} />
         </button>
       </div>
 
-      {cliOpen ? (
-        <div className="sd-cli-box">
-          <code>{btcliCmd}</code>
-          <button type="button" onClick={copyCli} aria-label="Copy btcli">
-            {copiedCli ? <Check size={12} /> : <Copy size={12} />}
+      {/* Delegate Settings Drawer */}
+      {settingsOpen ? (
+        <div className="us-settings">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <label htmlFor={`del-${row.netuid}`}>Validator Delegate (Finney)</label>
+            <button
+              type="button"
+              style={{
+                border: 0,
+                background: "transparent",
+                color: "var(--accent)",
+                fontSize: 11.5,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+              onClick={() => setUseCustomVal((v) => !v)}
+            >
+              {useCustomVal ? "Use preset" : "Custom hotkey"}
+            </button>
+          </div>
+          {useCustomVal ? (
+            <input
+              id={`del-${row.netuid}`}
+              type="text"
+              placeholder="5Hdd… SS58 validator hotkey"
+              value={customValidator}
+              onChange={(e) => setCustomValidator(e.target.value)}
+            />
+          ) : (
+            <select
+              id={`del-${row.netuid}`}
+              value={validator}
+              onChange={(e) => setValidator(e.target.value)}
+            >
+              {PUBLIC_VALIDATORS.map((v) => (
+                <option key={v.hotkey} value={v.hotkey}>
+                  {v.name} ({shortAddr(v.hotkey)})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      ) : null}
+
+      {/* Connected Wallet Strip */}
+      {selectedAccount ? (
+        <div className="us-wallet-strip tabular">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+            <Wallet size={14} strokeWidth={2} />
+            {connectedWallet} · {shortAddr(selectedAccount)}
+          </span>
+          <button
+            type="button"
+            style={{
+              border: 0,
+              background: "transparent",
+              color: "var(--ink-2)",
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              fontSize: 12,
+            }}
+            onClick={() => void fetchBalance(selectedAccount)}
+            title="Refresh Finney TAO balance"
+          >
+            <RefreshCw size={12} />
+            {balanceLoading
+              ? "…"
+              : balanceTao !== null
+                ? `${balanceTao.toFixed(3)} τ`
+                : "Refresh"}
           </button>
         </div>
       ) : null}
+
+      {/* Wallet Extension Picker */}
+      {pickerOpen ? (
+        <div className="us-wallet-list">
+          {accounts.length > 1 ? (
+            <select
+              value={selectedAccount ?? ""}
+              onChange={(e) => {
+                setSelectedAccount(e.target.value);
+                void fetchBalance(e.target.value);
+              }}
+              style={{
+                height: 34,
+                borderRadius: 10,
+                border: "1px solid var(--hairline-strong)",
+                background: "var(--bg-elevated)",
+                color: "var(--ink-1)",
+                padding: "0 10px",
+              }}
+            >
+              {accounts.map((a) => (
+                <option key={a.address} value={a.address}>
+                  {a.name ? `${a.name} (${shortAddr(a.address)})` : shortAddr(a.address)}
+                </option>
+              ))}
+            </select>
+          ) : null}
+
+          {detected.length > 0 ? (
+            detected.map((w) => (
+              <button
+                key={w.key}
+                type="button"
+                className="us-wopt"
+                disabled={connecting}
+                onClick={() => void connectWallet(w.key, w.label)}
+              >
+                <span>{w.label}</span>
+                <span style={{ fontSize: 11.5, color: "var(--pos)" }}>
+                  Detected →
+                </span>
+              </button>
+            ))
+          ) : (
+            <>
+              <div style={{ fontSize: 12, color: "var(--ink-2)", padding: "2px 4px" }}>
+                No Substrate wallet extension detected. Install one to sign
+                directly on Finney:
+              </div>
+              {KNOWN_WALLETS.map((w) => (
+                <a
+                  key={w.key}
+                  href={w.installUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="us-wopt"
+                >
+                  <span>{w.label}</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              ))}
+            </>
+          )}
+        </div>
+      ) : null}
+
+      {/* On-Chain Risk Notice for Held / Void / No-Repo / Concentrated Subnets */}
+      {isHighRisk && panelMode !== "miners" ? (
+        <div className="us-risk">
+          <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <ShieldAlert size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>
+              <strong>On-chain Risk Notice:</strong>{" "}
+              {[
+                !hasRepo ? "No verified GitHub repo" : null,
+                row.stage === "void" ? "0 paid miners (Void)" : null,
+                row.stage === "held" ? "Single-UID monopoly (Held)" : null,
+                row.top1_share !== null && row.top1_share >= 0.5 && row.stage !== "held"
+                  ? `Top-1 captures ${Math.round(row.top1_share * 100)}%`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              .
+            </span>
+          </div>
+          {selectedAccount ? (
+            <label className="us-risk-ack">
+              <input
+                type="checkbox"
+                checked={riskAck}
+                onChange={(e) => setRiskAck(e.target.checked)}
+              />
+              <span>I have verified the chain structure &amp; accept risk</span>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* STAKE / UNSTAKE MODE */}
+      {panelMode !== "miners" ? (
+        <>
+          <div className="us-wells">
+            <div className="us-well">
+              <div className="us-well-lbl">
+                <span>{panelMode === "stake" ? "Stake" : "Unstake"}</span>
+                <span className="tabular">
+                  Balance:{" "}
+                  {balanceTao !== null ? `${balanceTao.toFixed(3)} TAO` : "— TAO"}
+                </span>
+              </div>
+              <div className="us-well-row">
+                <input
+                  className="us-input tabular"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  aria-label="Amount"
+                />
+                <div className="us-tok">
+                  {panelMode === "stake" ? (
+                    <>
+                      <span className="us-tok-dot tao">
+                        <TaoIcon size={13} />
+                      </span>
+                      TAO
+                    </>
+                  ) : (
+                    <>
+                      <span className="us-tok-dot alpha">
+                        <SubnetAvatar netuid={row.netuid} name={row.name} />
+                      </span>
+                      SN{row.netuid}
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="us-well-sub">
+                <span className="mono">
+                  1 α ≈ {row.alpha_price ? row.alpha_price.toFixed(5) : "—"} τ
+                </span>
+                <div className="us-qchips">
+                  {["1", "5", "10", "25"].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="us-qchip"
+                      data-on={amount === v}
+                      onClick={() => setAmount(v)}
+                    >
+                      {v}τ
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="us-flip"
+              onClick={() =>
+                setPanelMode((m) => (m === "stake" ? "unstake" : "stake"))
+              }
+              aria-label="Flip stake and unstake"
+            >
+              <ArrowDown size={16} strokeWidth={2.1} />
+            </button>
+
+            <div className="us-well">
+              <div className="us-well-lbl">
+                <span>
+                  {panelMode === "stake"
+                    ? "Receive (est.)"
+                    : "Receive TAO (est.)"}
+                </span>
+                <span
+                  style={{
+                    color: "var(--pos)",
+                    fontWeight: 600,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                  }}
+                >
+                  <Lock size={12} strokeWidth={2.2} />
+                  Non-custodial
+                </span>
+              </div>
+              <div className="us-well-row">
+                <div className="us-out tabular">
+                  {row.alpha_price
+                    ? estOutput.toFixed(panelMode === "stake" ? 2 : 3)
+                    : "—"}
+                </div>
+                <div className="us-tok">
+                  {panelMode === "stake" ? (
+                    <>
+                      <span className="us-tok-dot alpha">
+                        <SubnetAvatar netuid={row.netuid} name={row.name} />
+                      </span>
+                      SN{row.netuid}
+                    </>
+                  ) : (
+                    <>
+                      <span className="us-tok-dot tao">
+                        <TaoIcon size={13} />
+                      </span>
+                      TAO
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="us-well-sub">
+                <span>Direct Substrate wallet extrinsic</span>
+                {rank ? <span className="mono">Rank #{rank}/130</span> : null}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="us-cta"
+            disabled={txState.phase === "pending" || connecting}
+            onClick={() => void submitExtrinsic()}
+          >
+            {txState.phase === "pending" || connecting ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : null}
+            <span>
+              {selectedAccount
+                ? `${panelMode === "stake" ? "Sign & Stake" : "Sign & Unstake"} ${amount || "0"} ${panelMode === "stake" ? "τ" : "α"} on SN${row.netuid}`
+                : `Connect Wallet to ${panelMode === "stake" ? "Stake" : "Unstake"}`}
+            </span>
+          </button>
+
+          {txState.phase !== "idle" ? (
+            <div
+              className={`us-tx-msg ${txState.phase === "success" ? "ok" : txState.phase === "error" ? "err" : ""}`}
+            >
+              {txState.msg}
+            </div>
+          ) : null}
+
+          <div className="us-meta-lines tabular">
+            <div className="us-mline">
+              <span>Delegate</span>
+              <b>{activeValLabel}</b>
+            </div>
+            <div className="us-mline">
+              <span>Miner Payout</span>
+              <b>{(row.miner_tao ?? 0).toFixed(2)} τ / epoch</b>
+            </div>
+            <div className="us-mline">
+              <span>Finney Extrinsic</span>
+              <code>
+                {panelMode === "stake"
+                  ? "SubtensorModule.addStake"
+                  : "SubtensorModule.removeStake"}
+              </code>
+            </div>
+          </div>
+
+          <div className="us-foot-links">
+            <a
+              href={`https://taostats.io/subnets/${row.netuid}/chart`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>Open on Taostats</span>
+              <ArrowUpRight size={13} />
+            </a>
+            <button type="button" onClick={() => setCliOpen((v) => !v)}>
+              <Terminal size={13} />
+              <span>btcli fallback</span>
+              <ChevronDown size={12} />
+            </button>
+          </div>
+
+          {cliOpen ? (
+            <div className="us-cli-box">
+              <span>{btcliCmd}</span>
+              <button
+                type="button"
+                className="as-cli-copy"
+                onClick={() => {
+                  navigator.clipboard?.writeText(btcliCmd).catch(() => {});
+                  setCopiedCli(true);
+                  setTimeout(() => setCopiedCli(false), 1600);
+                }}
+              >
+                {copiedCli ? <Check size={12} /> : <Copy size={12} />}
+                {copiedCli ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        /* MINERS REGISTRATION TAB */
+        <div className="us-miner-box">
+          <strong style={{ color: "var(--ink-1)", fontSize: 15 }}>
+            Miner Registration on SN{row.netuid} ({row.name})
+          </strong>
+          <p style={{ margin: 0 }}>
+            Current burn cost is{" "}
+            <b>{row.burn_tao !== null ? row.burn_tao.toFixed(4) : "—"} τ</b>{" "}
+            with{" "}
+            <b>
+              {(row.free_slots ?? 0) > 0
+                ? `${row.free_slots} open slots`
+                : "0 free slots (replaces lowest-incentive UID)"}
+            </b>
+            . Audit reward rules locally with <code>assay check</code> before
+            committing GPU compute.
+          </p>
+          <div
+            className="us-cli-box"
+            style={{
+              background: "var(--bg-elevated)",
+              border: "1px solid var(--hairline)",
+            }}
+          >
+            <span>{regCmd}</span>
+            <button
+              type="button"
+              className="as-cli-copy"
+              onClick={() => {
+                navigator.clipboard?.writeText(regCmd).catch(() => {});
+                setCopiedReg(true);
+                setTimeout(() => setCopiedReg(false), 1600);
+              }}
+            >
+              {copiedReg ? <Check size={12} /> : <Copy size={12} />}
+              {copiedReg ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

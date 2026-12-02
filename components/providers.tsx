@@ -10,11 +10,6 @@ import { CommandPaletteProvider } from "./command-palette";
 
 const emptySubscribe = () => () => {};
 
-/**
- * Bridges `next-themes` into Astryx `<Theme>` using `useSyncExternalStore` so
- * SSR and initial hydration never mismatch on Astryx's wrapper `data-theme`,
- * and saved light/dark preferences sync cleanly across full page reloads.
- */
 function AstryxBridge({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
@@ -23,7 +18,7 @@ function AstryxBridge({ children }: { children: React.ReactNode }) {
     () => false,
   );
   const mode: "dark" | "light" =
-    mounted && resolvedTheme === "light" ? "light" : "dark";
+    mounted && resolvedTheme === "dark" ? "dark" : "light";
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>
@@ -38,9 +33,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
-      defaultTheme="dark"
+      defaultTheme="light"
       enableSystem={false}
-      storageKey="as2ay-theme"
+      storageKey="as2ay-theme-v5"
       disableTransitionOnChange
     >
       <AstryxBridge>{children}</AstryxBridge>

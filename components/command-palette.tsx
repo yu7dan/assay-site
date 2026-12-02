@@ -10,8 +10,6 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Command } from "cmdk";
 import {
   Activity,
   ArrowRight,
@@ -27,6 +25,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import { SubnetAvatar } from "@/components/subnet-avatar";
 import health from "@/lib/data/health-2026-12-02.json";
 
 type PaletteCtx = {
@@ -51,8 +50,6 @@ type MiniSubnet = {
   stage: string;
   miner_tao: number | null;
   paid_miners: number | null;
-  free_slots: number | null;
-  github_repo?: string;
 };
 
 const SUBNETS = ((health.subnets as MiniSubnet[]) ?? [])
@@ -60,30 +57,54 @@ const SUBNETS = ((health.subnets as MiniSubnet[]) ?? [])
   .sort((a, b) => (b.miner_tao ?? 0) - (a.miner_tao ?? 0));
 
 const NAV_ITEMS = [
-  { label: "Subnet Market", sub: "Modular 130-subnet discovery, supply health & direct staking", href: "/subnets", icon: Layers },
-  { label: "Supply structure", sub: "130-subnet charts, Gini*, and SN2/SN28 reversals", href: "/subnets/supply", icon: Activity },
-  { label: "Check a rule", sub: "Interactive 5-subnet adversarial workbench", href: "/tools/check", icon: ShieldCheck },
-  { label: "Command reference", sub: "Searchable reference for all 13 CLI commands", href: "/tools/cli", icon: Terminal },
-  { label: "GitHub Action", sub: "Interactive CI workflow builder & PR summary", href: "/tools/ci", icon: GitBranch },
-  { label: "Documentation", sub: "Adapters, scenarios, fidelity, btauth/1", href: "/docs", icon: BookOpen },
-  { label: "Reports & raw CSV", sub: "Dated chain reads with SHA-256 verification", href: "/reports", icon: FileSpreadsheet },
-  { label: "Roadmap", sub: "Commercial flywheel & Phase 01–04 trajectory", href: "/roadmap", icon: Map },
-];
-
-const CLI_QUICK = [
-  { cmd: "assay run <file>", desc: "Run 7 scripted adversaries against a mechanism" },
-  { cmd: "assay check <path>", desc: "Auto-discover scoring rule in a repo and test it" },
-  { cmd: "assay health", desc: "On-chain payout, slots, stage, and entry cost" },
-  { cmd: "assay scan --top 131", desc: "Profile all subnets by reward concentration" },
-  { cmd: "assay history", desc: "Detect widening, narrowing, and trend reversals" },
-  { cmd: "assay rate", desc: "Structural score with hard catastrophe ceilings" },
-  { cmd: "assay consensus", desc: "Validator-side stake-weighted consensus suite" },
-  { cmd: "assay fidelity", desc: "Compare simulated weights against mainnet chain" },
-  { cmd: "assay conformance", desc: "Verify btauth/1 golden ed25519/sr25519 vectors" },
-  { cmd: "assay live", desc: "Render a single metagraph snapshot" },
-  { cmd: "assay report", desc: "Render a saved JSON report" },
-  { cmd: "assay init", desc: "Scaffold a new mechanism adapter" },
-  { cmd: "assay list", desc: "List all 7 adversaries and thresholds" },
+  {
+    label: "Subnet Markets",
+    sub: "130-subnet discovery, supply health & quick-stake",
+    href: "/subnets",
+    icon: Layers,
+  },
+  {
+    label: "Developer Audit Studio",
+    sub: "5 real mainnet mechanisms with live hardened patch diffs",
+    href: "/tools/check",
+    icon: ShieldCheck,
+  },
+  {
+    label: "CLI Playground (13 commands)",
+    sub: "Interactive zero-dependency assay CLI terminal",
+    href: "/tools/cli",
+    icon: Terminal,
+  },
+  {
+    label: "GitHub Action CI Gate",
+    sub: "Workflow YAML & automated PR verdict bot",
+    href: "/tools/ci",
+    icon: GitBranch,
+  },
+  {
+    label: "Developer Guides",
+    sub: "Quickstart, 7 adversaries, adapters & exit 0–4",
+    href: "/docs",
+    icon: BookOpen,
+  },
+  {
+    label: "Supply 130 Research",
+    sub: "Full Finney miner breadth, Gini* & SN2/SN28 reversals",
+    href: "/subnets/supply",
+    icon: Activity,
+  },
+  {
+    label: "Protocol Roadmap & Flywheel",
+    sub: "4-stage proof-gated trajectory & Audit–Capital Firewall",
+    href: "/roadmap",
+    icon: Map,
+  },
+  {
+    label: "Dated Audit Reports",
+    sub: "Block-pinned HTML reports & SHA-256 CSV exports",
+    href: "/reports",
+    icon: FileSpreadsheet,
+  },
 ];
 
 export function CommandPaletteProvider({
@@ -103,6 +124,8 @@ export function CommandPaletteProvider({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -118,214 +141,218 @@ export function CommandPaletteProvider({
     [router],
   );
 
-  // Show top 12 subnets when idle, or filter all 130 when searching
+  const q = search.trim().toLowerCase();
+
   const visibleSubnets = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return SUBNETS.slice(0, 10);
+    if (!q) return SUBNETS.slice(0, 8);
     return SUBNETS.filter(
       (s) =>
         `sn${s.netuid}`.includes(q) ||
         String(s.netuid) === q ||
         s.name.toLowerCase().includes(q) ||
         s.stage.toLowerCase().includes(q),
-    ).slice(0, 24);
-  }, [search]);
+    ).slice(0, 16);
+  }, [q]);
+
+  const visiblePages = useMemo(() => {
+    if (!q) return NAV_ITEMS;
+    return NAV_ITEMS.filter(
+      (n) =>
+        n.label.toLowerCase().includes(q) ||
+        n.sub.toLowerCase().includes(q) ||
+        n.href.toLowerCase().includes(q),
+    );
+  }, [q]);
 
   return (
     <CommandPaletteContext.Provider value={{ open, setOpen, toggle }}>
       {children}
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="cmdk-overlay" />
-          <Dialog.Content className="cmdk-dialog" aria-describedby={undefined}>
-            <Dialog.Title className="sr-only">
-              Global command search
-            </Dialog.Title>
-            <Command
-              className="cmdk-root"
-              shouldFilter={false}
-              loop
-            >
-              <div className="cmdk-input-wrap">
-                <Search size={15} className="cmdk-search-ic" aria-hidden />
-                <Command.Input
-                  value={search}
-                  onValueChange={setSearch}
-                  placeholder="Search 130 subnets (SN19, Noah, open…), 13 CLI commands, or pages…"
-                  className="cmdk-input"
-                  autoFocus
-                />
-                {search && (
-                  <button
-                    type="button"
-                    className="cmdk-clear"
-                    onClick={() => setSearch("")}
-                    aria-label="Clear query"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-                <kbd className="cmdk-esc">ESC</kbd>
-              </div>
+      {open ? (
+        <div
+          className="cmdk-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Global command search"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
+          <div className="cmdk-dialog">
+            <div className="cmdk-top">
+              <Search size={16} strokeWidth={2} aria-hidden />
+              <input
+                type="text"
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search 130 subnets (e.g. SN19, Chutes), docs, or tools..."
+              />
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={() => setOpen(false)}
+                style={{
+                  border: 0,
+                  background: "transparent",
+                  color: "var(--ink-3)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  padding: 4,
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
 
-              <Command.List className="cmdk-list">
-                <Command.Empty className="cmdk-empty">
-                  No matching subnets, commands, or pages.
-                </Command.Empty>
-
-                {/* Subnets */}
-                {visibleSubnets.length > 0 && (
-                  <Command.Group
-                    heading={
-                      search
-                        ? `Subnets (${visibleSubnets.length} matches)`
-                        : "Top Subnets by Miner Payout"
-                    }
-                    className="cmdk-group"
-                  >
-                    {visibleSubnets.map((s) => (
-                      <Command.Item
-                        key={`sn-${s.netuid}`}
-                        value={`sn${s.netuid} ${s.name} ${s.stage}`}
-                        onSelect={() => go(`/subnets/${s.netuid}`)}
-                        className="cmdk-item"
-                      >
-                        <span className="cmdk-sn-badge">SN{s.netuid}</span>
-                        <span className="cmdk-item-main">
-                          <span className="cmdk-item-title">{s.name}</span>
-                          <span className="cmdk-item-meta">
-                            <span className={`cmdk-stage cmdk-stage-${s.stage}`}>
-                              {s.stage}
-                            </span>
-                            <span>{s.paid_miners ?? 0} paid</span>
-                            {s.free_slots ? (
-                              <span className="cmdk-free">{s.free_slots} free</span>
-                            ) : null}
-                            {!s.github_repo && (
-                              <span className="cmdk-norepo">no repo</span>
-                            )}
-                          </span>
-                        </span>
-                        <span className="cmdk-item-val">
-                          {s.miner_tao !== null
-                            ? `${s.miner_tao.toFixed(2)} τ`
-                            : "—"}
-                        </span>
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
-                )}
-
-                {/* Navigation */}
-                {(() => {
-                  const q = search.trim().toLowerCase();
-                  const items = q
-                    ? NAV_ITEMS.filter(
-                        (n) =>
-                          n.label.toLowerCase().includes(q) ||
-                          n.sub.toLowerCase().includes(q) ||
-                          n.href.toLowerCase().includes(q),
-                      )
-                    : NAV_ITEMS;
-                  if (!items.length) return null;
-                  return (
-                    <Command.Group heading="Surfaces & Pages" className="cmdk-group">
-                      {items.map((n) => {
-                        const Icon = n.icon;
-                        return (
-                          <Command.Item
-                            key={n.href}
-                            value={`${n.label} ${n.sub}`}
-                            onSelect={() => go(n.href)}
-                            className="cmdk-item"
-                          >
-                            <Icon size={15} className="cmdk-item-ic" aria-hidden />
-                            <span className="cmdk-item-main">
-                              <span className="cmdk-item-title">{n.label}</span>
-                              <span className="cmdk-item-sub">{n.sub}</span>
-                            </span>
-                            <ArrowRight size={13} className="cmdk-item-arrow" aria-hidden />
-                          </Command.Item>
-                        );
-                      })}
-                    </Command.Group>
-                  );
-                })()}
-
-                {/* CLI Commands */}
-                {(() => {
-                  const q = search.trim().toLowerCase();
-                  const items = q
-                    ? CLI_QUICK.filter(
-                        (c) =>
-                          c.cmd.toLowerCase().includes(q) ||
-                          c.desc.toLowerCase().includes(q),
-                      )
-                    : CLI_QUICK.slice(0, 5);
-                  if (!items.length) return null;
-                  return (
-                    <Command.Group heading="CLI Commands" className="cmdk-group">
-                      {items.map((c) => (
-                        <Command.Item
-                          key={c.cmd}
-                          value={`${c.cmd} ${c.desc}`}
-                          onSelect={() =>
-                            go(
-                              `/tools/cli?q=${encodeURIComponent(
-                                c.cmd.split(" ")[1] ?? c.cmd,
-                              )}`,
-                            )
-                          }
-                          className="cmdk-item"
-                        >
-                          <Terminal size={14} className="cmdk-item-ic" aria-hidden />
-                          <span className="cmdk-item-main">
-                            <code className="cmdk-code">{c.cmd}</code>
-                            <span className="cmdk-item-sub">{c.desc}</span>
-                          </span>
-                          <ArrowRight size={13} className="cmdk-item-arrow" aria-hidden />
-                        </Command.Item>
-                      ))}
-                    </Command.Group>
-                  );
-                })()}
-
-                {/* Theme Action */}
-                <Command.Group heading="Appearance" className="cmdk-group">
-                  <Command.Item
-                    value="toggle theme dark light mode"
-                    onSelect={() => {
-                      setTheme(resolvedTheme === "light" ? "dark" : "light");
-                      setOpen(false);
+            <div className="cmdk-list">
+              {visibleSubnets.length > 0 ? (
+                <>
+                  <div
+                    style={{
+                      padding: "6px 12px 4px",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      letterSpacing: "0.07em",
+                      textTransform: "uppercase",
+                      color: "var(--ink-3)",
                     }}
-                    className="cmdk-item"
                   >
-                    {resolvedTheme === "light" ? (
-                      <Moon size={15} className="cmdk-item-ic" aria-hidden />
-                    ) : (
-                      <Sun size={15} className="cmdk-item-ic" aria-hidden />
-                    )}
-                    <span className="cmdk-item-main">
-                      <span className="cmdk-item-title">
-                        Switch to {resolvedTheme === "light" ? "Dark Terminal" : "Warm Paper Light"} mode
+                    Bittensor Subnets ({visibleSubnets.length})
+                  </div>
+                  {visibleSubnets.map((s) => (
+                    <button
+                      key={s.netuid}
+                      type="button"
+                      className="cmdk-row"
+                      onClick={() => go(`/subnets/${s.netuid}`)}
+                    >
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 10,
+                          minWidth: 0,
+                        }}
+                      >
+                        <SubnetAvatar
+                          netuid={s.netuid}
+                          name={s.name}
+                          size={24}
+                          radius={7}
+                        />
+                        <span
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          <strong>SN{s.netuid}</strong> {s.name}
+                        </span>
                       </span>
-                      <span className="cmdk-item-sub">
-                        Persists across all pages
+                      <span className="cmdk-sub">
+                        {(s.miner_tao ?? 0).toFixed(2)}τ · {s.paid_miners ?? 0}p
                       </span>
-                    </span>
-                  </Command.Item>
-                </Command.Group>
-              </Command.List>
+                    </button>
+                  ))}
+                </>
+              ) : null}
 
-              <div className="cmdk-foot">
-                <span>↑↓ navigate</span>
-                <span>↵ open</span>
-                <span>esc close</span>
+              {visiblePages.length > 0 ? (
+                <>
+                  <div
+                    style={{
+                      padding: "10px 12px 4px",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      letterSpacing: "0.07em",
+                      textTransform: "uppercase",
+                      color: "var(--ink-3)",
+                    }}
+                  >
+                    Pages &amp; Tools
+                  </div>
+                  {visiblePages.map((n) => {
+                    const Icon = n.icon;
+                    return (
+                      <button
+                        key={n.href}
+                        type="button"
+                        className="cmdk-row"
+                        onClick={() => go(n.href)}
+                      >
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 10,
+                            minWidth: 0,
+                          }}
+                        >
+                          <Icon
+                            size={15}
+                            style={{ color: "var(--ink-3)", flexShrink: 0 }}
+                            aria-hidden
+                          />
+                          <span>{n.label}</span>
+                        </span>
+                        <ArrowRight
+                          size={13}
+                          style={{ color: "var(--ink-3)", flexShrink: 0 }}
+                          aria-hidden
+                        />
+                      </button>
+                    );
+                  })}
+                </>
+              ) : null}
+
+              <div
+                style={{
+                  padding: "10px 12px 4px",
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                  color: "var(--ink-3)",
+                }}
+              >
+                Appearance
               </div>
-            </Command>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+              <button
+                type="button"
+                className="cmdk-row"
+                onClick={() => {
+                  setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                  setOpen(false);
+                }}
+              >
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  {resolvedTheme === "dark" ? (
+                    <Sun size={15} style={{ color: "var(--accent)" }} aria-hidden />
+                  ) : (
+                    <Moon size={15} style={{ color: "var(--ink-3)" }} aria-hidden />
+                  )}
+                  <span>
+                    Switch to{" "}
+                    {resolvedTheme === "dark"
+                      ? "Light Flagship"
+                      : "Soft Obsidian Dark"}{" "}
+                    mode
+                  </span>
+                </span>
+                <span className="cmdk-sub">theme</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </CommandPaletteContext.Provider>
   );
 }
