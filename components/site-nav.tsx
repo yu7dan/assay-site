@@ -10,6 +10,7 @@ import {
   Layers,
   Menu,
   Moon,
+  Radar,
   Search,
   ShieldCheck,
   Sun,
@@ -20,6 +21,12 @@ import { useCommandPalette } from "./command-palette";
 const emptySubscribe = () => () => {};
 
 const DOCS_MENU = [
+  {
+    href: "/docs/evidence/findings",
+    icon: Radar,
+    title: "Findings in Real Code",
+    sub: "Four defects measured in shipped subnet scoring rules",
+  },
   {
     href: "/docs",
     icon: BookOpen,
@@ -245,6 +252,13 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           onClick={() => setMobOpen(false)}
         >
           <span>Developer Audit Studio</span>
+        </Link>
+        <Link
+          href="/docs/evidence/findings"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Findings in Real Code</span>
         </Link>
         <Link
           href="/docs"

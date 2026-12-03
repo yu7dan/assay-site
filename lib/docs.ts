@@ -241,6 +241,10 @@ export const groups: Group[] = [
                     "Proven",
                     "the reward model reproduces on-chain incentive across 17 mainnet subnets, median TVD 0.001",
                   ],
+                  [
+                    "Found",
+                    `${findingsData.findings.length} defects in shipped subnet code — the template every subnet starts from, SN34, SN22, SN44 — each reproducible in two commands`,
+                  ],
                   ["Not proven", "that any subnet has been made safer by it"],
                 ],
               },
