@@ -102,9 +102,18 @@ function loadSeriesMap(): Map<number, SeriesPoint[]> {
 }
 
 /** Headline numbers for the research page, computed from the real exports. */
+/**
+ * The CLI's own threshold (`MIN_POINTS_FOR_TREND` in `assay/history.py`): below
+ * three observations a "direction" is two numbers and a guess. The site repeats
+ * it here rather than inventing a friendlier one, and every page that counts
+ * "subnets with a series" says which of the two it means.
+ */
+export const TREND_MIN_POINTS = 3;
+
 export function getSeriesSummary(): {
   totalReads: number;
   trackedSubnets: number;
+  readableSubnets: number;
   exports: number;
   firstAt: string | null;
   lastAt: string | null;
@@ -120,9 +129,14 @@ export function getSeriesSummary(): {
       if (!lastAt || p.observed_at > lastAt) lastAt = p.observed_at;
     }
   }
+  let readableSubnets = 0;
+  for (const list of map.values()) {
+    if (list.length >= TREND_MIN_POINTS) readableSubnets += 1;
+  }
   return {
     totalReads,
     trackedSubnets: map.size,
+    readableSubnets,
     exports: seriesFiles().length,
     firstAt,
     lastAt,

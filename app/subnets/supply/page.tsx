@@ -193,10 +193,11 @@ export default function SupplyResearchPage() {
             </span>
           </div>
           <div className="sup-track">
-            <span className="sup-track-k">Intraday 12h series</span>
+            <span className="sup-track-k">12-hour series</span>
             <b>{seriesSummary.trackedSubnets}</b>
             <span className="sup-track-s">
-              {totalReads} reads · {seriesSummary.exports} dated exports ·{" "}
+              subnets recorded · {seriesSummary.readableSubnets} with 3+ reads to
+              trend · {totalReads} reads · {seriesSummary.exports} exports ·{" "}
               {seriesSummary.firstAt?.slice(0, 10)} → {seriesSummary.lastAt?.slice(0, 10)}
             </span>
           </div>
