@@ -26,7 +26,7 @@ const COMMANDS: CliCommand[] = [
     featured: true,
     summary:
       "Execute all seven scripted adversaries against a mechanism adapter and return a CI-ready exit code (0 held / 1 broken).",
-    flags: ["-f json | markdown | table", "--seed 0", "--sigma 0.12", "--scenarios a,b", "--out report.json"],
+    flags: ["-f json | markdown | table", "--seed 0", "--sigma 0.12", "--scenario NAME", "--suggest", "--out report.json"],
     sampleLang: "json",
     sample: `{
   "mechanism": "sn44-score-vision",
@@ -44,7 +44,7 @@ const COMMANDS: CliCommand[] = [
     featured: true,
     summary:
       "Auto-discover candidate scoring functions in an unfamiliar repository, rank by explainable signals, run the suite, or exit 3 with a real signature scaffold.",
-    flags: ["--install", "--format json", "--out report.json"],
+    flags: ["--install", "--format json", "--suggest", "--out report.json"],
     sampleLang: "bash",
     sample: `$ assay check ./my-subnet-repo
   ranked #1  validator/reward.py:42  score_responses()

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+
+import { FACT_VERSION } from "@/lib/facts";
 import {
   ArrowRight,
   Check,
@@ -312,11 +314,11 @@ const CMDS = [
     out: `$ assay fidelity\n17 mainnet subnets checked\nMedian TVD: 0.001 · Max TVD: 0.008 · PASS (exit 0)`,
   },
   {
-    cmd: "assay btauth verify",
+    cmd: "assay conformance",
     cat: "verify",
-    exit: "0 valid · 1 invalid",
+    exit: "0 all held · 1 broken",
     desc: "Byte-for-byte ed25519/sr25519 btauth/1 golden signature conformance check.",
-    out: `$ assay btauth verify\ned25519 golden vector: MATCH\nsr25519 golden vector: MATCH (exit 0)`,
+    out: `$ assay conformance\nPASS  payload layout              227 bytes, no trailing newline\nPASS  ed25519 golden signature    byte-for-byte match\nPASS  tamper rejection            substituted body rejected\nall 6 checks held (exit 0)`,
   },
   {
     cmd: "assay init <file.py>",
@@ -397,7 +399,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install assay-bittensor==0.9.41
+      - run: pip install assay-bittensor==${FACT_VERSION}
       - name: Run 7-Adversary Suite
         run: |
           assay check . --format ${ciState.prComment ? "markdown" : "table"}${ciState.uploadJson ? " --out assay-report.json" : ""}
@@ -752,7 +754,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               <div className="term-body">{selCmd.out}</div>
               <div className="term-foot">
                 <span>Exit codes: {selCmd.exit}</span>
-                <span className="mono">assay-bittensor v0.9.41</span>
+                <span className="mono">assay-bittensor v{FACT_VERSION}</span>
               </div>
             </div>
           </section>

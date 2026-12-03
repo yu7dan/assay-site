@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+import { FACT_VERSION } from "@/lib/facts";
 import {
   Activity,
   ArrowRight,
@@ -519,7 +521,7 @@ export function HomeInteractive({
                     ? `finney · ${asOf} · raw emission view`
                     : chapter === 1
                       ? `finney · ${asOf} · on-chain supply x-ray`
-                      : "assay-bittensor v0.9.41 · 7-adversary harness"}
+                      : `assay-bittensor v${FACT_VERSION} · 7-adversary harness`}
                 </span>
                 <span
                   className={`stage-badge ${
