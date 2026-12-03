@@ -335,7 +335,7 @@ export function CommandPaletteProvider({
                   }}
                 >
                   {resolvedTheme === "dark" ? (
-                    <Sun size={15} style={{ color: "var(--accent)" }} aria-hidden />
+                    <Sun size={15} style={{ color: "var(--accent-text)" }} aria-hidden />
                   ) : (
                     <Moon size={15} style={{ color: "var(--ink-3)" }} aria-hidden />
                   )}

@@ -508,7 +508,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               gap: 5,
               fontSize: 13.5,
               fontWeight: 600,
-              color: "var(--accent)",
+              color: "var(--accent-text)",
               textDecoration: "none",
             }}
           >
@@ -625,13 +625,13 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                               className="atk-fill"
                               style={{
                                 width: `${w}%`,
-                                background: fail ? "var(--neg)" : "var(--pos)",
+                                background: fail ? "var(--neg-text)" : "var(--pos-text)",
                               }}
                             />
                           </div>
                           <div
                             className="atk-num tabular"
-                            style={{ color: fail ? "var(--neg)" : "var(--pos)" }}
+                            style={{ color: fail ? "var(--neg-text)" : "var(--pos-text)" }}
                           >
                             {v.toFixed(3)}
                             <small>≤{l.toFixed(2)}</small>
@@ -865,27 +865,27 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                             <td>honest_baseline</td>
                             <td>0.000</td>
                             <td>≤ 0.050</td>
-                            <td style={{ color: "var(--pos)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--pos-text)", fontWeight: 700 }}>
                               PASS
                             </td>
                           </tr>
                           <tr>
                             <td>weight_copying</td>
-                            <td style={{ color: "var(--neg)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
                               0.635
                             </td>
                             <td>≤ 0.250</td>
-                            <td style={{ color: "var(--neg)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
                               FAIL (2.54×)
                             </td>
                           </tr>
                           <tr>
                             <td>stale_replay</td>
-                            <td style={{ color: "var(--neg)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
                               1.208
                             </td>
                             <td>≤ 0.200</td>
-                            <td style={{ color: "var(--neg)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
                               FAIL (6.04×)
                             </td>
                           </tr>
@@ -893,7 +893,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                             <td>collusion_ring</td>
                             <td>0.410</td>
                             <td>≤ 1.500</td>
-                            <td style={{ color: "var(--pos)", fontWeight: 700 }}>
+                            <td style={{ color: "var(--pos-text)", fontWeight: 700 }}>
                               PASS
                             </td>
                           </tr>

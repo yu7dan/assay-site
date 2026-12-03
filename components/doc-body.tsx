@@ -76,7 +76,7 @@ function Block({ block }: { block: Section["body"][number] }): ReactNode {
             <AlertTriangle
               size={18}
               strokeWidth={2}
-              style={{ color: "var(--warn)" }}
+              style={{ color: "var(--warn-text)" }}
               aria-hidden
             />
           ) : (

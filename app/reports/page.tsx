@@ -213,7 +213,7 @@ export default function ReportsIndex() {
             <div className="res-card">
               <div className="res-head" style={{ marginBottom: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <ShieldCheck size={16} style={{ color: "var(--pos)" }} aria-hidden />
+                  <ShieldCheck size={16} style={{ color: "var(--pos-text)" }} aria-hidden />
                   <h3>SHA-256 &amp; Finney block provenance</h3>
                 </div>
                 <CopyChip value={citation} label="Copy citation" />
@@ -256,7 +256,7 @@ export default function ReportsIndex() {
                         textDecoration: "none",
                       }}
                     >
-                      <FileText size={14} style={{ color: "var(--accent)" }} aria-hidden />
+                      <FileText size={14} style={{ color: "var(--accent-text)" }} aria-hidden />
                       <span>{r.title}</span>
                     </Link>
                   </td>
@@ -278,7 +278,7 @@ export default function ReportsIndex() {
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 4,
-                        color: "var(--accent)",
+                        color: "var(--accent-text)",
                         fontWeight: 600,
                         textDecoration: "none",
                         fontSize: 12.5,
@@ -309,7 +309,7 @@ export default function ReportsIndex() {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <FileSpreadsheet size={15} style={{ color: "var(--warn)" }} aria-hidden />
+                  <FileSpreadsheet size={15} style={{ color: "var(--warn-text)" }} aria-hidden />
                   <Link
                     href={`/reports/${r.slug}`}
                     style={{
@@ -330,7 +330,7 @@ export default function ReportsIndex() {
                   {r.legend ? (
                     <Link
                       href={`/reports/${r.legend}`}
-                      style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}
+                      style={{ color: "var(--accent-text)", fontWeight: 600, textDecoration: "none" }}
                     >
                       Schema →
                     </Link>

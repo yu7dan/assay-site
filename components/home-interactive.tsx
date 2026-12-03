@@ -655,7 +655,7 @@ export function HomeInteractive({
                                 style={{
                                   textAlign: "right",
                                   fontWeight: 600,
-                                  color: fail ? "var(--neg)" : "var(--pos)",
+                                  color: fail ? "var(--neg-text)" : "var(--pos-text)",
                                 }}
                               >
                                 {r.v.toFixed(3)}
@@ -817,7 +817,7 @@ export function HomeInteractive({
                 <b style={{ color: "#ff5e24" }}>●</b> ≤5 paid (30)
               </span>
               <span>
-                <b style={{ color: "#4b5563" }}>●</b> Zero paid (45)
+                <b style={{ color: "#6b7280" }}>●</b> Zero paid (45)
               </span>
               <Link
                 href="/subnets/supply"

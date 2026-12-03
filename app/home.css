@@ -400,7 +400,7 @@ html[data-theme="dark"] .feat-btn { background: #f4f6fa; color: #0b0d11; }
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+  text-transform: uppercase; color: var(--accent-text); margin-bottom: 10px;
 }
 .st-step-num { padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); }
 .story-step h3 { margin: 0 0 10px; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.16; }
@@ -434,9 +434,9 @@ html[data-theme="dark"] .feat-btn { background: #f4f6fa; color: #0b0d11; }
   font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: var(--r-pill);
   background: var(--bg-subtle); color: var(--ink-2); white-space: nowrap;
 }
-.stage-badge.xray { background: var(--accent-soft); color: var(--accent); }
-.stage-badge.pass { background: var(--pos-soft); color: var(--pos); }
-.stage-badge.fail { background: var(--neg-soft); color: var(--neg); }
+.stage-badge.xray { background: var(--accent-soft); color: var(--accent-text); }
+.stage-badge.pass { background: var(--pos-soft); color: var(--pos-text); }
+.stage-badge.fail { background: var(--neg-soft); color: var(--neg-text); }
 
 .scan-beam {
   position: absolute; left: 0; right: 0; top: -12%; height: 44px;
@@ -483,8 +483,8 @@ html[data-theme="dark"] .feat-btn { background: #f4f6fa; color: #0b0d11; }
 .xr-fill { height: 100%; border-radius: 99px; transition: width 620ms var(--ease-spring), background 340ms ease; }
 .xr-stat { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; }
 .xr-badge { padding: 3px 9px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; white-space: nowrap; }
-.xr-badge.pos { background: var(--pos-soft); color: var(--pos); }
-.xr-badge.neg { background: var(--neg-soft); color: var(--neg); }
+.xr-badge.pos { background: var(--pos-soft); color: var(--pos-text); }
+.xr-badge.neg { background: var(--neg-soft); color: var(--neg-text); }
 .xr-badge.neu { background: var(--bg-subtle); color: var(--ink-2); }
 
 .adv-split { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 22px; align-items: start; }
@@ -521,7 +521,7 @@ html[data-theme="dark"] .feat-btn { background: #f4f6fa; color: #0b0d11; }
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 12.5px; color: var(--ink-2);
 }
-.stage-foot a { color: var(--accent); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.stage-foot a { color: var(--accent-text); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
 
 /* ── Dark Curtain Bridge & Full-Bleed Obsidian Pro Mode ─────────────────── */
 

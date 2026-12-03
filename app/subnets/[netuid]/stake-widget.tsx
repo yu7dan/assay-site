@@ -328,7 +328,7 @@ export function StakeWidget({
               style={{
                 border: 0,
                 background: "transparent",
-                color: "var(--accent)",
+                color: "var(--accent-text)",
                 fontSize: 11.5,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -431,7 +431,7 @@ export function StakeWidget({
                 onClick={() => void connectWallet(w.key, w.label)}
               >
                 <span>{w.label}</span>
-                <span style={{ fontSize: 11.5, color: "var(--pos)" }}>
+                <span style={{ fontSize: 11.5, color: "var(--pos-text)" }}>
                   Detected →
                 </span>
               </button>
@@ -572,7 +572,7 @@ export function StakeWidget({
                 </span>
                 <span
                   style={{
-                    color: "var(--pos)",
+                    color: "var(--pos-text)",
                     fontWeight: 600,
                     display: "inline-flex",
                     alignItems: "center",
