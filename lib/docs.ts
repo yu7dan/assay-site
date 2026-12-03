@@ -1,4 +1,5 @@
 import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "./facts";
+import findingsData from "./findings.json";
 
 /**
  * The documentation source.
@@ -41,6 +42,112 @@ export type Page = {
 export type Group = {
   title: string;
   pages: Page[];
+};
+
+
+/**
+ * The findings page, built from `lib/findings.json`.
+ *
+ * That file is written by `assay/tools/gen_findings.py --json`, which runs the
+ * four adapters through `assay run -f json` and copies out what came back. The
+ * numbers below are therefore not typed into this file: the page cannot claim
+ * something the harness does not currently measure, and re-running the audit
+ * either reproduces a row or makes it disappear.
+ */
+type Finding = (typeof findingsData)["findings"][number];
+
+const VERDICT_MARK: Record<string, string> = { PASS: "✅", FAIL: "❌" };
+
+function verdictCell(status: string): string {
+  return `${VERDICT_MARK[status] ?? "⚠"} ${status}`;
+}
+
+function findingsSections(findings: Finding[]): Section[] {
+  const sections: Section[] = findings.map((finding, index) => {
+    const { summary } = finding;
+    const body: Section["body"] = [
+      { kind: "p", text: `Source rule: ${finding.source}` },
+      { kind: "p", text: finding.why },
+      { kind: "code", lang: "bash", code: finding.repro },
+      {
+        kind: "stats",
+        rows: [
+          ["Scenarios", String(summary.total)],
+          ["Broke it", `${summary.failed} of ${summary.total}`],
+          ["Refused to score", String(summary.invalid)],
+          ["Adapter", `${finding.adapter.split("/").pop()} · sha256 ${finding.adapter_sha256.slice(0, 12)}…`],
+        ],
+      },
+      {
+        kind: "table",
+        head: ["verdict", "scenario", "criterion", "measured"],
+        rows: finding.verdicts.map((v) => [
+          verdictCell(v.status),
+          v.scenario,
+          v.criterion,
+          v.measured,
+        ]),
+      },
+    ];
+    for (const verdict of finding.verdicts) {
+      if (verdict.status === "PASS" || verdict.status === "FAIL") continue;
+      body.push({
+        kind: "note",
+        warn: true,
+        text: `${verdict.scenario} is not scored here — ${verdict.detail}`,
+      });
+    }
+    return { id: `finding-${index + 1}`, title: `${index + 1}. ${finding.headline}`, body };
+  });
+  return sections;
+}
+
+const FINDINGS_PAGE: Page = {
+  slug: "evidence/findings",
+  title: "Findings in shipped subnet code",
+  nav: "Findings in real code",
+  lede: `${findingsData.findings.length} defects this harness measured in scoring rules reproduced from published subnet code. Every value below came out of assay run -f json on the commit you are reading.`,
+  sections: [
+    {
+      id: "how-to-read",
+      title: "How to read a row",
+      body: [
+        {
+          kind: "p",
+          text: "Each finding is one adapter: a scoring rule transcribed from a subnet's published code, run against the same seven adversaries as any mechanism you write yourself. Nothing here is a model of what a subnet might do — it is the rule that pays its miners, executed.",
+        },
+        {
+          kind: "p",
+          text: "Two kinds of row appear, and the difference is the point. A FAIL carries a measured value and the threshold it broke. An INVALID is the harness saying it could not score that scenario on this mechanism, with the reason — SN22 assigns each payload to one task, which opaque payloads cannot express.",
+        },
+        {
+          kind: "note",
+          text: "These are not a ranking. The adapters were chosen because their published rules were available and readable, not because they are the worst subnets. A subnet that is not listed has not been cleared.",
+        },
+        { kind: "p", text: "Reproduce any row with two commands:" },
+        {
+          kind: "code",
+          lang: "bash",
+          code: "pip install assay-bittensor\ngit clone https://github.com/yu7dan/assay && cd assay\nassay run examples/real/subnet_template.py",
+        },
+      ],
+    },
+    ...findingsSections(findingsData.findings),
+    {
+      id: "limits",
+      title: "What this page does not prove",
+      body: [
+        {
+          kind: "list",
+          items: [
+            "Not that the subnet is exploitable in production — the pool, the evaluator and the cut-off around the rule are modelled; the rule is not.",
+            "Not that any owner was told. No subnet has been contacted about any row here: findings are published, and that is the whole claim.",
+            "Not that the harness is right. Its reward model is checked separately, against what the chain actually paid.",
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 export const groups: Group[] = [
@@ -1039,6 +1146,7 @@ jobs:
   {
     title: "Evidence",
     pages: [
+      FINDINGS_PAGE,
       {
         slug: "evidence/model",
         title: "The reward model",

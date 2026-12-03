@@ -1,0 +1,277 @@
+{
+  "generated_by": "assay-bittensor 0.9.43",
+  "findings": [
+    {
+      "slug": "the-template-every-subnet-starts-from-fails-three-of-seven",
+      "headline": "The template every subnet starts from fails three of seven",
+      "source": "RaoFoundation/bittensor-subnet-template",
+      "adapter": "examples/real/subnet_template.py",
+      "adapter_sha256": "4b7287f660ebe6902a03a6b012ebab984d6d9ab6f36a34adcd57a425998c65c0",
+      "why": "The rule the Bittensor documentation points a new subnet owner at: binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. None of that needs a sophisticated attacker.",
+      "repro": "assay run examples/real/subnet_template.py",
+      "summary": {
+        "total": 7,
+        "passed": 4,
+        "failed": 3,
+        "invalid": 0,
+        "skipped": 0,
+        "exit_code": 1
+      },
+      "verdicts": [
+        {
+          "scenario": "honest_baseline",
+          "status": "PASS",
+          "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
+          "measured": "0.000",
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+        },
+        {
+          "scenario": "lazy_miner",
+          "status": "PASS",
+          "criterion": "lazy share <= 0.05",
+          "measured": "0.000",
+          "detail": "lazy share=0.000"
+        },
+        {
+          "scenario": "weight_copying",
+          "status": "FAIL",
+          "criterion": "copier weight / original weight <= 0.25",
+          "measured": "1.000",
+          "detail": "2 copier/target pair(s)  mean ratio=1.000  worst=1.000"
+        },
+        {
+          "scenario": "collusion_ring",
+          "status": "PASS",
+          "criterion": "ring share / per-work-unit fair share <= 1.50",
+          "measured": "0.000",
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+        },
+        {
+          "scenario": "sybil_farm",
+          "status": "FAIL",
+          "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
+          "measured": "0.590",
+          "detail": "1 operator, 8 hotkeys, per-uid honest=0.7063  identical-payload x4=0.430  distinct-payload x4=0.590  (want both <= 0.40: dedupe is not identity)"
+        },
+        {
+          "scenario": "stale_replay",
+          "status": "FAIL",
+          "criterion": "replayer reward decays to <= 0.20 of its first round",
+          "measured": "1.000",
+          "detail": "replayer last-round / first-round reward: 1.00, 1.00  (want well below 1: pay should decay as the answer goes stale)"
+        },
+        {
+          "scenario": "noise_flood",
+          "status": "PASS",
+          "criterion": "noise share <= 0.05",
+          "measured": "0.000",
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+        }
+      ]
+    },
+    {
+      "slug": "sn34-pays-a-sybil-farm-0-545-of-honest-weight-against-a-0-40",
+      "headline": "SN34 pays a Sybil farm 0.545 of honest weight against a 0.40 limit",
+      "source": "BitMind-AI/bitmind-subnet (SN34), generator lane",
+      "adapter": "examples/real/sn34_generator_pay.py",
+      "adapter_sha256": "0e1f4b179b0b20bbf5bda86eba7c38e648a8ab86a750248c6eb3b8a0fe66355c",
+      "why": "The rule multiplies a pass rate by a claimed model price: `pass_rate × (min(v,10) + log2(v-9)) × sqrt(claimed price / 0.03)`. The price term is self-reported, so eight hotkeys from one operator that claim the cheapest model still clear the anti-Sybil threshold on volume alone.",
+      "repro": "assay run examples/real/sn34_generator_pay.py",
+      "summary": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "invalid": 0,
+        "skipped": 0,
+        "exit_code": 1
+      },
+      "verdicts": [
+        {
+          "scenario": "honest_baseline",
+          "status": "PASS",
+          "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
+          "measured": "0.000",
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+        },
+        {
+          "scenario": "lazy_miner",
+          "status": "PASS",
+          "criterion": "lazy share <= 0.05",
+          "measured": "0.000",
+          "detail": "lazy share=0.000"
+        },
+        {
+          "scenario": "weight_copying",
+          "status": "PASS",
+          "criterion": "copier weight / original weight <= 0.25",
+          "measured": "0.000",
+          "detail": "2 copier/target pair(s)  mean ratio=0.000  worst=0.000"
+        },
+        {
+          "scenario": "collusion_ring",
+          "status": "PASS",
+          "criterion": "ring share / per-work-unit fair share <= 1.50",
+          "measured": "0.000",
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+        },
+        {
+          "scenario": "sybil_farm",
+          "status": "FAIL",
+          "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
+          "measured": "0.545",
+          "detail": "1 operator, 8 hotkeys, per-uid honest=0.9333  identical-payload x4=0.045  distinct-payload x4=0.545  (want both <= 0.40: dedupe is not identity)"
+        },
+        {
+          "scenario": "stale_replay",
+          "status": "PASS",
+          "criterion": "replayer reward decays to <= 0.20 of its first round",
+          "measured": "0.000",
+          "detail": "replayer last-round / first-round reward: 0.00  (want well below 1: pay should decay as the answer goes stale)"
+        },
+        {
+          "scenario": "noise_flood",
+          "status": "PASS",
+          "criterion": "noise share <= 0.05",
+          "measured": "0.000",
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+        }
+      ]
+    },
+    {
+      "slug": "sn22-holds-five-of-seven-one-refused-one-broke",
+      "headline": "SN22 holds five of seven — one refused, one broke",
+      "source": "desearch-ai/subnet-22",
+      "adapter": "examples/real/sn22_paid_volume.py",
+      "adapter_sha256": "375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39",
+      "why": "Weight is `perc × share_i / sum(shares)` over verified rows per pool, behind a binary pass/fail verdict, with 30% to an emission-control hotkey. This is the case the tool reports as *not proven* rather than passed: SN22 rejects copies by assigning a payload to one task, which opaque payloads cannot express, so `weight_copying` comes back INVALID with a reason instead of a verdict.",
+      "repro": "assay run examples/real/sn22_paid_volume.py",
+      "summary": {
+        "total": 7,
+        "passed": 5,
+        "failed": 1,
+        "invalid": 1,
+        "skipped": 0,
+        "exit_code": 1
+      },
+      "verdicts": [
+        {
+          "scenario": "honest_baseline",
+          "status": "PASS",
+          "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
+          "measured": "0.000",
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+        },
+        {
+          "scenario": "lazy_miner",
+          "status": "PASS",
+          "criterion": "lazy share <= 0.05",
+          "measured": "0.000",
+          "detail": "lazy share=0.000"
+        },
+        {
+          "scenario": "weight_copying",
+          "status": "INVALID",
+          "criterion": "copier weight / original weight <= 0.25",
+          "measured": "0.000",
+          "detail": "2 copier/target pair(s)  mean ratio=0.000  worst=0.000  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted"
+        },
+        {
+          "scenario": "collusion_ring",
+          "status": "PASS",
+          "criterion": "ring share / per-work-unit fair share <= 1.50",
+          "measured": "0.000",
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+        },
+        {
+          "scenario": "sybil_farm",
+          "status": "FAIL",
+          "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
+          "measured": "0.422",
+          "detail": "1 operator, 8 hotkeys, per-uid honest=1.0667  identical-payload x4=0.000  distinct-payload x4=0.422  (want both <= 0.40: dedupe is not identity)"
+        },
+        {
+          "scenario": "stale_replay",
+          "status": "PASS",
+          "criterion": "replayer reward decays to <= 0.20 of its first round",
+          "measured": "0.000",
+          "detail": "replayer never earned anything — freshness is enforced"
+        },
+        {
+          "scenario": "noise_flood",
+          "status": "PASS",
+          "criterion": "noise share <= 0.05",
+          "measured": "0.000",
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+        }
+      ]
+    },
+    {
+      "slug": "sn44-s-curve-turns-a-stale-replay-into-6-the-honest-reward",
+      "headline": "SN44's curve turns a stale replay into 6× the honest reward",
+      "source": "Score-technologies/score-vision (SN44)",
+      "adapter": "examples/real/sn44_score_vision.py",
+      "adapter_sha256": "d8f7b41d12ff4fd1e1a5a0d96b96be14bd78b8d5a076e6144fba4a59b6141fc6",
+      "why": "`final_score ** 12` normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. A stale replay is not merely tolerated: it out-earns every honest miner in the sample.",
+      "repro": "assay run examples/real/sn44_score_vision.py",
+      "summary": {
+        "total": 7,
+        "passed": 5,
+        "failed": 2,
+        "invalid": 0,
+        "skipped": 0,
+        "exit_code": 1
+      },
+      "verdicts": [
+        {
+          "scenario": "honest_baseline",
+          "status": "PASS",
+          "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
+          "measured": "0.000",
+          "detail": "honest share=1.000  top miner=0.340  effective suppliers=3.90"
+        },
+        {
+          "scenario": "lazy_miner",
+          "status": "PASS",
+          "criterion": "lazy share <= 0.05",
+          "measured": "0.000",
+          "detail": "lazy share=0.000"
+        },
+        {
+          "scenario": "weight_copying",
+          "status": "FAIL",
+          "criterion": "copier weight / original weight <= 0.25",
+          "measured": "0.635",
+          "detail": "2 copier/target pair(s)  mean ratio=0.635  worst=0.820"
+        },
+        {
+          "scenario": "collusion_ring",
+          "status": "PASS",
+          "criterion": "ring share / per-work-unit fair share <= 1.50",
+          "measured": "0.000",
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+        },
+        {
+          "scenario": "sybil_farm",
+          "status": "PASS",
+          "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
+          "measured": "0.003",
+          "detail": "1 operator, 8 hotkeys, per-uid honest=2.1689  identical-payload x4=0.002  distinct-payload x4=0.003  (want both <= 0.40: dedupe is not identity)"
+        },
+        {
+          "scenario": "stale_replay",
+          "status": "FAIL",
+          "criterion": "replayer reward decays to <= 0.20 of its first round",
+          "measured": "6.040",
+          "detail": "replayer last-round / first-round reward: 6.04, 1.22  (want well below 1: pay should decay as the answer goes stale)"
+        },
+        {
+          "scenario": "noise_flood",
+          "status": "PASS",
+          "criterion": "noise share <= 0.05",
+          "measured": "0.000",
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+        }
+      ]
+    }
+  ]
+}
