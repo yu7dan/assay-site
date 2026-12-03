@@ -122,6 +122,7 @@ export function SupplyResearchInteractive({
 }) {
   const router = useRouter();
   const [barMode, setBarMode] = useState<"count" | "tao">("count");
+  const maxReads = Math.max(...reversals.map((r) => r.points.length), 0);
 
   const defaultDot =
     scatter.find((d) => d.netuid === 19) ??
@@ -369,8 +370,8 @@ export function SupplyResearchInteractive({
       </h2>
       <p className="doc-p">
         Single-epoch snapshots miss mid-window supply collapses and recoveries.
-        Multi-day Finney streams (6 consecutive blocks) capture real structural
-        shifts with SHA-256 verified CSV exports.
+        Multi-day Finney streams ({maxReads} consecutive block reads) capture
+        real structural shifts, exported as SHA-256 cited CSV.
       </p>
 
       <div className="rev-grid">

@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
 import health from "@/lib/data/health-2026-12-02.json";
+import { getSeriesForSubnet, getSeriesSummary } from "@/lib/subnet-series";
+import { DELTA_FROM, DELTA_TO, getSubnetDelta } from "@/lib/scan-deltas";
 import type { SubnetRow } from "../types";
 import {
   SupplyResearchInteractive,
@@ -66,80 +66,59 @@ function buildScatter(rows: SubnetRow[]): SupplyScatterDot[] {
     });
 }
 
-function parseReversals(): { totalReads: number; reversals: ReversalCardData[] } {
-  const csvPath = join(process.cwd(), "reports", "series-2026-12-02.csv");
-  let text = "";
-  try {
-    text = readFileSync(csvPath, "utf8");
-  } catch {
-    return { totalReads: 0, reversals: [] };
-  }
+function buildReversals(): {
+  totalReads: number;
+  reversals: ReversalCardData[];
+} {
+  const summary = getSeriesSummary();
 
-  const lines = text.trim().split("\n").slice(1);
-  const bySn = new Map<number, { name: string; points: ReversalPoint[] }>();
+  const toPoints = (netuid: number): ReversalPoint[] =>
+    getSeriesForSubnet(netuid)
+      .filter((p) => p.granularity === "intraday")
+      .map((p) => ({ label: p.label, paid: p.earning_miners, block: p.block ?? 0 }));
 
-  for (const line of lines) {
-    const cols = line.split(",");
-    if (cols.length < 14) continue;
-    const netuid = Number(cols[0]);
-    if (!Number.isFinite(netuid)) continue;
-    const ts = cols[1];
-    const block = Number(cols[2]);
-    const name = cols[3];
-    const paid = Number(cols[6]);
-
-    const shortLabel = ts
-      .replace("2026-", "")
-      .replace("-", "/")
-      .replace("T", " ")
-      .replace("Z", "")
-      .slice(0, 11);
-
-    if (!bySn.has(netuid)) bySn.set(netuid, { name, points: [] });
-    bySn.get(netuid)!.points.push({
-      label: shortLabel,
-      paid: Number.isFinite(paid) ? paid : 0,
-      block: Number.isFinite(block) ? block : 0,
-    });
-  }
-
-  const sn2 = bySn.get(2);
-  const sn28 = bySn.get(28);
   const reversals: ReversalCardData[] = [];
+  const sn2 = toPoints(2);
+  const sn28 = toPoints(28);
 
-  if (sn2 && sn2.points.length >= 2) {
+  if (sn2.length >= 2) {
     reversals.push({
       netuid: 2,
-      name: sn2.name,
+      name: "DaniLabs",
       badge: "REVERSAL",
       tone: "warn",
       summary:
         "Paid breadth swung mid-window (3 → 2 → 10) before dropping to 0 paid across consecutive Finney blocks.",
       stroke: "#D97706",
-      points: sn2.points,
+      points: sn2,
     });
   }
 
-  if (sn28 && sn28.points.length >= 2) {
+  if (sn28.length >= 2) {
     reversals.push({
       netuid: 28,
-      name: sn28.name,
+      name: "SayGM",
       badge: "WIDENING",
       tone: "pos",
       summary:
         "Paid breadth dipped mid-window as Top-1 spiked to 45.4%, then recovered to 127 active miners at 7.3% Top-1.",
       stroke: "#009E52",
-      points: sn28.points,
+      points: sn28,
     });
   }
 
-  return { totalReads: lines.length, reversals };
+  return { totalReads: summary.totalReads, reversals };
 }
 
 export default function SupplyResearchPage() {
   const buckets = buildBuckets(SUBNETS);
   const scatter = buildScatter(SUBNETS);
-  const { totalReads, reversals } = parseReversals();
+  const { totalReads, reversals } = buildReversals();
+  const seriesSummary = getSeriesSummary();
+  const movers = SUBNETS.filter((r) => {
+    const d = getSubnetDelta(r.netuid);
+    return d !== null && d.paid !== 0;
+  }).length;
 
   const sortedPaid = [...SUBNETS]
     .map((r) => r.paid_miners ?? 0)
@@ -169,9 +148,10 @@ export default function SupplyResearchPage() {
         </h1>
         <p className="doc-lede">
           Complete Finney metagraph cross-section across all {SUBNETS.length}{" "}
-          active subnets plus {totalReads} consecutive multi-day block
-          observations. Pure structural telemetry — never yield forecasts or
-          synthetic scores.
+          active subnets plus {totalReads} intraday block reads across{" "}
+          {seriesSummary.trackedSubnets} tracked subnets, layered on{" "}
+          3 whole-network daily scans. Pure structural telemetry — never yield
+          forecasts or synthetic scores.
         </p>
 
         {/* 4 Frameless KPIs */}
@@ -201,6 +181,31 @@ export default function SupplyResearchPage() {
               {zeroCount} / {SUBNETS.length}
             </strong>
             <span>0 earning miner UIDs</span>
+          </div>
+        </div>
+
+        <div className="sup-tracks tabular">
+          <div className="sup-track">
+            <span className="sup-track-k">Whole-network daily scans</span>
+            <b>3</b>
+            <span className="sup-track-s">
+              2026-12-01 · 12-02 · 12-03 — every subnet, 96/130/131 read
+            </span>
+          </div>
+          <div className="sup-track">
+            <span className="sup-track-k">Intraday 12h series</span>
+            <b>{seriesSummary.trackedSubnets}</b>
+            <span className="sup-track-s">
+              {totalReads} reads · {seriesSummary.exports} dated exports ·{" "}
+              {seriesSummary.firstAt?.slice(0, 10)} → {seriesSummary.lastAt?.slice(0, 10)}
+            </span>
+          </div>
+          <div className="sup-track">
+            <span className="sup-track-k">Day-over-day movers</span>
+            <b>{movers}</b>
+            <span className="sup-track-s">
+              subnets whose paid-miner count changed between the last two scans
+            </span>
           </div>
         </div>
 

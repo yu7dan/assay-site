@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import health from "@/lib/data/health-2026-12-02.json";
 import { getDailySeries } from "@/lib/scan-series";
@@ -20,17 +20,39 @@ export type SeriesPoint = {
 };
 
 let cachedSeries: Map<number, SeriesPoint[]> | null = null;
+let cachedFiles: string[] | null = null;
+
+/**
+ * Every dated `assay history --csv` export in `reports/`, merged.
+ *
+ * Each export is a cumulative dump of the recorder's store, so files overlap;
+ * rows are de-duplicated on `netuid + block` and sorted by time. Loading all of
+ * them means a new export extends the intraday track without touching code.
+ */
+function seriesFiles(): string[] {
+  if (cachedFiles) return cachedFiles;
+  try {
+    cachedFiles = readdirSync(path.join(process.cwd(), "reports"))
+      .filter((f) => /^series-\d{4}-\d{2}-\d{2}\.csv$/.test(f))
+      .sort();
+  } catch {
+    cachedFiles = [];
+  }
+  return cachedFiles;
+}
 
 function loadSeriesMap(): Map<number, SeriesPoint[]> {
   if (cachedSeries) return cachedSeries;
   const map = new Map<number, SeriesPoint[]>();
-  try {
-    const csvPath = path.join(
-      process.cwd(),
-      "reports",
-      "series-2026-12-02.csv",
-    );
-    const raw = readFileSync(csvPath, "utf8");
+  const seen = new Set<string>();
+
+  for (const file of seriesFiles()) {
+    let raw = "";
+    try {
+      raw = readFileSync(path.join(process.cwd(), "reports", file), "utf8");
+    } catch {
+      continue;
+    }
     const lines = raw.trim().split(/\r?\n/);
     for (let i = 1; i < lines.length; i++) {
       const cols = lines[i].split(",");
@@ -39,6 +61,9 @@ function loadSeriesMap(): Map<number, SeriesPoint[]> {
       if (!Number.isFinite(netuid)) continue;
       const iso = cols[1];
       const block = Number(cols[2]) || 0;
+      const key = `${netuid}@${block || iso}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       const reg = Number(cols[4]) || 0;
       const val = Number(cols[5]) || 0;
       const earning = Number(cols[6]) || 0;
@@ -65,11 +90,43 @@ function loadSeriesMap(): Map<number, SeriesPoint[]> {
       });
       map.set(netuid, list);
     }
-  } catch {
-    // Graceful empty fallback if CSV unavailable
   }
+
+  for (const [netuid, list] of map) {
+    list.sort((a, b) => (a.observed_at < b.observed_at ? -1 : 1));
+    map.set(netuid, list);
+  }
+
   cachedSeries = map;
   return map;
+}
+
+/** Headline numbers for the research page, computed from the real exports. */
+export function getSeriesSummary(): {
+  totalReads: number;
+  trackedSubnets: number;
+  exports: number;
+  firstAt: string | null;
+  lastAt: string | null;
+} {
+  const map = loadSeriesMap();
+  let totalReads = 0;
+  let firstAt: string | null = null;
+  let lastAt: string | null = null;
+  for (const list of map.values()) {
+    totalReads += list.length;
+    for (const p of list) {
+      if (!firstAt || p.observed_at < firstAt) firstAt = p.observed_at;
+      if (!lastAt || p.observed_at > lastAt) lastAt = p.observed_at;
+    }
+  }
+  return {
+    totalReads,
+    trackedSubnets: map.size,
+    exports: seriesFiles().length,
+    firstAt,
+    lastAt,
+  };
 }
 
 export function getAllSubnets(): SubnetRow[] {
