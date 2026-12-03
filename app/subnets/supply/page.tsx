@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = {
   title: "State of Bittensor Miner Supply (130/130) — On-Chain Research",
   description:
-    "Complete Finney metagraph cross-section across all 130 active Bittensor subnets plus 182 consecutive multi-day block observations.",
+    "Complete Finney metagraph cross-section across all 130 active Bittensor subnets, three whole-network daily scans and a continuous intraday block-read series with SHA-256 cited CSV exports.",
 };
 
 export const dynamic = "force-static";

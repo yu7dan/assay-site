@@ -2,6 +2,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeInteractive, type HomeSubnet } from "@/components/home-interactive";
 import health from "@/lib/data/health-2026-12-02.json";
+import { getSeriesSummary } from "@/lib/subnet-series";
 
 export const dynamic = "force-static";
 
@@ -52,6 +53,7 @@ export default function HomePage() {
       <SiteNav current="/" />
       <HomeInteractive
         asOf={health.as_of_scan ?? "2026-12-02"}
+        seriesReads={getSeriesSummary().totalReads}
         totalTao={Number(health.network_total_tao ?? 200.65)}
         openCount={OPEN_COUNT}
         freeUidTotal={FREE_UID_TOTAL}

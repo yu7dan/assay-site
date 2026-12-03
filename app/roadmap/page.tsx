@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
@@ -7,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
 import health from "@/lib/data/health-2026-12-02.json";
 import type { SubnetRow } from "@/app/subnets/types";
+import { getSeriesSummary } from "@/lib/subnet-series";
 import { RoadmapInteractive } from "./roadmap-interactive";
 
 export const metadata: Metadata = {
@@ -21,15 +20,9 @@ const SUBNETS = (health.subnets as SubnetRow[]) ?? [];
 const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
 
 function countSeriesRows(): number {
-  try {
-    const csv = readFileSync(
-      join(process.cwd(), "reports", "series-2026-12-02.csv"),
-      "utf8",
-    );
-    return Math.max(0, csv.trim().split("\n").length - 1);
-  } catch {
-    return 182;
-  }
+  // Read through the same merged loader the subnet pages use, so this figure
+  // follows every new dated export instead of a hardcoded 182.
+  return getSeriesSummary().totalReads;
 }
 
 export default function RoadmapPage() {

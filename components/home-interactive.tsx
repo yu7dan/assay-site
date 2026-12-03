@@ -29,6 +29,7 @@ export type HomeSubnet = {
 
 type HomeProps = {
   asOf: string;
+  seriesReads: number;
   totalTao: number;
   openCount: number;
   freeUidTotal: number;
@@ -48,6 +49,7 @@ type GuardKey = (typeof GUARDS)[number]["k"];
 
 export function HomeInteractive({
   asOf,
+  seriesReads,
   totalTao,
   openCount,
   freeUidTotal,
@@ -339,7 +341,7 @@ export function HomeInteractive({
                   <Link href="/subnets/supply" className="feat-btn">
                     Inspect Supply
                   </Link>
-                  <span className="feat-meta">182 chain reads</span>
+                  <span className="feat-meta">{seriesReads} chain reads</span>
                 </div>
               </div>
             </article>
