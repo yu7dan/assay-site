@@ -45,6 +45,9 @@ function assayVersion(): string {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   turbopack: { root: process.cwd() },
+  experimental: {
+    agentUpgrade: "security",
+  },
   env: {
     NEXT_PUBLIC_ASSAY_VERSION: assayVersion(),
   },
