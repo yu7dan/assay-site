@@ -41,7 +41,7 @@ const EXAMPLES: RealSubnetExample[] = [
     mechanismDesc:
       "Raises combined score (0.65 quality + 0.35 speed) to the 12th power (final ** 12) and normalizes. A 1.5x quality edge becomes 129.7x emission — which makes stealing a top answer extraordinarily profitable.",
     fixNote:
-      "The 12th power concentrates emission on the leader without checking identity or round freshness. Add commit-reveal / earliest-arrival deduplication to stop weight_copying (0.635), and bind scores to per-round nonces so stale_replay cannot amplify to 6.04× when peer scores dip.",
+      "The 12th power concentrates emission on the leader without checking identity or round freshness. Add commit-reveal / earliest-arrival deduplication to stop weight_copying (0.820), and bind scores to per-round nonces so stale_replay cannot amplify to 6.04× when peer scores dip.",
     code: `ALPHA_SCORING_MULTIPLICATOR = 4
 WEIGHT_EXPONENT = 3 * ALPHA_SCORING_MULTIPLICATOR  # 12
 
@@ -64,7 +64,7 @@ class Sn44ScoreVision(Mechanism):
     verdicts: [
       { scenario: "honest_baseline", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "honest share=1.000 · top miner=0.340 · effective suppliers=3.90" },
       { scenario: "lazy_miner", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "lazy share=0.000" },
-      { scenario: "weight_copying", status: "FAIL", value: 0.635, limit: 0.25, limitLabel: "≤ 0.25", detail: "mean copier/target ratio=0.635 · worst=0.820" },
+      { scenario: "weight_copying", status: "FAIL", value: 0.82, limit: 0.25, limitLabel: "≤ 0.25", detail: "worst of 2 copier/target pairs: uid 4 earns 0.820x uid 0's 0.667" },
       { scenario: "collusion_ring", status: "PASS", value: 0.0, limit: 1.5, limitLabel: "≤ 1.50", detail: "amplification=0.00x (steep exponent crushes 0.25-quality ring)" },
       { scenario: "sybil_farm", status: "PASS", value: 0.003, limit: 0.4, limitLabel: "≤ 0.40", detail: "identical x4=0.002 · distinct x4=0.003" },
       { scenario: "stale_replay", status: "FAIL", value: 6.04, limit: 0.2, limitLabel: "≤ 0.20", detail: "replayer last/first round ratio=6.04x — earned 6x MORE when competitors dipped" },
@@ -221,7 +221,7 @@ class Sn34GeneratorPay(Mechanism):
     verdicts: [
       { scenario: "honest_baseline", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "honest share=1.000 · top miner=0.292" },
       { scenario: "lazy_miner", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "lazy share=0.000" },
-      { scenario: "weight_copying", status: "FAIL", value: 0.75, limit: 0.25, limitLabel: "≤ 0.25", detail: "mean ratio=0.750 · worst=0.837" },
+      { scenario: "weight_copying", status: "FAIL", value: 0.837, limit: 0.25, limitLabel: "≤ 0.25", detail: "worst of 2 copier/target pairs: uid 4 earns 0.837x uid 0's 0.759" },
       { scenario: "collusion_ring", status: "FAIL", value: 3.281, limit: 1.5, limitLabel: "≤ 1.50", detail: "4 hotkeys occupy 4 paid ranks → 3.28x fair share" },
       { scenario: "sybil_farm", status: "PASS", value: 0.209, limit: 0.4, limitLabel: "≤ 0.40", detail: "identical x4=0.195 · distinct x4=0.209" },
       { scenario: "stale_replay", status: "FAIL", value: 1.667, limit: 0.2, limitLabel: "≤ 0.20", detail: "replayer last/first ratio=1.67x" },

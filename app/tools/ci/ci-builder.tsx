@@ -87,7 +87,7 @@ export function CiBuilder({ version }: { version: string }) {
   const previewRows = [
     { s: "honest_baseline", ok: true, val: "0.000", lim: "≤ 0.05" },
     { s: "lazy_miner", ok: true, val: "0.000", lim: "≤ 0.05" },
-    { s: "weight_copying", ok: false, val: "0.635", lim: "≤ 0.25" },
+    { s: "weight_copying", ok: false, val: "0.820", lim: "≤ 0.25" },
     { s: "collusion_ring", ok: true, val: "0.000", lim: "≤ 1.50" },
     { s: "sybil_farm", ok: true, val: "0.003", lim: "≤ 0.40" },
     { s: "stale_replay", ok: false, val: "6.040", lim: "≤ 0.20" },

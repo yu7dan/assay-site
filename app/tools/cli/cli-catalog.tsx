@@ -32,7 +32,7 @@ const COMMANDS: CliCommand[] = [
   "mechanism": "sn44-score-vision",
   "summary": { "total": 7, "passed": 5, "failed": 2, "exit_code": 1 },
   "verdicts": [
-    { "scenario": "weight_copying", "status": "FAIL", "value": 0.6351, "threshold": 0.25 },
+    { "scenario": "weight_copying", "status": "FAIL", "value": 0.8200, "threshold": 0.25 },
     { "scenario": "stale_replay",   "status": "FAIL", "value": 6.0400, "threshold": 0.20 }
   ]
 }`,

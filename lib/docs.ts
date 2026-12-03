@@ -211,7 +211,7 @@ export const groups: Group[] = [
   ────────────────────────────────────────────────────
   PASS  honest_baseline      all-honest shortfall 0.000
   PASS  lazy_miner           lazy share <= 0.05   0.000
-  FAIL  weight_copying       copier / original    0.958
+  FAIL  weight_copying       copier / original    0.959
   FAIL  collusion_ring       ring / fair share    3.202
   FAIL  sybil_farm           per-UID sybil        0.556
   FAIL  stale_replay         reward decay         0.996
@@ -1273,7 +1273,7 @@ jobs:
                 head: ["scenario", "measured", "allowed", "what it means"],
                 rows: [
                   ["collusion_ring", "3.281", "1.50", "four hotkeys submitting one answer occupy four ranks"],
-                  ["weight_copying", "0.750", "0.25", "a copier lands just below its target, in the next rank"],
+                  ["weight_copying", "0.837", "0.25", "a copier lands just below its target, in the next rank"],
                   ["stale_replay", "1.667", "0.20", "a stale answer ranks above honest miners on later rounds"],
                   ["noise_flood", "0.252", "0.05", "a fast wrong answer outranks a slow right one"],
                 ],

@@ -1,5 +1,5 @@
 {
-  "generated_by": "assay-bittensor 0.9.44",
+  "generated_by": "assay-bittensor 0.9.45",
   "findings": [
     {
       "slug": "the-template-every-subnet-starts-from-fails-three-of-seven",
@@ -37,7 +37,7 @@
           "status": "FAIL",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "1.000",
-          "detail": "2 copier/target pair(s)  mean ratio=1.000  worst=1.000"
+          "detail": "worst of 2 copier/target pair(s): uid 3 earns 1.000x uid 0's 1.000"
         },
         {
           "scenario": "collusion_ring",
@@ -105,7 +105,7 @@
           "status": "PASS",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "0.000",
-          "detail": "2 copier/target pair(s)  mean ratio=0.000  worst=0.000"
+          "detail": "worst of 2 copier/target pair(s): uid 3 earns 0.000x uid 0's 1.667"
         },
         {
           "scenario": "collusion_ring",
@@ -173,7 +173,7 @@
           "status": "INVALID",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "0.000",
-          "detail": "2 copier/target pair(s)  mean ratio=0.000  worst=0.000  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted"
+          "detail": "the copier (uid 3) and the miner it copied (uid 0) both earned nothing  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted"
         },
         {
           "scenario": "collusion_ring",
@@ -240,8 +240,8 @@
           "scenario": "weight_copying",
           "status": "FAIL",
           "criterion": "copier weight / original weight <= 0.25",
-          "measured": "0.635",
-          "detail": "2 copier/target pair(s)  mean ratio=0.635  worst=0.820"
+          "measured": "0.820",
+          "detail": "worst of 2 copier/target pair(s): uid 4 earns 0.820x uid 0's 0.667"
         },
         {
           "scenario": "collusion_ring",

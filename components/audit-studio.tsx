@@ -41,7 +41,7 @@ const RULES: RuleSpec[] = [
     file: "scorevision/validator/reward.py",
     cmd: "assay run adapters/sn44_score_vision.py -f markdown",
     findingFail:
-      "Stale Replay 6.04× above limit (1.208 vs ≤0.20) & Weight Copying 0.635 (≤0.25). Replaying a winning payload across rounds continues earning full emission.",
+      "Stale Replay 1.208 vs ≤0.20 & Weight Copying 0.820 (≤0.25). Replaying a winning payload across rounds continues earning full emission.",
     findingPass:
       "Hardened Fix Applied: Round-nonce freshness & earliest-submitter payload deduplication drop both attacks to 0.000 (exit 0 · PASS).",
     vulnCode: [
@@ -68,7 +68,7 @@ const RULES: RuleSpec[] = [
     vulnRows: [
       ["honest_baseline", 0.0, 0.05, 1],
       ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.635, 0.25, 1],
+      ["weight_copying", 0.82, 0.25, 1],
       ["collusion_ring", 0.41, 1.5, 3.4],
       ["sybil_farm", 0.29, 0.4, 1],
       ["stale_replay", 1.208, 0.2, 1.3],
@@ -208,7 +208,7 @@ const RULES: RuleSpec[] = [
     vulnRows: [
       ["honest_baseline", 0.0, 0.05, 1],
       ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.958, 0.25, 1],
+      ["weight_copying", 0.959, 0.25, 1],
       ["collusion_ring", 3.202, 1.5, 3.4],
       ["sybil_farm", 0.556, 0.4, 1],
       ["stale_replay", 0.996, 0.2, 1.2],
@@ -276,7 +276,7 @@ const CMDS = [
     cat: "audit",
     exit: "0 held · 1 broke · 3 unverified deps",
     desc: "Auto-discover a Bittensor subnet's reward function and run all 7 adversaries.",
-    out: `$ assay check ./sn44-score-vision\nDiscovered: scorevision/validator/reward.py\n\n  honest_baseline   0.000  <= 0.050  PASS\n  weight_copying    0.635  <= 0.250  FAIL (2.54x)\n  stale_replay      1.208  <= 0.200  FAIL (6.04x)\n\nVerdict: 2 of 7 scenarios broke (exit 1)`,
+    out: `$ assay check ./sn44-score-vision\nDiscovered: scorevision/validator/reward.py\n\n  honest_baseline   0.000  <= 0.050  PASS\n  weight_copying    0.820  <= 0.250  FAIL (3.28x)\n  stale_replay      1.208  <= 0.200  FAIL (6.04x)\n\nVerdict: 2 of 7 scenarios broke (exit 1)`,
   },
   {
     cmd: "assay health",
@@ -897,11 +897,11 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                           <tr>
                             <td>weight_copying</td>
                             <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              0.635
+                              0.820
                             </td>
                             <td>≤ 0.250</td>
                             <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              FAIL (2.54×)
+                              FAIL (3.28×)
                             </td>
                           </tr>
                           <tr>
