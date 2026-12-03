@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, Copy, ShieldCheck, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  GitBranch,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
 import { SubnetAvatar } from "./subnet-avatar";
 
 type StudioTab = "check" | "cli" | "ci";
@@ -446,24 +454,39 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
         {/* 3-Step Developer Workflow */}
         <div className="wf-strip">
           <div className="wf-card">
-            <span className="wf-num">01</span>
-            <div>
-              <strong>Point at any subnet repo</strong>
-              <span>Zero-dep Python 3.10–3.13 or 15-line custom adapter</span>
+            <span className="wf-ic" aria-hidden>
+              <Terminal size={18} strokeWidth={1.9} />
+            </span>
+            <div className="wf-copy">
+              <span className="wf-step">Step 01</span>
+              <strong className="wf-title">Point at any subnet repo</strong>
+              <span className="wf-sub">
+                Zero-dep Python 3.10–3.13 or a 15-line custom adapter
+              </span>
             </div>
           </div>
           <div className="wf-card">
-            <span className="wf-num">02</span>
-            <div>
-              <strong>Fire 7 scripted adversaries</strong>
-              <span>Weight copying, collusion, Sybil, replay, noise &amp; lazy</span>
+            <span className="wf-ic" aria-hidden>
+              <ShieldAlert size={18} strokeWidth={1.9} />
+            </span>
+            <div className="wf-copy">
+              <span className="wf-step">Step 02</span>
+              <strong className="wf-title">Fire 7 scripted adversaries</strong>
+              <span className="wf-sub">
+                Weight copying, collusion, Sybil, replay, noise &amp; lazy
+              </span>
             </div>
           </div>
           <div className="wf-card">
-            <span className="wf-num">03</span>
-            <div>
-              <strong>Gate PRs with exit 0–4</strong>
-              <span>Deterministic markdown verdicts verified to 0.001 TVD</span>
+            <span className="wf-ic" aria-hidden>
+              <GitBranch size={18} strokeWidth={1.9} />
+            </span>
+            <div className="wf-copy">
+              <span className="wf-step">Step 03</span>
+              <strong className="wf-title">Gate PRs with exit 0–4</strong>
+              <span className="wf-sub">
+                Deterministic markdown verdicts verified to 0.001 TVD
+              </span>
             </div>
           </div>
         </div>

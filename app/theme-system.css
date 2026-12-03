@@ -654,6 +654,144 @@ html[data-theme="dark"] .as-footer-monolith span {
   color: var(--ink-3);
 }
 
+/* ── Scrollbars: one quiet recipe for every scrolling surface ───────────────
+   Native scrollbars draw an opaque light track with a rounded thumb, which is
+   the single most visible thing on a #0d1016 code surface. Nothing in the V4/V5
+   stylesheets styled them, so the browser default showed through on the mechanism
+   sandbox, the docs code blocks, the CLI terminal and the PR preview.
+
+   Two recipes: `--sb` for dark code surfaces, `--sb-light` for pale list panes.
+   Firefox takes `scrollbar-width`/`scrollbar-color`; WebKit/Blink take the
+   pseudo-elements. Track stays transparent so the surface colour shows through.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.code-pre,
+.term-body,
+.code-box-dark pre,
+.pr-bot-body,
+.sh-scroll,
+.doc-tbl-wrap,
+.uni-ledger,
+.cmdk-list,
+.ide-code-pane,
+.term-card {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  overscroll-behavior: contain;
+}
+
+.cli-list,
+.mk-feed,
+.doc-rail-v5,
+.sh-scroll,
+.doc-tbl-wrap,
+.uni-ledger,
+.cmdk-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 17, 21, 0.16) transparent;
+  overscroll-behavior: contain;
+}
+
+html[data-theme="dark"] .cli-list,
+html[data-theme="dark"] .mk-feed,
+html[data-theme="dark"] .doc-rail-v5,
+html[data-theme="dark"] .cmdk-list {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.code-pre::-webkit-scrollbar,
+.term-body::-webkit-scrollbar,
+.code-box-dark pre::-webkit-scrollbar,
+.pr-bot-body::-webkit-scrollbar,
+.sh-scroll::-webkit-scrollbar,
+.doc-tbl-wrap::-webkit-scrollbar,
+.uni-ledger::-webkit-scrollbar,
+.cmdk-list::-webkit-scrollbar,
+.ide-code-pane::-webkit-scrollbar,
+.cli-list::-webkit-scrollbar,
+.mk-feed::-webkit-scrollbar,
+.doc-rail-v5::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code-pre::-webkit-scrollbar-track,
+.term-body::-webkit-scrollbar-track,
+.code-box-dark pre::-webkit-scrollbar-track,
+.pr-bot-body::-webkit-scrollbar-track,
+.sh-scroll::-webkit-scrollbar-track,
+.doc-tbl-wrap::-webkit-scrollbar-track,
+.uni-ledger::-webkit-scrollbar-track,
+.cmdk-list::-webkit-scrollbar-track,
+.ide-code-pane::-webkit-scrollbar-track,
+.cli-list::-webkit-scrollbar-track,
+.mk-feed::-webkit-scrollbar-track,
+.doc-rail-v5::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-pre::-webkit-scrollbar-thumb,
+.term-body::-webkit-scrollbar-thumb,
+.code-box-dark pre::-webkit-scrollbar-thumb,
+.pr-bot-body::-webkit-scrollbar-thumb,
+.sh-scroll::-webkit-scrollbar-thumb,
+.ide-code-pane::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+}
+
+.code-pre::-webkit-scrollbar-thumb:hover,
+.term-body::-webkit-scrollbar-thumb:hover,
+.code-box-dark pre::-webkit-scrollbar-thumb:hover,
+.pr-bot-body::-webkit-scrollbar-thumb:hover,
+.sh-scroll::-webkit-scrollbar-thumb:hover,
+.ide-code-pane::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+.doc-tbl-wrap::-webkit-scrollbar-thumb,
+.uni-ledger::-webkit-scrollbar-thumb,
+.cmdk-list::-webkit-scrollbar-thumb,
+.cli-list::-webkit-scrollbar-thumb,
+.mk-feed::-webkit-scrollbar-thumb,
+.doc-rail-v5::-webkit-scrollbar-thumb {
+  background: rgba(15, 17, 21, 0.14);
+  border-radius: 99px;
+}
+
+html[data-theme="dark"] .doc-tbl-wrap::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .uni-ledger::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .cmdk-list::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .cli-list::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .mk-feed::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .doc-rail-v5::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.doc-tbl-wrap::-webkit-scrollbar-thumb:hover,
+.uni-ledger::-webkit-scrollbar-thumb:hover,
+.cli-list::-webkit-scrollbar-thumb:hover,
+.mk-feed::-webkit-scrollbar-thumb:hover,
+.doc-rail-v5::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 17, 21, 0.26);
+}
+
+html[data-theme="dark"] .doc-tbl-wrap::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .uni-ledger::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .cli-list::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .mk-feed::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .doc-rail-v5::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+/* Corner where a vertical and a horizontal bar meet — keep it invisible. */
+.code-pre::-webkit-scrollbar-corner,
+.term-body::-webkit-scrollbar-corner,
+.doc-tbl-wrap::-webkit-scrollbar-corner,
+.uni-ledger::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* ── Command Palette (⌘K) ────────────────────────────────────────────────── */
 
 .cmdk-backdrop {

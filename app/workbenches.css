@@ -80,22 +80,69 @@
 }
 .wf-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 15px 18px;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 18px;
   border-radius: 16px;
   background: var(--bg-elevated);
   border: 1px solid var(--hairline);
+  height: 100%;
+  transition: border-color 140ms ease, transform 160ms var(--ease-spring), box-shadow 160ms ease;
 }
-.wf-num {
-  width: 32px; height: 32px; border-radius: 10px;
-  background: var(--accent-soft); color: var(--accent-text);
+.wf-card:hover {
+  border-color: var(--hairline-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 36px squircle holding a real icon — the step ordinal moved to a label. */
+.wf-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-ring);
+  color: var(--accent-text);
+  flex-shrink: 0;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.wf-card:hover .wf-ic {
+  background: var(--accent-soft);
+  border-color: var(--accent-text);
+}
+
+.wf-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wf-step {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  line-height: 1;
 }
-.wf-card strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink-1); }
-.wf-card span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+.wf-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-1);
+  line-height: 1.3;
+}
+
+.wf-sub {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
 
 .mode-bar {
   display: flex;
@@ -220,15 +267,29 @@
 .fix-switch[data-on="true"] .sw-track::after,
 .sw-track[data-on="true"]::after { transform: translateX(14px); }
 
-.ide-body { display: grid; grid-template-columns: 1.04fr 0.96fr; border-bottom: 1px solid var(--hairline); }
+.ide-body { display: grid; grid-template-columns: 1.12fr 0.88fr; border-bottom: 1px solid var(--hairline); }
 .ide-code-pane {
-  background: #0d1016; color: #e2e8f0; padding: 18px 20px;
+  background: #0d1016; color: #e2e8f0; padding: 18px 20px 20px;
   border-right: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 12px;
   min-width: 0;
 }
 .code-file-bar { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono), ui-monospace, monospace; font-size: 11.5px; color: #8c95a6; }
-.code-pre { margin: 0; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12.2px; line-height: 1.65; overflow-x: auto; }
-.diff-line { display: block; padding: 1px 8px; margin: 0 -8px; border-radius: 4px; }
+.code-pre {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.8px;
+  line-height: 1.68;
+  tab-size: 4;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+/* The highlight used to bleed into the pane padding with `margin: 0 -8px`, which
+   made the code pane's scrollWidth 8px wider than its clientWidth — a permanent
+   horizontal scrollbar for a highlight that was only 8px wide. Inset instead. */
+.diff-line { display: block; padding: 1px 7px; margin: 0; border-radius: 4px; }
 .diff-del { background: rgba(240, 82, 82, 0.18); color: #fca5a5; }
 .diff-add { background: rgba(24, 201, 126, 0.18); color: #6ee7b7; }
 
