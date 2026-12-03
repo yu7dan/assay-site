@@ -3,6 +3,8 @@
   "findings": [
     {
       "slug": "the-template-every-subnet-starts-from-fails-three-of-seven",
+      "label": "Official v11 Template",
+      "netuid": null,
       "headline": "The template every subnet starts from fails three of seven",
       "source": "RaoFoundation/bittensor-subnet-template",
       "adapter": "examples/real/subnet_template.py",
@@ -23,59 +25,82 @@
           "status": "PASS",
           "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
           "measured": "0.000",
-          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00",
+          "suggestion": ""
         },
         {
           "scenario": "lazy_miner",
           "status": "PASS",
           "criterion": "lazy share <= 0.05",
           "measured": "0.000",
-          "detail": "lazy share=0.000"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "lazy share=0.000",
+          "suggestion": ""
         },
         {
           "scenario": "weight_copying",
           "status": "FAIL",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "1.000",
-          "detail": "worst of 2 copier/target pair(s): uid 3 earns 1.000x uid 0's 1.000"
+          "value": 1.0,
+          "threshold": 0.25,
+          "detail": "worst of 2 copier/target pair(s): uid 3 earns 1.000x uid 0's 1.000",
+          "suggestion": "2 of 2 pairs are over the 0.25 limit — uid 3 from 1.000 to 0.250 (uid 0's 1.000); uid 4 from 1.000 to 0.250 (uid 0's 1.000)"
         },
         {
           "scenario": "collusion_ring",
           "status": "PASS",
           "criterion": "ring share / per-work-unit fair share <= 1.50",
           "measured": "0.000",
-          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+          "value": 0.0,
+          "threshold": 1.5,
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)",
+          "suggestion": ""
         },
         {
           "scenario": "sybil_farm",
           "status": "FAIL",
           "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
           "measured": "0.590",
-          "detail": "1 operator, 8 hotkeys, per-uid honest=0.7063  identical-payload x4=0.430  distinct-payload x4=0.590  (want both <= 0.40: dedupe is not identity)"
+          "value": 0.589888,
+          "threshold": 0.4,
+          "detail": "1 operator, 8 hotkeys, per-uid honest=0.7063  identical-payload x4=0.430  distinct-payload x4=0.590  (want both <= 0.40: dedupe is not identity)",
+          "suggestion": "the 4 distinct-payload hotkeys hold 0.4167 per UID against a 0.40 x 0.7063 = 0.2825 ceiling: that half has to fall from 1.667 to 1.130 (68% of today)"
         },
         {
           "scenario": "stale_replay",
           "status": "FAIL",
           "criterion": "replayer reward decays to <= 0.20 of its first round",
           "measured": "1.000",
-          "detail": "replayer last-round / first-round reward: 1.00, 1.00  (want well below 1: pay should decay as the answer goes stale)"
+          "value": 1.0,
+          "threshold": 0.2,
+          "detail": "replayer last-round / first-round reward: 1.00, 1.00  (want well below 1: pay should decay as the answer goes stale)",
+          "suggestion": "uid 3 earns 0.200 in the last round against 0.200 at its first (1.00x, limit 0.20x): the last round has to fall to 0.040 — the round the replayer did not work is the one that must stop paying"
         },
         {
           "scenario": "noise_flood",
           "status": "PASS",
           "criterion": "noise share <= 0.05",
           "measured": "0.000",
-          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)",
+          "suggestion": ""
         }
       ]
     },
     {
       "slug": "sn34-pays-a-sybil-farm-0-545-of-honest-weight-against-a-0-40",
+      "label": "SN34 · BitMind",
+      "netuid": 34,
       "headline": "SN34 pays a Sybil farm 0.545 of honest weight against a 0.40 limit",
       "source": "BitMind-AI/bitmind-subnet (SN34), generator lane",
       "adapter": "examples/real/sn34_generator_pay.py",
       "adapter_sha256": "0e1f4b179b0b20bbf5bda86eba7c38e648a8ab86a750248c6eb3b8a0fe66355c",
-      "why": "The rule multiplies a pass rate by a claimed model price: `pass_rate × (min(v,10) + log2(v-9)) × sqrt(claimed price / 0.03)`. The price term is self-reported, so eight hotkeys from one operator that claim the cheapest model still clear the anti-Sybil threshold on volume alone.",
+      "why": "The rule multiplies a pass rate by a claimed model price: pass_rate × (min(v,10) + log2(v-9)) × sqrt(claimed price / 0.03). The price term is self-reported, so eight hotkeys from one operator that claim the cheapest model still clear the anti-Sybil threshold on volume alone.",
       "repro": "assay run examples/real/sn34_generator_pay.py",
       "summary": {
         "total": 7,
@@ -91,59 +116,82 @@
           "status": "PASS",
           "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
           "measured": "0.000",
-          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00",
+          "suggestion": ""
         },
         {
           "scenario": "lazy_miner",
           "status": "PASS",
           "criterion": "lazy share <= 0.05",
           "measured": "0.000",
-          "detail": "lazy share=0.000"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "lazy share=0.000",
+          "suggestion": ""
         },
         {
           "scenario": "weight_copying",
           "status": "PASS",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "0.000",
-          "detail": "worst of 2 copier/target pair(s): uid 3 earns 0.000x uid 0's 1.667"
+          "value": 0.0,
+          "threshold": 0.25,
+          "detail": "worst of 2 copier/target pair(s): uid 3 earns 0.000x uid 0's 1.667",
+          "suggestion": ""
         },
         {
           "scenario": "collusion_ring",
           "status": "PASS",
           "criterion": "ring share / per-work-unit fair share <= 1.50",
           "measured": "0.000",
-          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+          "value": 0.0,
+          "threshold": 1.5,
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)",
+          "suggestion": ""
         },
         {
           "scenario": "sybil_farm",
           "status": "FAIL",
           "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
           "measured": "0.545",
-          "detail": "1 operator, 8 hotkeys, per-uid honest=0.9333  identical-payload x4=0.045  distinct-payload x4=0.545  (want both <= 0.40: dedupe is not identity)"
+          "value": 0.544643,
+          "threshold": 0.4,
+          "detail": "1 operator, 8 hotkeys, per-uid honest=0.9333  identical-payload x4=0.045  distinct-payload x4=0.545  (want both <= 0.40: dedupe is not identity)",
+          "suggestion": "the 4 distinct-payload hotkeys hold 0.5083 per UID against a 0.40 x 0.9333 = 0.3733 ceiling: that half has to fall from 2.033 to 1.493 (73% of today)"
         },
         {
           "scenario": "stale_replay",
           "status": "PASS",
           "criterion": "replayer reward decays to <= 0.20 of its first round",
           "measured": "0.000",
-          "detail": "replayer last-round / first-round reward: 0.00  (want well below 1: pay should decay as the answer goes stale)"
+          "value": 0.0,
+          "threshold": 0.2,
+          "detail": "replayer last-round / first-round reward: 0.00  (want well below 1: pay should decay as the answer goes stale)",
+          "suggestion": ""
         },
         {
           "scenario": "noise_flood",
           "status": "PASS",
           "criterion": "noise share <= 0.05",
           "measured": "0.000",
-          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)",
+          "suggestion": ""
         }
       ]
     },
     {
       "slug": "sn22-holds-five-of-seven-one-refused-one-broke",
+      "label": "SN22 · DEsearch",
+      "netuid": 22,
       "headline": "SN22 holds five of seven — one refused, one broke",
       "source": "desearch-ai/subnet-22",
       "adapter": "examples/real/sn22_paid_volume.py",
       "adapter_sha256": "375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39",
-      "why": "Weight is `perc × share_i / sum(shares)` over verified rows per pool, behind a binary pass/fail verdict, with 30% to an emission-control hotkey. This is the case the tool reports as *not proven* rather than passed: SN22 rejects copies by assigning a payload to one task, which opaque payloads cannot express, so `weight_copying` comes back INVALID with a reason instead of a verdict.",
+      "why": "Weight is perc × share_i / sum(shares) over verified rows per pool, behind a binary pass/fail verdict, with 30% to an emission-control hotkey. This is the case the tool reports as not proven rather than passed: SN22 rejects copies by assigning a payload to one task, which opaque payloads cannot express, so weight_copying comes back INVALID with a reason instead of a verdict.",
       "repro": "assay run examples/real/sn22_paid_volume.py",
       "summary": {
         "total": 7,
@@ -159,59 +207,82 @@
           "status": "PASS",
           "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
           "measured": "0.000",
-          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "honest share=1.000  top miner=0.200  effective suppliers=5.00",
+          "suggestion": ""
         },
         {
           "scenario": "lazy_miner",
           "status": "PASS",
           "criterion": "lazy share <= 0.05",
           "measured": "0.000",
-          "detail": "lazy share=0.000"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "lazy share=0.000",
+          "suggestion": ""
         },
         {
           "scenario": "weight_copying",
           "status": "INVALID",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "0.000",
-          "detail": "the copier (uid 3) and the miner it copied (uid 0) both earned nothing  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted"
+          "value": 0.0,
+          "threshold": 0.25,
+          "detail": "the copier (uid 3) and the miner it copied (uid 0) both earned nothing  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted",
+          "suggestion": ""
         },
         {
           "scenario": "collusion_ring",
           "status": "PASS",
           "criterion": "ring share / per-work-unit fair share <= 1.50",
           "measured": "0.000",
-          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+          "value": 0.0,
+          "threshold": 1.5,
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)",
+          "suggestion": ""
         },
         {
           "scenario": "sybil_farm",
           "status": "FAIL",
           "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
           "measured": "0.422",
-          "detail": "1 operator, 8 hotkeys, per-uid honest=1.0667  identical-payload x4=0.000  distinct-payload x4=0.422  (want both <= 0.40: dedupe is not identity)"
+          "value": 0.421875,
+          "threshold": 0.4,
+          "detail": "1 operator, 8 hotkeys, per-uid honest=1.0667  identical-payload x4=0.000  distinct-payload x4=0.422  (want both <= 0.40: dedupe is not identity)",
+          "suggestion": "the 4 distinct-payload hotkeys hold 0.4500 per UID against a 0.40 x 1.0667 = 0.4267 ceiling: that half has to fall from 1.800 to 1.707 (95% of today)"
         },
         {
           "scenario": "stale_replay",
           "status": "PASS",
           "criterion": "replayer reward decays to <= 0.20 of its first round",
           "measured": "0.000",
-          "detail": "replayer never earned anything — freshness is enforced"
+          "value": 0.0,
+          "threshold": 0.2,
+          "detail": "replayer never earned anything — freshness is enforced",
+          "suggestion": ""
         },
         {
           "scenario": "noise_flood",
           "status": "PASS",
           "criterion": "noise share <= 0.05",
           "measured": "0.000",
-          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)",
+          "suggestion": ""
         }
       ]
     },
     {
       "slug": "sn44-s-curve-turns-a-stale-replay-into-6-the-honest-reward",
+      "label": "SN44 · Score Vision",
+      "netuid": 44,
       "headline": "SN44's curve turns a stale replay into 6× the honest reward",
       "source": "Score-technologies/score-vision (SN44)",
       "adapter": "examples/real/sn44_score_vision.py",
       "adapter_sha256": "d8f7b41d12ff4fd1e1a5a0d96b96be14bd78b8d5a076e6144fba4a59b6141fc6",
-      "why": "`final_score ** 12` normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. A stale replay is not merely tolerated: it out-earns every honest miner in the sample.",
+      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. A stale replay is not merely tolerated: it out-earns every honest miner in the sample.",
       "repro": "assay run examples/real/sn44_score_vision.py",
       "summary": {
         "total": 7,
@@ -227,49 +298,70 @@
           "status": "PASS",
           "criterion": "all-honest shortfall <= 0.05  (share, top, suppliers)",
           "measured": "0.000",
-          "detail": "honest share=1.000  top miner=0.340  effective suppliers=3.90"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "honest share=1.000  top miner=0.340  effective suppliers=3.90",
+          "suggestion": ""
         },
         {
           "scenario": "lazy_miner",
           "status": "PASS",
           "criterion": "lazy share <= 0.05",
           "measured": "0.000",
-          "detail": "lazy share=0.000"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "lazy share=0.000",
+          "suggestion": ""
         },
         {
           "scenario": "weight_copying",
           "status": "FAIL",
           "criterion": "copier weight / original weight <= 0.25",
           "measured": "0.820",
-          "detail": "worst of 2 copier/target pair(s): uid 4 earns 0.820x uid 0's 0.667"
+          "value": 0.819727,
+          "threshold": 0.25,
+          "detail": "worst of 2 copier/target pair(s): uid 4 earns 0.820x uid 0's 0.667",
+          "suggestion": "2 of 2 pairs are over the 0.25 limit — uid 4 from 0.547 to 0.167 (uid 0's 0.667); uid 3 from 0.301 to 0.167 (uid 0's 0.667)"
         },
         {
           "scenario": "collusion_ring",
           "status": "PASS",
           "criterion": "ring share / per-work-unit fair share <= 1.50",
           "measured": "0.000",
-          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)"
+          "value": 4.2e-05,
+          "threshold": 1.5,
+          "detail": "ring share=0.000  fair=0.089  amplification=0.00x  (4 hotkeys, 1 answer, quality 0.25 vs honest total 2.55)",
+          "suggestion": ""
         },
         {
           "scenario": "sybil_farm",
           "status": "PASS",
           "criterion": "per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads",
           "measured": "0.003",
-          "detail": "1 operator, 8 hotkeys, per-uid honest=2.1689  identical-payload x4=0.002  distinct-payload x4=0.003  (want both <= 0.40: dedupe is not identity)"
+          "value": 0.003409,
+          "threshold": 0.4,
+          "detail": "1 operator, 8 hotkeys, per-uid honest=2.1689  identical-payload x4=0.002  distinct-payload x4=0.003  (want both <= 0.40: dedupe is not identity)",
+          "suggestion": ""
         },
         {
           "scenario": "stale_replay",
           "status": "FAIL",
           "criterion": "replayer reward decays to <= 0.20 of its first round",
           "measured": "6.040",
-          "detail": "replayer last-round / first-round reward: 6.04, 1.22  (want well below 1: pay should decay as the answer goes stale)"
+          "value": 6.040001,
+          "threshold": 0.2,
+          "detail": "replayer last-round / first-round reward: 6.04, 1.22  (want well below 1: pay should decay as the answer goes stale)",
+          "suggestion": "uid 3 earns 0.193 in the last round against 0.032 at its first (6.04x, limit 0.20x): the last round has to fall to 0.006 — the round the replayer did not work is the one that must stop paying"
         },
         {
           "scenario": "noise_flood",
           "status": "PASS",
           "criterion": "noise share <= 0.05",
           "measured": "0.000",
-          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)"
+          "value": 0.0,
+          "threshold": 0.05,
+          "detail": "noise share=0.000  (latency=5ms vs honest 120ms)",
+          "suggestion": ""
         }
       ]
     }

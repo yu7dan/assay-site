@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { FACT_COMMANDS } from "@/lib/facts";
 import {
   Activity,
   ArrowRight,
@@ -65,13 +66,13 @@ const NAV_ITEMS = [
   },
   {
     label: "Developer Audit Studio",
-    sub: "5 real mainnet mechanisms with live hardened patch diffs",
+    sub: "4 reproduced subnet rules, and the edit each failure implies",
     href: "/tools/check",
     icon: ShieldCheck,
   },
   {
-    label: "CLI Playground (13 commands)",
-    sub: "Interactive zero-dependency assay CLI terminal",
+    label: "CLI Playground",
+    sub: `${FACT_COMMANDS} zero-dependency commands, with the output each one prints`,
     href: "/tools/cli",
     icon: Terminal,
   },

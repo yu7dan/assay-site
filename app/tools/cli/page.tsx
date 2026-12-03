@@ -6,7 +6,7 @@ import { DeveloperAuditStudio } from "@/components/audit-studio";
 export const metadata: Metadata = {
   title: "CLI Playground — 13 Zero-Dependency assay Commands",
   description:
-    "Explore all 13 assay CLI commands interactively: adversarial mechanism checks, Finney metagraph scans, Gini* supply structure, and multi-day series capture.",
+    "Nine assay commands with recorded output: adversarial mechanism checks and the edit each failure implies, Finney metagraph scans, Gini* supply structure, and multi-day series capture.",
 };
 
 export const dynamic = "force-static";

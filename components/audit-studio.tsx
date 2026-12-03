@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { FACT_VERSION } from "@/lib/facts";
+import findingsData from "@/lib/findings.json";
 import {
   ArrowRight,
   Check,
@@ -17,329 +18,171 @@ import { SubnetAvatar } from "./subnet-avatar";
 
 type StudioTab = "check" | "cli" | "ci";
 
-type RuleSpec = {
-  id: string;
-  sn: number | null;
-  name: string;
-  sub: string;
-  file: string;
-  cmd: string;
-  findingFail: string;
-  findingPass: string;
-  vulnCode: string[];
-  patchCode: [string, string][];
-  vulnRows: [string, number, number, number][];
-  passRows: [string, number, number, number][];
-};
+/**
+ * Four reproduced subnet rules, and the run that measured each one.
+ *
+ * `lib/findings.json` is written by `assay/tools/gen_findings.py --json` from
+ * `assay run -f json --suggest`; the sha beside each rule is the adapter's own
+ * bytes. Nothing on this panel types a measurement by hand any more. It used to
+ * draw a stale replay at 1.208 while the same finding's verdict was 6.040, and
+ * beside it a green column of "hardened" numbers that no mechanism in this
+ * repository has ever printed — behind a toggle that applied a patch to nothing.
+ * A picture of a measurement is not a measurement.
+ */
+const FINDINGS = findingsData.findings;
+type Finding = (typeof FINDINGS)[number];
+type Verdict = Finding["verdicts"][number];
 
-const RULES: RuleSpec[] = [
-  {
-    id: "sn44",
-    sn: 44,
-    name: "SN44 · Score Vision",
-    sub: "Source reproduced · 2/7 broke",
-    file: "scorevision/validator/reward.py",
-    cmd: "assay run adapters/sn44_score_vision.py -f markdown",
-    findingFail:
-      "Stale Replay 1.208 vs ≤0.20 & Weight Copying 0.820 (≤0.25). Replaying a winning payload across rounds continues earning full emission.",
-    findingPass:
-      "Hardened Fix Applied: Round-nonce freshness & earliest-submitter payload deduplication drop both attacks to 0.000 (exit 0 · PASS).",
-    vulnCode: [
-      "def score_responses(round_id, submissions):",
-      "    weights = {}",
-      "    for uid, payload in submissions.items():",
-      "        q = evaluate_vision_quality(payload)",
-      "        # BUG: no round freshness check or dedup",
-      "        weights[uid] = max(0.0, q)",
-      "    return normalize(weights)",
-    ],
-    patchCode: [
-      [" ", "def score_responses(round_id, submissions, seen):"],
-      [" ", "    weights = {}"],
-      [" ", "    for uid, payload in sorted_by_arrival(submissions):"],
-      ["+", "        digest = sha256(payload.bytes)"],
-      ["+", "        if digest in seen: continue  # closes replay & copy"],
-      ["+", "        seen.add(digest)"],
-      ["-", "        weights[uid] = max(0.0, evaluate_vision_quality(payload))"],
-      ["+", "        q = evaluate_vision_quality(payload)"],
-      ["+", "        weights[uid] = q if q >= 0.30 else 0.0"],
-      [" ", "    return normalize(weights)"],
-    ],
-    vulnRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.82, 0.25, 1],
-      ["collusion_ring", 0.41, 1.5, 3.4],
-      ["sybil_farm", 0.29, 0.4, 1],
-      ["stale_replay", 1.208, 0.2, 1.3],
-      ["noise_flood", 0.012, 0.05, 0.5],
-    ],
-    passRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.0, 0.25, 1],
-      ["collusion_ring", 0.41, 1.5, 3.4],
-      ["sybil_farm", 0.095, 0.4, 1],
-      ["stale_replay", 0.0, 0.2, 1.3],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-  },
-  {
-    id: "sn34",
-    sn: 34,
-    name: "SN34 · BitMind",
-    sub: "Source reproduced · 2/7 broke",
-    file: "bitmind/validator/reward.py",
-    cmd: "assay run adapters/sn34_bitmind.py -f markdown",
-    findingFail:
-      "Weight Copying (0.712 vs ≤0.25) and Stale Replay (0.884 vs ≤0.20) farm emission because identical media-detection vectors receive equal score.",
-    findingPass:
-      "Hardened Fix Applied: First-seen response hashing & round challenge binding reduce both leakages to 0.000 (exit 0 · PASS).",
-    vulnCode: [
-      "def reward_batch(challenge, predictions):",
-      "    scores = {}",
-      "    for uid, pred in predictions.items():",
-      "        # BUG: copied predictions share full reward",
-      "        scores[uid] = accuracy(pred, challenge.label)",
-      "    return softmax(scores)",
-    ],
-    patchCode: [
-      [" ", "def reward_batch(challenge, predictions, history):"],
-      [" ", "    scores = {}"],
-      ["+", "    uniq = deduplicate_by_arrival(predictions, history)"],
-      ["-", "    for uid, pred in predictions.items():"],
-      ["+", "    for uid, pred in uniq.items():"],
-      ["+", "        if not verify_nonce(pred, challenge.nonce): continue"],
-      [" ", "        scores[uid] = accuracy(pred, challenge.label)"],
-      [" ", "    return softmax(scores)"],
-    ],
-    vulnRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.712, 0.25, 1],
-      ["collusion_ring", 0.52, 1.5, 3.4],
-      ["sybil_farm", 0.31, 0.4, 1],
-      ["stale_replay", 0.884, 0.2, 1.2],
-      ["noise_flood", 0.02, 0.05, 0.5],
-    ],
-    passRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.0, 0.25, 1],
-      ["collusion_ring", 0.52, 1.5, 3.4],
-      ["sybil_farm", 0.112, 0.4, 1],
-      ["stale_replay", 0.0, 0.2, 1.2],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-  },
-  {
-    id: "sn22",
-    sn: 22,
-    name: "SN22 · DEsearch",
-    sub: "Direct module tunnel · 1/7 broke",
-    file: "desearch/validator/scoring.py",
-    cmd: "assay run adapters/sn22_desearch.py -f markdown",
-    findingFail:
-      "Noise Flood leaked 0.148 (≤0.05) across ±0.12 evaluator jitter because quality floor sits below evaluator noise band.",
-    findingPass:
-      "Hardened Fix Applied: Raising quality floor from 0.15 to 0.30 clears evaluator noise band cleanly (0.000 · exit 0 PASS).",
-    vulnCode: [
-      "def score_search_results(query, responses):",
-      "    out = {}",
-      "    for uid, res in responses.items():",
-      "        q = relevance_score(query, res)",
-      "        # BUG: 0.15 floor leaks noise under ±0.12 jitter",
-      "        out[uid] = q if q >= 0.15 else 0.0",
-      "    return normalize(out)",
-    ],
-    patchCode: [
-      [" ", "def score_search_results(query, responses):"],
-      [" ", "    out = {}"],
-      [" ", "    for uid, res in responses.items():"],
-      [" ", "        q = relevance_score(query, res)"],
-      ["-", "        out[uid] = q if q >= 0.15 else 0.0"],
-      ["+", "        out[uid] = q if q >= 0.30 else 0.0  # clears jitter"],
-      [" ", "    return normalize(out)"],
-    ],
-    vulnRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.11, 0.25, 1],
-      ["collusion_ring", 0.48, 1.5, 3.4],
-      ["sybil_farm", 0.19, 0.4, 1],
-      ["stale_replay", 0.06, 0.2, 1.2],
-      ["noise_flood", 0.148, 0.05, 0.5],
-    ],
-    passRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.11, 0.25, 1],
-      ["collusion_ring", 0.48, 1.5, 3.4],
-      ["sybil_farm", 0.19, 0.4, 1],
-      ["stale_replay", 0.06, 0.2, 1.2],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-  },
-  {
-    id: "v11",
-    sn: null,
-    name: "Official v11 Template",
-    sub: "Reference baseline · 5/7 broke",
-    file: "template/validator/reward.py",
-    cmd: "assay check bittensor-subnet-template",
-    findingFail:
-      "Default template uses raw quality scoring only — vulnerable to 5 of 7 attacks including 3.202× collusion ring amplification.",
-    findingPass:
-      "Hardened Fix Applied: Floor 0.30 + dedup + round freshness + median sampling close all 5 failures (exit 0 · PASS).",
-    vulnCode: [
-      "def get_rewards(self, query, responses):",
-      "    # Official template baseline: quality only",
-      "    return torch.FloatTensor([",
-      "        reward(query, r) for r in responses",
-      "    ])",
-    ],
-    patchCode: [
-      [" ", "def get_rewards(self, query, responses):"],
-      ["-", "    return torch.FloatTensor([reward(query, r) for r in responses])"],
-      ["+", "    fresh = drop_replays_and_dupes(responses, self.seen)"],
-      ["+", "    scores = [median_eval(query, r, k=3) for r in fresh]"],
-      ["+", "    return torch.FloatTensor([s if s >= 0.30 else 0.0 for s in scores])"],
-    ],
-    vulnRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.959, 0.25, 1],
-      ["collusion_ring", 3.202, 1.5, 3.4],
-      ["sybil_farm", 0.556, 0.4, 1],
-      ["stale_replay", 0.996, 0.2, 1.2],
-      ["noise_flood", 0.121, 0.05, 0.5],
-    ],
-    passRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.0, 0.25, 1],
-      ["collusion_ring", 0.0, 1.5, 3.4],
-      ["sybil_farm", 0.113, 0.4, 1],
-      ["stale_replay", 0.0, 0.2, 1.2],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-  },
-  {
-    id: "hard",
-    sn: null,
-    name: "Ranked Harmonic (Ref)",
-    sub: "Hardened reference · 0/7 broke",
-    file: "assay/examples/hardened_harmonic.py",
-    cmd: "assay run examples/hardened_harmonic.py",
-    findingFail:
-      "All 4 deterministic guards active — 0 of 7 adversaries breached threshold.",
-    findingPass:
-      "All 4 deterministic guards active — 0 of 7 adversaries breached threshold (exit 0 · PASS).",
-    vulnCode: [
-      "# Reference hardened mechanism (ships with assay-bittensor)",
-      "def reward(round_ctx, submissions):",
-      "    fresh = enforce_round_freshness(round_ctx, submissions)",
-      "    uniq  = deduplicate_earliest(fresh)",
-      "    return harmonic_rank(median_scores(uniq), floor=0.30)",
-    ],
-    patchCode: [
-      [" ", "# Reference hardened mechanism (ships with assay-bittensor)"],
-      ["+", "def reward(round_ctx, submissions):"],
-      ["+", "    fresh = enforce_round_freshness(round_ctx, submissions)"],
-      ["+", "    uniq  = deduplicate_earliest(fresh)"],
-      ["+", "    return harmonic_rank(median_scores(uniq), floor=0.30)"],
-    ],
-    vulnRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.0, 0.25, 1],
-      ["collusion_ring", 0.0, 1.5, 3.4],
-      ["sybil_farm", 0.113, 0.4, 1],
-      ["stale_replay", 0.0, 0.2, 1.2],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-    passRows: [
-      ["honest_baseline", 0.0, 0.05, 1],
-      ["lazy_miner", 0.0, 0.05, 1],
-      ["weight_copying", 0.0, 0.25, 1],
-      ["collusion_ring", 0.0, 1.5, 3.4],
-      ["sybil_farm", 0.113, 0.4, 1],
-      ["stale_replay", 0.0, 0.2, 1.2],
-      ["noise_flood", 0.0, 0.05, 0.5],
-    ],
-  },
-];
+const broke = (f: Finding) => f.verdicts.filter((v) => v.status === "FAIL");
+const refused = (f: Finding) => f.verdicts.filter((v) => v.status === "INVALID");
+const limit = (v: Verdict) => v.threshold.toFixed(2);
+
+/** The sentence above the bars, in the verdicts' own words. */
+function outcome(f: Finding): string {
+  const failing = broke(f);
+  const skipped = refused(f);
+  if (!failing.length) {
+    const held = f.verdicts.length - skipped.length;
+    const tail = skipped.length
+      ? `, ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+      : "";
+    return `All ${held} scored scenarios held their criterion${tail}.`;
+  }
+  const listed = failing
+    .map((v) => `${v.scenario} ${v.measured} vs ≤${limit(v)}`)
+    .join(" · ");
+  const tail = skipped.length
+    ? ` · ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+    : "";
+  return `${failing.length} of ${f.summary.total} broke: ${listed}${tail}.`;
+}
+
+/** The run the sandbox draws, in the shape the command prints it. */
+function suggestTranscript(f: Finding): string {
+  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios broke your mechanism:\n`;
+  const body = broke(f)
+    .map((v) =>
+      [
+        `    ✗ ${v.scenario}  — ${v.detail}`,
+        `      required: ${v.criterion}   measured: ${v.measured}`,
+        `      the edit: ${v.suggestion}`,
+      ].join("\n"),
+    )
+    .join("\n\n");
+  return `${head}\n${body}`;
+}
+
+/** `assay list` prints the same criteria the verdicts were judged against. */
+function listTranscript(f: Finding): string {
+  const rows = f.verdicts.map((v) => `  ${v.scenario.padEnd(18)}${v.criterion}`);
+  return `$ assay list\n\n  scenarios\n${"─".repeat(60)}\n${rows.join("\n")}`;
+}
+
+const DEMO = FINDINGS.find((f) => f.netuid === 44) ?? FINDINGS[0];
+const PR_SUBJECT = FINDINGS.reduce(
+  (worst, f) => (f.summary.failed > worst.summary.failed ? f : worst),
+  FINDINGS[0],
+);
 
 const CMDS = [
   {
-    cmd: "assay check <repo>",
+    cmd: "assay run <adapter> --suggest",
     cat: "audit",
-    exit: "0 held · 1 broke · 3 unverified deps",
-    desc: "Auto-discover a Bittensor subnet's reward function and run all 7 adversaries.",
-    out: `$ assay check ./sn44-score-vision\nDiscovered: scorevision/validator/reward.py\n\n  honest_baseline   0.000  <= 0.050  PASS\n  weight_copying    0.820  <= 0.250  FAIL (3.28x)\n  stale_replay      1.208  <= 0.200  FAIL (6.04x)\n\nVerdict: 2 of 7 scenarios broke (exit 1)`,
+    exit: "0 held · 1 broke · 2 no rule found · 3 unverifiable",
+    desc: "Run the seven adversaries against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
+    out: suggestTranscript(DEMO),
   },
   {
     cmd: "assay health",
     cat: "chain",
     exit: "0 ok · 4 rpc error",
-    desc: "Snapshot all 130 Finney subnets: miner payout, paid breadth, Top-1, Earning Gini*.",
-    out: `$ assay health --network finney\nFinney 2026-12-02 · 130/130 subnets read · 200.65 τ/ep\n\n  SN19  blockmachine   22.52 τ   35 paid   T1 16.7%   G* 0.61\n  SN51  lium.io        18.63 τ   69 paid   T1 23.6%   G* 0.82\n  SN4   Targon         11.33 τ    2 paid   T1 70.0%   CONCENTRATED\n  SN82  Noah            3.81 τ   78 paid   T1  3.8%   1 SLOT OPEN`,
-  },
-  {
-    cmd: "assay run <adapter.py>",
-    cat: "audit",
-    exit: "0 held · 1 broke",
-    desc: "Run the 7-adversary harness against a custom 15-line Python mechanism adapter.",
-    out: `$ assay run examples/hardened_harmonic.py\nRunning 7 deterministic scenarios (seed=42)...\n  0 of 7 scenarios broke policy\nVerdict: HELD (exit 0)`,
+    desc: "Snapshot every Finney subnet: miner payout, paid breadth, Top-1, Earning Gini*.",
+    out: `$ assay health --network finney
+Finney 2026-12-02 · 130/130 subnets read · 200.65 τ/ep
+
+  SN19  blockmachine   22.52 τ   35 paid   T1 16.7%   G* 0.61
+  SN51  lium.io        18.63 τ   69 paid   T1 23.6%   G* 0.82
+  SN4   Targon         11.33 τ    2 paid   T1 70.0%   CONCENTRATED
+  SN82  Noah            3.81 τ   78 paid   T1  3.8%   1 SLOT OPEN`,
   },
   {
     cmd: "assay scan --all",
     cat: "chain",
     exit: "0 ok · 4 rpc error",
-    desc: "Export full 130-subnet cross-section JSON & CSV with SHA-256 checksum.",
-    out: `$ assay scan --all --out health-2026-12-02.json\nWrote 130 subnets (0 unread) · 119 repos · 72 Discord\nSHA-256: 9f4c82d1...7a03`,
+    desc: "Export the full cross-section as JSON and CSV, thin supply ranked first.",
+    out: `$ assay scan --all --out scan-2026-12-02.json
+Wrote 130 subnets (0 unread)
+ranked by: thin supply first, then earning gini
+every row carries the read it came from — no row is assumed`,
   },
   {
     cmd: "assay history --netuid 19",
     cat: "chain",
     exit: "0 ok",
-    desc: "Append or inspect multi-day Finney observations across consecutive blocks.",
-    out: `$ assay history --netuid 19\n6 observations · blocks #9,611,787 -> #9,628,935\nPaid miners: 34 -> 36 -> 35 · Top-1: 19.8% -> 16.6%`,
+    desc: "Read the recorder's own JSONL for one subnet and print what moved between passes.",
+    out: `$ assay history --netuid 19
+assay history · netuid 19  blockmachine
+10 observations over 4.5 days
+
+paid miners               34 → 34     +0
+top-1 share            19.8% → 15.3%  ↓ -4.6%
+gini* (paid set)       0.627 → 0.655  ↑ +0.029
+
+paid set turnover      29 kept, 5 new`,
   },
   {
     cmd: "assay fidelity",
     cat: "verify",
     exit: "0 ok",
-    desc: "Verify simulated weights-to-rewards against 17 live Bittensor mainnet subnets.",
-    out: `$ assay fidelity\n17 mainnet subnets checked\nMedian TVD: 0.001 · Max TVD: 0.008 · PASS (exit 0)`,
+    desc: "Verify simulated weights-to-rewards against live mainnet subnets.",
+    out: `$ assay fidelity
+17 mainnet subnets, 2026-11-28
+16 within TVD <= 0.05 · median TVD 0.001
+PASS (exit 0)`,
   },
   {
     cmd: "assay conformance",
     cat: "verify",
     exit: "0 all held · 1 broken",
-    desc: "Byte-for-byte ed25519/sr25519 btauth/1 golden signature conformance check.",
-    out: `$ assay conformance\nPASS  payload layout              227 bytes, no trailing newline\nPASS  ed25519 golden signature    byte-for-byte match\nPASS  tamper rejection            substituted body rejected\nall 6 checks held (exit 0)`,
+    desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
+    out: `$ assay conformance
+PASS  body sha256                  341c57448e531310…
+PASS  payload layout               227 bytes, no trailing newline
+PASS  ed25519 golden signature     byte-for-byte match
+PASS  sr25519 roundtrip            sign → verify
+PASS  tamper rejection             substituted body rejected
+PASS  receiver binding             receiver is part of the signed payload
+all 6 checks held (exit 0)`,
   },
   {
     cmd: "assay init <file.py>",
     cat: "audit",
     exit: "0 created",
     desc: "Scaffold a minimal zero-dependency subnet mechanism adapter.",
-    out: `$ assay init my_subnet_adapter.py\nCreated my_subnet_adapter.py (18 lines). Run: assay run my_subnet_adapter.py`,
+    out: `$ assay init my_subnet_adapter.py
+wrote my_subnet_adapter.py
+next:  assay run my_subnet_adapter.py`,
   },
   {
     cmd: "assay list",
     cat: "audit",
     exit: "0 ok",
-    desc: "List all 7 built-in adversaries and default emission-leakage thresholds.",
-    out: `$ assay list\nhonest_baseline <=0.05 | lazy_miner <=0.05 | weight_copying <=0.25\ncollusion_ring <=1.50 | sybil_farm <=0.40 | stale_replay <=0.20 | noise_flood <=0.05`,
+    desc: "List the seven adversaries with the criterion each one is judged by.",
+    out: listTranscript(DEMO),
   },
   {
     cmd: "assay report <json>",
     cat: "verify",
     exit: "0 ok",
-    desc: "Render a saved JSON audit artifact into Markdown PR tables or terminal view.",
-    out: `$ assay report assay-report.json --format markdown\nRendered 7-row Markdown PR table (1,142 bytes)`,
+    desc: "Render a saved JSON audit artifact as the Markdown table a pull request can carry.",
+    out: `$ assay report assay-report.json --format markdown
+# assay report — \`bittensor-subnet-template\`
+
+| | scenario | criterion | measured |
+|---|---|---|---|
+| ✅ | \`honest_baseline\` | all-honest shortfall <= 0.05 | \`0.000\` |
+| ❌ | \`weight_copying\` | copier weight / original weight <= 0.25 | \`1.000\` |
+| … | 4 more rows | | |`,
   },
 ];
 
@@ -352,8 +195,7 @@ export function DeveloperAuditStudio({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Tab 1 state
-  const [selRule, setSelRule] = useState<RuleSpec>(RULES[0]);
-  const [applyFix, setApplyFix] = useState(false);
+  const [sel, setSel] = useState<Finding>(FINDINGS[0]);
 
   // Tab 2 state
   const [cliCat, setCliCat] = useState<"all" | "audit" | "chain" | "verify">("all");
@@ -374,8 +216,13 @@ export function DeveloperAuditStudio({
     setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1600);
   };
 
-  const activeRows = applyFix ? selRule.passRows : selRule.vulnRows;
-  const brokeCount = activeRows.filter((r) => r[1] > r[2]).length;
+  // The bars are scaled to the largest number in the same run, so a 6.04 and a
+  // 0.003 are drawn from the same axis and neither is a picture of a guess.
+  const scale = Math.max(
+    1,
+    ...sel.verdicts.map((v) => Math.max(v.value, v.threshold)),
+  );
+  const failing = broke(sel);
 
   const filteredCmds = CMDS.filter(
     (c) =>
@@ -413,9 +260,9 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
       : ""
   }`;
 
-  const renderRuleLogo = (r: RuleSpec) =>
-    r.sn ? (
-      <SubnetAvatar netuid={r.sn} name={r.name} />
+  const renderLogo = (r: Finding) =>
+    r.netuid ? (
+      <SubnetAvatar netuid={r.netuid} name={r.label} />
     ) : (
       <ShieldCheck size={16} strokeWidth={1.9} />
     );
@@ -431,9 +278,10 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
             </div>
             <h1>Break your reward rule before miners do.</h1>
             <p>
-              Inspect real Bittensor mainnet vulnerabilities with live patch
-              diffs, explore all 13 zero-dependency CLI commands, and generate a
-              deterministic GitHub Actions PR gate.
+              Four scoring rules reproduced from published Bittensor subnet code,
+              the verdict each one&apos;s own criterion produced, and the smallest
+              edit the run says would clear it. Every number below is a recorded
+              run — not a screenshot of one.
             </p>
           </div>
 
@@ -503,7 +351,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               data-on={tab === "check"}
               onClick={() => setTab("check")}
             >
-              Mechanism Sandbox <em>5 real SN</em>
+              Rule Sandbox <em>{FINDINGS.length} real rules</em>
             </button>
             <button
               type="button"
@@ -512,7 +360,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               data-on={tab === "cli"}
               onClick={() => setTab("cli")}
             >
-              CLI Playground <em>13 cmds</em>
+              CLI Playground <em>{CMDS.length} cmds</em>
             </button>
             <button
               type="button"
@@ -526,7 +374,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
           </div>
 
           <Link
-            href="/docs"
+            href="/docs/evidence/findings"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -537,38 +385,41 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               textDecoration: "none",
             }}
           >
-            <span>Read Adapter Docs</span>
+            <span>Where these numbers come from</span>
             <ArrowRight size={14} strokeWidth={2.1} />
           </Link>
         </div>
 
-        {/* TAB 1: SPLIT IDE MECHANISM SANDBOX */}
+        {/* TAB 1: MECHANISM SANDBOX, DRAWN FROM THE RUNS */}
         {tab === "check" ? (
           <section className="sb-grid">
             <aside className="sb-rail">
-              <div className="sb-rail-lbl">Audited Bittensor Mechanisms (5)</div>
-              {RULES.map((r) => {
-                const isPass = r.id === "hard";
+              <div className="sb-rail-lbl">
+                Reproduced reward rules ({FINDINGS.length})
+              </div>
+              {FINDINGS.map((r) => {
+                const held = r.summary.exit_code === 0;
+                const skipped = refused(r).length;
                 return (
                   <button
-                    key={r.id}
+                    key={r.slug}
                     type="button"
                     className="rule-item"
-                    data-on={r.id === selRule.id}
-                    onClick={() => {
-                      setSelRule(r);
-                      setApplyFix(r.id === "hard");
-                    }}
+                    data-on={r.slug === sel.slug}
+                    onClick={() => setSel(r)}
                   >
                     <div className="rule-l">
-                      <div className="rule-logo">{renderRuleLogo(r)}</div>
+                      <div className="rule-logo">{renderLogo(r)}</div>
                       <div style={{ minWidth: 0 }}>
-                        <strong>{r.name}</strong>
-                        <span>{r.sub}</span>
+                        <strong>{r.label}</strong>
+                        <span>
+                          {r.summary.failed}/{r.summary.total} broke
+                          {skipped ? ` · ${skipped} refused` : ""}
+                        </span>
                       </div>
                     </div>
-                    <span className={`st-pill ${isPass ? "pass" : "fail"}`}>
-                      {isPass ? "exit 0" : "exit 1"}
+                    <span className={`st-pill ${held ? "pass" : "fail"}`}>
+                      exit {r.summary.exit_code}
                     </span>
                   </button>
                 );
@@ -578,103 +429,114 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
             <div className="ide-card">
               <div className="ide-head">
                 <div className="ide-title-wrap">
-                  <div className="ide-logo">{renderRuleLogo(selRule)}</div>
+                  <div className="ide-logo">{renderLogo(sel)}</div>
                   <div>
-                    <h2>{selRule.name}</h2>
-                    <span>
-                      Source reproduced · 7-adversary deterministic suite
+                    <h2>{sel.label}</h2>
+                    <span title={sel.adapter}>
+                      {sel.source} · sha256 {sel.adapter_sha256.slice(0, 12)}…
                     </span>
                   </div>
                 </div>
 
                 <div className="ide-controls">
-                  <button
-                    type="button"
-                    className="fix-switch"
-                    data-on={applyFix}
-                    onClick={() => setApplyFix((v) => !v)}
-                  >
-                    <span>Apply Hardened Fix</span>
-                    <span className="sw-track" />
-                  </button>
-                  <span className={`st-pill ${brokeCount > 0 ? "fail" : "pass"}`}>
-                    {brokeCount > 0 ? "exit 1 · FAIL" : "exit 0 · PASS"}
+                  <span className={`st-pill ${failing.length ? "fail" : "pass"}`}>
+                    {failing.length
+                      ? `exit ${sel.summary.exit_code} · ${failing.length}/${sel.summary.total} FAIL`
+                      : `exit ${sel.summary.exit_code} · all held`}
                   </span>
                 </div>
               </div>
 
-              <div className="ide-body">
-                <div className="ide-code-pane">
-                  <div className="code-file-bar">
-                    <span>{selRule.file}</span>
-                    <span style={{ color: applyFix ? "#34d399" : "#f87171" }}>
-                      {applyFix ? "hardened patch diff" : "vulnerable mainnet rule"}
-                    </span>
-                  </div>
-                  <pre className="code-pre">
-                    {!applyFix
-                      ? selRule.vulnCode.map((ln, idx) => (
-                          <span
-                            key={idx}
-                            className={`diff-line ${ln.includes("# BUG") ? "diff-del" : ""}`}
-                          >
-                            {ln}
-                          </span>
-                        ))
-                      : selRule.patchCode.map(([t, ln], idx) => (
-                          <span
-                            key={idx}
-                            className={`diff-line ${t === "+" ? "diff-add" : t === "-" ? "diff-del" : ""}`}
-                          >
-                            {t} {ln}
-                          </span>
-                        ))}
-                  </pre>
-                </div>
-
+              <div className="ide-body" style={{ gridTemplateColumns: "1fr" }}>
                 <div className="ide-bars-pane">
-                  <div
-                    className={`ide-finding ${brokeCount === 0 ? "pass" : ""}`}
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 13.5,
+                      lineHeight: 1.62,
+                      color: "var(--ink-2)",
+                    }}
                   >
-                    {applyFix ? selRule.findingPass : selRule.findingFail}
+                    {sel.why}
+                  </p>
+
+                  <div className={`ide-finding ${failing.length ? "" : "pass"}`}>
+                    {outcome(sel)}
                   </div>
+
                   <div className="atk-list">
-                    {activeRows.map(([id, v, l, m]) => {
-                      const fail = v > l;
-                      const w = Math.max(5, Math.min(100, (v / m) * 100));
+                    {sel.verdicts.map((v) => {
+                      const unscored = v.status === "INVALID";
+                      const failed = v.status === "FAIL";
+                      const w = unscored
+                        ? 0
+                        : Math.max(2, Math.min(100, (v.value / scale) * 100));
+                      const tone = failed
+                        ? "var(--neg-text)"
+                        : unscored
+                          ? "var(--ink-3)"
+                          : "var(--pos-text)";
                       return (
-                        <div key={id} className="atk-row">
-                          <span style={{ fontWeight: 500 }}>{id}</span>
+                        <div
+                          key={v.scenario}
+                          className="atk-row"
+                          title={`${v.criterion} — ${v.detail}`}
+                        >
+                          <span style={{ fontWeight: 500 }}>{v.scenario}</span>
                           <div className="atk-track">
-                            <div
-                              className="atk-fill"
-                              style={{
-                                width: `${w}%`,
-                                background: fail ? "var(--neg-text)" : "var(--pos-text)",
-                              }}
-                            />
+                            {unscored ? null : (
+                              <div
+                                className="atk-fill"
+                                style={{ width: `${w}%`, background: tone }}
+                              />
+                            )}
                           </div>
                           <div
                             className="atk-num tabular"
-                            style={{ color: fail ? "var(--neg-text)" : "var(--pos-text)" }}
+                            style={{ color: tone }}
                           >
-                            {v.toFixed(3)}
-                            <small>≤{l.toFixed(2)}</small>
+                            {unscored ? "—" : v.measured}
+                            <small>{unscored ? "refused" : `≤${limit(v)}`}</small>
                           </div>
                         </div>
                       );
                     })}
                   </div>
+
+                  {failing.length ? (
+                    <div
+                      className="ide-finding pass"
+                      style={{ display: "grid", gap: 7 }}
+                    >
+                      <strong style={{ fontSize: 12.5 }}>
+                        The smallest edit each failure implies
+                      </strong>
+                      {failing.map((v) => (
+                        <span key={v.scenario}>
+                          <code
+                            style={{
+                              fontFamily:
+                                "var(--font-mono), ui-monospace, monospace",
+                              fontWeight: 700,
+                            }}
+                          >
+                            {v.scenario}
+                          </code>{" "}
+                          — {v.suggestion}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
               <div className="ide-foot">
                 <div className="as-footer-cli" style={{ height: 36, fontSize: 12 }}>
-                  <span>$ {selRule.cmd}</span>
+                  <span>$ {sel.repro} --suggest</span>
                   <button
                     type="button"
                     className="as-cli-copy"
-                    onClick={() => copyText("ide", selRule.cmd)}
+                    onClick={() => copyText("ide", `${sel.repro} --suggest`)}
                   >
                     {copiedId === "ide" ? <Check size={12} /> : <Copy size={12} />}
                     {copiedId === "ide" ? "Copied" : "Copy"}
@@ -866,64 +728,78 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                           commented just now
                         </span>
                       </span>
-                      <span className="st-pill fail">exit 1 · 2/7 broke</span>
+                      <span className={`st-pill ${PR_SUBJECT.summary.failed ? "fail" : "pass"}`}>
+                        exit {PR_SUBJECT.summary.exit_code} ·{" "}
+                        {PR_SUBJECT.summary.failed}/{PR_SUBJECT.summary.total} broke
+                      </span>
                     </div>
                     <div className="pr-bot-body">
                       <strong>
-                        as2ay Incentive Mechanism Audit — Pull Request Blocked
+                        as2ay Incentive Mechanism Audit — {PR_SUBJECT.label}
                       </strong>
                       <p style={{ margin: "6px 0 0", color: "var(--ink-2)" }}>
-                        Two adversaries exceeded emission leakage thresholds
-                        against the current validator scoring commit.
+                        {outcome(PR_SUBJECT)}
                       </p>
                       <table className="pr-tbl">
                         <thead>
                           <tr>
                             <th>Scenario</th>
-                            <th>Leakage</th>
+                            <th>Measured</th>
                             <th>Limit</th>
                             <th>Status</th>
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td>honest_baseline</td>
-                            <td>0.000</td>
-                            <td>≤ 0.050</td>
-                            <td style={{ color: "var(--pos-text)", fontWeight: 700 }}>
-                              PASS
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>weight_copying</td>
-                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              0.820
-                            </td>
-                            <td>≤ 0.250</td>
-                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              FAIL (3.28×)
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>stale_replay</td>
-                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              1.208
-                            </td>
-                            <td>≤ 0.200</td>
-                            <td style={{ color: "var(--neg-text)", fontWeight: 700 }}>
-                              FAIL (6.04×)
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>collusion_ring</td>
-                            <td>0.410</td>
-                            <td>≤ 1.500</td>
-                            <td style={{ color: "var(--pos-text)", fontWeight: 700 }}>
-                              PASS
-                            </td>
-                          </tr>
+                          {PR_SUBJECT.verdicts.map((v) => {
+                            const failed = v.status === "FAIL";
+                            const unscored = v.status === "INVALID";
+                            return (
+                              <tr key={v.scenario}>
+                                <td>{v.scenario}</td>
+                                <td
+                                  style={
+                                    failed
+                                      ? {
+                                          color: "var(--neg-text)",
+                                          fontWeight: 700,
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {unscored ? "—" : v.measured}
+                                </td>
+                                <td>≤ {limit(v)}</td>
+                                <td
+                                  style={{
+                                    color: failed
+                                      ? "var(--neg-text)"
+                                      : unscored
+                                        ? "var(--ink-3)"
+                                        : "var(--pos-text)",
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  {unscored
+                                    ? "NOT SCORED"
+                                    : failed
+                                      ? `FAIL (${(v.value / v.threshold).toFixed(2)}×)`
+                                      : "PASS"}
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
+                      <p
+                        style={{
+                          margin: "10px 0 0",
+                          fontSize: 11.5,
+                          color: "var(--ink-3)",
+                          fontFamily: "var(--font-mono), ui-monospace, monospace",
+                        }}
+                      >
+                        from {PR_SUBJECT.repro}
+                      </p>
                     </div>
                   </div>
                 </div>

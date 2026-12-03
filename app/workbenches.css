@@ -41,6 +41,11 @@
 
 .st-hero h1 {
   margin: 0;
+  /* The @astryxdesign base sheet colours h1 from its own token, which does not
+     follow `html[data-theme]`; without this the studio headline was #111318 on
+     #0b0d11 in dark mode. `.doc-h1` already names the site token for the same
+     reason. */
+  color: var(--ink-1);
   font-size: clamp(28px, 3.2vw, 40px);
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -246,13 +251,6 @@
 .ide-title-wrap span { font-size: 12.5px; color: var(--ink-3); font-family: var(--font-mono), ui-monospace, monospace; }
 
 .ide-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.fix-switch {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 6px 12px 6px 14px; border-radius: var(--r-pill);
-  background: var(--bg-subtle); border: 1px solid var(--hairline-strong);
-  font-size: 12.5px; font-weight: 600; color: var(--ink-1); cursor: pointer;
-}
-.fix-switch[data-on="true"] { background: var(--pos-soft); border-color: rgba(0, 158, 82, 0.35); color: var(--pos-text); }
 .sw-track {
   width: 34px; height: 20px; border-radius: 99px;
   background: var(--bg-hover); position: relative; flex-shrink: 0; transition: background 180ms ease;
@@ -267,31 +265,11 @@
 .fix-switch[data-on="true"] .sw-track::after,
 .sw-track[data-on="true"]::after { transform: translateX(14px); }
 
-.ide-body { display: grid; grid-template-columns: 1.12fr 0.88fr; border-bottom: 1px solid var(--hairline); }
-.ide-code-pane {
-  background: #0d1016; color: #e2e8f0; padding: 18px 20px 20px;
-  border-right: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 12px;
-  min-width: 0;
-}
-.code-file-bar { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono), ui-monospace, monospace; font-size: 11.5px; color: #8c95a6; }
-.code-pre {
-  margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11.8px;
-  line-height: 1.68;
-  tab-size: 4;
-  overflow-x: auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-}
-/* The highlight used to bleed into the pane padding with `margin: 0 -8px`, which
-   made the code pane's scrollWidth 8px wider than its clientWidth — a permanent
-   horizontal scrollbar for a highlight that was only 8px wide. Inset instead. */
-.diff-line { display: block; padding: 1px 7px; margin: 0; border-radius: 4px; }
-.diff-del { background: rgba(240, 82, 82, 0.18); color: #fca5a5; }
-.diff-add { background: rgba(24, 201, 126, 0.18); color: #6ee7b7; }
+/* The sandbox used to be a two-pane IDE: a fabricated "vulnerable" rule on one
+   side and a fabricated patch on the other, with the numbers in between typed
+   by hand. The run is the artifact now, so the pane is one column and the code
+   surfaces it needed are gone with it. */
+.ide-body { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--hairline); }
 
 .ide-bars-pane { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
 .ide-finding { padding: 12px 14px; border-radius: 13px; font-size: 13px; line-height: 1.55; background: var(--neg-soft); color: var(--neg-text); }
@@ -624,7 +602,6 @@
   .ide-body,
   .cli-grid,
   .ci-grid { grid-template-columns: minmax(0, 1fr); }
-  .ide-code-pane { border-right: 0; border-bottom: 1px solid var(--hairline); }
   .term-card { position: static; }
   .doc-shell-v5 { grid-template-columns: 228px minmax(0, 1fr); gap: 32px; }
   .doc-toc-v5 { display: none; }

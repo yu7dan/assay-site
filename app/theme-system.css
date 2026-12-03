@@ -665,7 +665,6 @@ html[data-theme="dark"] .as-footer-monolith span {
    pseudo-elements. Track stays transparent so the surface colour shows through.
    ────────────────────────────────────────────────────────────────────────── */
 
-.code-pre,
 .term-body,
 .code-box-dark pre,
 .pr-bot-body,
@@ -673,7 +672,6 @@ html[data-theme="dark"] .as-footer-monolith span {
 .doc-tbl-wrap,
 .uni-ledger,
 .cmdk-list,
-.ide-code-pane,
 .term-card {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
@@ -699,7 +697,6 @@ html[data-theme="dark"] .cmdk-list {
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
-.code-pre::-webkit-scrollbar,
 .term-body::-webkit-scrollbar,
 .code-box-dark pre::-webkit-scrollbar,
 .pr-bot-body::-webkit-scrollbar,
@@ -707,7 +704,6 @@ html[data-theme="dark"] .cmdk-list {
 .doc-tbl-wrap::-webkit-scrollbar,
 .uni-ledger::-webkit-scrollbar,
 .cmdk-list::-webkit-scrollbar,
-.ide-code-pane::-webkit-scrollbar,
 .cli-list::-webkit-scrollbar,
 .mk-feed::-webkit-scrollbar,
 .doc-rail-v5::-webkit-scrollbar {
@@ -715,7 +711,6 @@ html[data-theme="dark"] .cmdk-list {
   height: 6px;
 }
 
-.code-pre::-webkit-scrollbar-track,
 .term-body::-webkit-scrollbar-track,
 .code-box-dark pre::-webkit-scrollbar-track,
 .pr-bot-body::-webkit-scrollbar-track,
@@ -723,31 +718,21 @@ html[data-theme="dark"] .cmdk-list {
 .doc-tbl-wrap::-webkit-scrollbar-track,
 .uni-ledger::-webkit-scrollbar-track,
 .cmdk-list::-webkit-scrollbar-track,
-.ide-code-pane::-webkit-scrollbar-track,
 .cli-list::-webkit-scrollbar-track,
 .mk-feed::-webkit-scrollbar-track,
 .doc-rail-v5::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.code-pre::-webkit-scrollbar-thumb,
 .term-body::-webkit-scrollbar-thumb,
 .code-box-dark pre::-webkit-scrollbar-thumb,
 .pr-bot-body::-webkit-scrollbar-thumb,
 .sh-scroll::-webkit-scrollbar-thumb,
-.ide-code-pane::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 99px;
-}
 
-.code-pre::-webkit-scrollbar-thumb:hover,
 .term-body::-webkit-scrollbar-thumb:hover,
 .code-box-dark pre::-webkit-scrollbar-thumb:hover,
 .pr-bot-body::-webkit-scrollbar-thumb:hover,
 .sh-scroll::-webkit-scrollbar-thumb:hover,
-.ide-code-pane::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.30);
-}
 
 .doc-tbl-wrap::-webkit-scrollbar-thumb,
 .uni-ledger::-webkit-scrollbar-thumb,
@@ -785,7 +770,6 @@ html[data-theme="dark"] .doc-rail-v5::-webkit-scrollbar-thumb:hover {
 }
 
 /* Corner where a vertical and a horizontal bar meet — keep it invisible. */
-.code-pre::-webkit-scrollbar-corner,
 .term-body::-webkit-scrollbar-corner,
 .doc-tbl-wrap::-webkit-scrollbar-corner,
 .uni-ledger::-webkit-scrollbar-corner {
