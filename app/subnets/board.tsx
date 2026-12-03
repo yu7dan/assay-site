@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { SubnetAvatar } from "@/components/subnet-avatar";
 import { getSubnetLogo } from "@/lib/subnet-logos";
+import { DELTA_FROM, DELTA_TO, getSubnetDelta } from "@/lib/scan-deltas";
 import { StakeWidget } from "./[netuid]/stake-widget";
 import { type SubnetRow } from "./types";
 
@@ -196,6 +197,7 @@ export function SubnetBoard({
     const hasSite = Boolean((s.subnet_url ?? "").trim());
     const hasDisc = Boolean((s.discord ?? "").trim());
     const hasLogo = Boolean(getSubnetLogo(s.netuid));
+    const delta = getSubnetDelta(s.netuid);
 
     const fillRatio = max > 0 ? reg / max : 1;
     const ringColor = !hasRepo
@@ -300,6 +302,15 @@ export function SubnetBoard({
         <div className="tr-foot">
           <div className="tr-sigs tabular">
             <span className={`sig ${paidCls}`}>{paid}p</span>
+            {delta && delta.paid !== 0 ? (
+              <span
+                className={`sig ${delta.paid > 0 ? "pos" : "neg"}`}
+                title={`Paid miners ${paid - delta.paid} → ${paid + delta.paid} (${DELTA_FROM} → ${DELTA_TO})`}
+              >
+                1d {delta.paid > 0 ? "▲" : "▼"}
+                {Math.abs(delta.paid)}
+              </span>
+            ) : null}
             {paid >= 2 && t1Pct !== null ? (
               <span className={`sig ${t1Cls}`}>T1 {Math.round(t1Pct)}%</span>
             ) : null}
@@ -633,6 +644,7 @@ export function SubnetBoard({
                 <th>Payout / ep</th>
                 <th>Alpha Price</th>
                 <th>Paid Miners</th>
+                <th title={`Δ ${DELTA_FROM} → ${DELTA_TO} daily Finney scan`}>1d Δ</th>
                 <th>Top-1 Share</th>
                 <th>Earning Gini*</th>
                 <th>Slots</th>
@@ -677,6 +689,28 @@ export function SubnetBoard({
                         <span style={{ color: "var(--ink-3)" }}>
                           / {s.validators ?? 0}v
                         </span>
+                      </td>
+                      <td>
+                        {(() => {
+                          const d = getSubnetDelta(s.netuid);
+                          if (!d) {
+                            return <span style={{ color: "var(--ink-3)" }}>—</span>;
+                          }
+                          if (d.paid === 0) {
+                            return <span style={{ color: "var(--ink-3)" }}>=</span>;
+                          }
+                          const up = d.paid > 0;
+                          return (
+                            <span
+                              style={{
+                                color: up ? "var(--pos-text)" : "var(--neg-text)",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {up ? "▲" : "▼"} {Math.abs(d.paid)}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td
                         style={{
