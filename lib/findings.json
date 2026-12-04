@@ -19,6 +19,32 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "fragility": [
+        {
+          "scenario": "sybil_farm",
+          "limit": 0.4,
+          "measured": 0.589888,
+          "flips_at": 0.589888,
+          "margin": 0.18988799999999995,
+          "margin_ratio": 1.4747199999999998
+        },
+        {
+          "scenario": "weight_copying",
+          "limit": 0.25,
+          "measured": 1.0,
+          "flips_at": 1.0,
+          "margin": 0.75,
+          "margin_ratio": 4.0
+        },
+        {
+          "scenario": "stale_replay",
+          "limit": 0.2,
+          "measured": 1.0,
+          "flips_at": 1.0,
+          "margin": 0.8,
+          "margin_ratio": 5.0
+        }
+      ],
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -110,6 +136,16 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "fragility": [
+        {
+          "scenario": "sybil_farm",
+          "limit": 0.4,
+          "measured": 0.544643,
+          "flips_at": 0.544643,
+          "margin": 0.14464299999999997,
+          "margin_ratio": 1.3616074999999999
+        }
+      ],
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -201,6 +237,16 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "fragility": [
+        {
+          "scenario": "sybil_farm",
+          "limit": 0.4,
+          "measured": 0.421875,
+          "flips_at": 0.421875,
+          "margin": 0.021874999999999978,
+          "margin_ratio": 1.0546875
+        }
+      ],
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -292,6 +338,24 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "fragility": [
+        {
+          "scenario": "weight_copying",
+          "limit": 0.25,
+          "measured": 0.819727,
+          "flips_at": 0.819727,
+          "margin": 0.569727,
+          "margin_ratio": 3.278908
+        },
+        {
+          "scenario": "stale_replay",
+          "limit": 0.2,
+          "measured": 6.040001,
+          "flips_at": 6.040001,
+          "margin": 5.840001,
+          "margin_ratio": 30.200005
+        }
+      ],
       "verdicts": [
         {
           "scenario": "honest_baseline",
