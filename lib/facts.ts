@@ -15,9 +15,16 @@
  *
  * Committed rather than read at build time, because a Vercel deploy ships
  * `site/` alone and the sibling package is not there to read.
+ *
+ * `python` is the range the package's CI matrix runs, not the range
+ * `requires-python` asks for. The site's installation table advertised an
+ * interpreter no job runs, while its home page and the matrix stopped one
+ * version earlier. One field, five pages, and a test in the package that fails
+ * when a page types a range again instead of reading this one.
  */
 import facts from "./facts.json";
 
 export const FACT_VERSION: string = facts.version;
 export const FACT_TESTS: number = facts.tests;
 export const FACT_COMMANDS: number = facts.commands;
+export const FACT_PYTHON: string = facts.python;

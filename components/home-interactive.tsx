@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "@/lib/facts";
+import { FACT_COMMANDS, FACT_PYTHON, FACT_TESTS, FACT_VERSION } from "@/lib/facts";
 import {
   Activity,
   ArrowRight,
@@ -815,7 +815,7 @@ export function HomeInteractive({
               </div>
               <div className="pro-m">
                 <strong>{FACT_TESTS} tests</strong>
-                <span>{FACT_COMMANDS} CLI commands · Py 3.10–3.13</span>
+                <span>{FACT_COMMANDS} CLI commands · Py {FACT_PYTHON}</span>
               </div>
               <div className="pro-m">
                 <strong>

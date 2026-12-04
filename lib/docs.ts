@@ -1,4 +1,4 @@
-import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "./facts";
+import { FACT_COMMANDS, FACT_PYTHON, FACT_TESTS, FACT_VERSION } from "./facts";
 import findingsData from "./findings.json";
 
 /**
@@ -234,7 +234,7 @@ export const groups: Group[] = [
                 kind: "stats",
                 rows: [
                   ["Version", `v${FACT_VERSION}, published on PyPI`],
-                  ["Tests", `${FACT_TESTS} passing, Python 3.10–3.13`],
+                  ["Tests", `${FACT_TESTS} passing, Python ${FACT_PYTHON}`],
                   ["Commands", `${FACT_COMMANDS}`],
                   ["Real users", "none yet"],
                   [
@@ -366,7 +366,7 @@ assay run assay_adapter.py --netuid 64`,
                 kind: "table",
                 head: ["", "requirement"],
                 rows: [
-                  ["Python", "3.10 – 3.14"],
+                  ["Python", FACT_PYTHON],
                   ["Runtime dependencies", "none"],
                   ["Optional extra", "bittensor ≥ 11, python-socks (for chain reads)"],
                   ["Platforms", "Linux, macOS. Windows via WSL."],

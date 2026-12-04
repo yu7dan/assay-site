@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, TriangleAlert } from "lucide-react";
 
+import { FACT_PYTHON } from "@/lib/facts";
+
 /**
  * Install, run, or point it at a file — one command, one click to copy.
  *
@@ -21,7 +23,7 @@ const variants = [
     id: "pip",
     label: "pip",
     command: "pip install assay-bittensor",
-    note: "Python 3.10 – 3.13. No runtime dependencies; bittensor is an optional extra.",
+    note: `Python ${FACT_PYTHON}. No runtime dependencies; bittensor is an optional extra.`,
   },
   {
     id: "uvx",

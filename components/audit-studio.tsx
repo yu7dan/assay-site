@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { FACT_COMMANDS, FACT_VERSION } from "@/lib/facts";
+import { FACT_COMMANDS, FACT_PYTHON, FACT_VERSION } from "@/lib/facts";
 import findingsData from "@/lib/findings.json";
 import {
   ArrowRight,
@@ -341,7 +341,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               <span className="wf-step">Step 01</span>
               <strong className="wf-title">Point at any subnet repo</strong>
               <span className="wf-sub">
-                Zero-dep Python 3.10–3.13 or a 15-line custom adapter
+                Zero-dep Python {FACT_PYTHON} or a 15-line custom adapter
               </span>
             </div>
           </div>
