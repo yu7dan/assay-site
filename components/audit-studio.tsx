@@ -309,7 +309,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
             <h1>Break your reward rule before miners do.</h1>
             <p>
               Four scoring rules reproduced from published Bittensor subnet code,
-              the verdict each one&apos;s own criterion produced, and the smallest
+              what each one measured against a line this project drew, and the smallest
               edit the run says would clear it. Every number below is a recorded
               run — not a screenshot of one.
             </p>
@@ -365,7 +365,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               <span className="wf-step">Step 03</span>
               <strong className="wf-title">Gate PRs with exit 0–4</strong>
               <span className="wf-sub">
-                Deterministic markdown verdicts verified to 0.001 TVD
+                Markdown verdicts over a reward model checked against the chain (median TVD 0.001)
               </span>
             </div>
           </div>
