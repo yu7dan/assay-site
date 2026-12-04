@@ -155,10 +155,11 @@ function buildCmds(samples: StudioSamples) {
     cmd: "assay fidelity",
     cat: "verify",
     exit: "0 model holds · 1 diverged",
-    desc: "Reconstruct the chain's own incentive figures from a saved SN64 weight snapshot — the model is stake-weighted weights, and the check runs with no chain access.",
+    desc: "Reconstruct the chain's own incentive figures from one saved SN64 weight snapshot — a read that names the block it was taken at, so the numbers below belong to a state of the chain rather than a date. No chain access needed.",
     // `assay fidelity --snapshot` on the recorded read in `docs/evidence/`, run
     // at generation time. What stood here was a three-line summary the command
-    // has never printed: it prints a header, an agreement line and a table.
+    // has never printed: it prints a header, the block the read was taken at, an
+    // agreement line and a table.
     out: samples.fidelity,
   },
   {

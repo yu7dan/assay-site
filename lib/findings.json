@@ -1,5 +1,5 @@
 {
-  "generated_by": "assay-bittensor 0.9.49",
+  "generated_by": "assay-bittensor 0.9.50",
   "findings": [
     {
       "slug": "the-template-every-subnet-starts-from-fails-three-of-seven",
