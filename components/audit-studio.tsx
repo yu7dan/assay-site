@@ -84,7 +84,24 @@ const PR_SUBJECT = FINDINGS.reduce(
   FINDINGS[0],
 );
 
-const CMDS = [
+/**
+ * What a sample transcript may say, given to the studio rather than typed here.
+ *
+ * This is a client component and the numbers live in files (the newest scan
+ * payload, the newest `assay history --csv` export), so the pages that render it
+ * read them on the server and pass the result down. Both samples were typed
+ * before: the scan payload claimed a header the newest pass had not written yet,
+ * and the history block said 10 observations where the export holds 9.
+ */
+export type StudioSamples = {
+  /** First four lines of the newest committed `assay scan` payload. */
+  scanHead: string;
+  /** `assay history --netuid 19`, derived from the committed CSV export. */
+  history: string;
+};
+
+function buildCmds(samples: StudioSamples) {
+  return [
   {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
@@ -93,42 +110,35 @@ const CMDS = [
     out: suggestTranscript(DEMO),
   },
   {
-    cmd: "assay health",
+    cmd: "assay health --netuid 82 -f markdown",
     cat: "chain",
     exit: "0 ok · 4 rpc error",
-    desc: "Snapshot every Finney subnet: miner payout, paid breadth, Top-1, Earning Gini*.",
-    out: `$ assay health --network finney
-Finney 2026-12-02 · 130/130 subnets read · 200.65 τ/ep
-
-  SN19  blockmachine   22.52 τ   35 paid   T1 16.7%   G* 0.61
-  SN51  lium.io        18.63 τ   69 paid   T1 23.6%   G* 0.82
-  SN4   Targon         11.33 τ    2 paid   T1 70.0%   CONCENTRATED
-  SN82  Noah            3.81 τ   78 paid   T1  3.8%   1 SLOT OPEN`,
+    desc: "The stage the registry's own thresholds put a subnet in, with the free slots a new miner can take and what the last epoch paid.",
+    // Transcribed from `site/lib/data/health-2026-12-02.json` through the
+    // markdown branch of `cmd_health` (src/assay/cli.py). What this replaced
+    // said "130/130 subnets read" — a denominator that read never recorded —
+    // over columns the command does not print.
+    out: `$ assay health --netuid 82 -f markdown
+| subnet | stage | free | paid | top-1 | burn (TAO) | age (d) |
+|---|---|---|---|---|---|---|
+| SN82 Noah | nearly full | 1 | 78 | 4% | 0.9900 | 66 |`,
   },
   {
-    cmd: "assay scan --all",
+    cmd: "assay scan --full-network -f json",
     cat: "chain",
     exit: "0 ok · 4 rpc error",
-    desc: "Export the full cross-section as JSON and CSV, thin supply ranked first.",
-    out: `$ assay scan --all --out scan-2026-12-02.json
-Wrote 130 subnets (0 unread)
-ranked by: thin supply first, then earning gini
-every row carries the read it came from — no row is assumed`,
+    desc: "Export the whole network, thin supply first. The payload opens with the two numbers a coverage claim needs — what the pass read, and the registry size it was drawn from — so no later page can call a panel the network.",
+    // The payload's own first four lines, character for character. Piped into
+    // `head` so the truncation is the command's, not the page's.
+    out: `$ assay scan --full-network -f json | head -4\n${samples.scanHead}`,
   },
   {
     cmd: "assay history --netuid 19",
     cat: "chain",
     exit: "0 ok",
-    desc: "Read the recorder's own JSONL for one subnet and print what moved between passes.",
-    out: `$ assay history --netuid 19
-assay history · netuid 19  blockmachine
-10 observations over 4.5 days
-
-paid miners               34 → 34     +0
-top-1 share            19.8% → 15.3%  ↓ -4.6%
-gini* (paid set)       0.627 → 0.655  ↑ +0.029
-
-paid set turnover      29 kept, 5 new`,
+    desc: "Read the recorder's own JSONL for one subnet and print what moved between the first and last pass.",
+    // The committed export's first and last read, from `lib/history-sample.ts`.
+    out: samples.history,
   },
   {
     cmd: "assay fidelity",
@@ -184,13 +194,18 @@ next:  assay run my_subnet_adapter.py`,
 | ❌ | \`weight_copying\` | copier weight / original weight <= 0.25 | \`1.000\` |
 | … | 4 more rows | | |`,
   },
-];
+  ];
+}
 
 export function DeveloperAuditStudio({
   initialTab = "check",
+  samples,
 }: {
   initialTab?: StudioTab;
+  /** Read on the server from the committed files; see `StudioSamples`. */
+  samples: StudioSamples;
 }) {
+  const CMDS = buildCmds(samples);
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 

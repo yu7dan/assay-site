@@ -72,11 +72,14 @@ function shortAddr(addr: string): string {
 export function StakeWidget({
   row,
   rank,
+  rankTotal,
   initialAmount = "5",
   inDrawer = false,
 }: {
   row: SubnetRow;
   rank?: number;
+  /** Rows the rank was computed over, passed in with the rank. */
+  rankTotal?: number;
   initialAmount?: string;
   inDrawer?: boolean;
 }) {
@@ -609,7 +612,11 @@ export function StakeWidget({
               </div>
               <div className="us-well-sub">
                 <span>Direct Substrate wallet extrinsic</span>
-                {rank ? <span className="mono">Rank #{rank}/130</span> : null}
+                {rank ? (
+                  <span className="mono">
+                    Rank #{rank}/{rankTotal ?? "—"}
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>

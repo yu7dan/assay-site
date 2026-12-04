@@ -3,14 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
+import { FACT_TESTS } from "@/lib/facts";
 
 type PhaseId = "all" | "p1" | "p2" | "p3" | "p4";
 
 export type RoadmapMetrics = {
   subnetCount: number;
-  totalTao: string;
+  /** The newest whole-network pass, phrased by `lib/scan-coverage.ts`. */
+  coverage: string;
+  coverageDate: string;
   repoCount: number;
   noRepoCount: number;
+  /** Logos in `lib/data/subnet-logos.json` — not the same fact as a repo count. */
+  logoCount: number;
   seriesRows: number;
 };
 
@@ -21,7 +26,7 @@ const FLYWHEEL_STAGES = [
     badge: "LIVE",
     tone: "live",
     title: "Open Entry",
-    desc: "130-SN markets, native wallet staking & adversarial audits earn organic distribution.",
+    desc: "Whole-network markets, native wallet staking & adversarial audits earn organic distribution.",
   },
   {
     id: "p2" as const,
@@ -115,14 +120,18 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
           <div className="rm-deliv-grid">
             <div className="rm-deliv">
               <strong>
-                {metrics.subnetCount}/{metrics.subnetCount} Full-Network On-Chain Read
+                Whole-Network On-Chain Read — {metrics.coverage}
               </strong>
               <p>
                 Direct Finney metagraph ingestion of payout, alpha price, paid
-                breadth, Earning Gini*, validators, and 119 official logos.
+                breadth, Earning Gini*, validators, and {metrics.logoCount}{" "}
+                official logos.
               </p>
               <div className="rm-deliv-foot">
-                <span>{metrics.totalTao} τ/ep · 0 unread</span>
+                <span>
+                  {metrics.coverageDate} pass · {metrics.subnetCount} in the
+                  market board
+                </span>
                 <Link href="/subnets">Open Markets →</Link>
               </div>
             </div>
@@ -147,7 +156,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
                 17 mainnet subnets at 0.001 median TVD.
               </p>
               <div className="rm-deliv-foot">
-                <span>601 tests · exit 0–4</span>
+                <span>{FACT_TESTS} tests · exit 0–4</span>
                 <Link href="/tools/check">Open Studio →</Link>
               </div>
             </div>
@@ -185,7 +194,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
               </p>
               <div className="rm-deliv-foot">
                 <span>{metrics.seriesRows} observations recorded</span>
-                <Link href="/subnets/supply">Read Supply 130 →</Link>
+                <Link href="/subnets/supply">Read Supply Research →</Link>
               </div>
             </div>
 

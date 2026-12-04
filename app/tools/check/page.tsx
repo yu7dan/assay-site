@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DeveloperAuditStudio } from "@/components/audit-studio";
+import { studioSamples } from "@/lib/studio-samples";
 
 export const metadata: Metadata = {
   title: "Developer Audit Studio — Mechanism Sandbox & Adversarial Check",
@@ -16,7 +17,7 @@ export default function ToolCheckPage() {
     <>
       <SiteNav />
       <main id="main" className="studio-main">
-        <DeveloperAuditStudio initialTab="check" />
+        <DeveloperAuditStudio initialTab="check" samples={studioSamples()} />
       </main>
       <SiteFooter />
     </>

@@ -4,20 +4,21 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
 import health from "@/lib/data/health-2026-12-02.json";
+import logoMap from "@/lib/data/subnet-logos.json";
 import type { SubnetRow } from "@/app/subnets/types";
 import { getSeriesSummary } from "@/lib/subnet-series";
+import { LATEST_COVERAGE, LATEST_SCAN } from "@/lib/scan-coverage";
 import { RoadmapInteractive } from "./roadmap-interactive";
 
 export const metadata: Metadata = {
   title: "Commercial Flywheel & Protocol Roadmap — as2ay",
   description:
-    "Four-stage proof-gated trajectory from open 130-subnet Finney telemetry and adversarial auditing to ecosystem monetization and a legally firewalled risk & capital arm.",
+    "Four-stage proof-gated trajectory from open, whole-network Finney telemetry and adversarial auditing to ecosystem monetization and a legally firewalled risk & capital arm.",
 };
 
 export const dynamic = "force-static";
 
 const SUBNETS = (health.subnets as SubnetRow[]) ?? [];
-const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
 
 function countSeriesRows(): number {
   // Read through the same merged loader the subnet pages use, so this figure
@@ -46,7 +47,7 @@ export default function RoadmapPage() {
         <h1 className="doc-h1">Commercial Flywheel &amp; Protocol Roadmap</h1>
         <p className="doc-lede">
           Every phase unlocks only after the preceding layer earns verifiable
-          on-chain proof — starting with open {SUBNETS.length}-subnet discovery
+          on-chain proof — starting with open, whole-network discovery ({LATEST_COVERAGE.phrase})
           and adversarial audits today, scaling into ecosystem monetization, and
           culminating in a legally firewalled risk &amp; capital arm.
         </p>
@@ -54,9 +55,11 @@ export default function RoadmapPage() {
         <RoadmapInteractive
           metrics={{
             subnetCount: SUBNETS.length,
-            totalTao: TOTAL_TAO.toFixed(2),
+            coverage: LATEST_COVERAGE.phrase,
+            coverageDate: LATEST_SCAN.date,
             repoCount,
             noRepoCount,
+            logoCount: Object.keys(logoMap).length,
             seriesRows,
           }}
         />
@@ -64,7 +67,7 @@ export default function RoadmapPage() {
         <div className="doc-pager">
           <Link href="/subnets/supply" className="pager-card">
             <span>On-Chain Research</span>
-            <strong>← Supply 130 Research</strong>
+            <strong>← Supply Research</strong>
           </Link>
           <Link href="/reports" className="pager-card r">
             <span>Verifiable Archive</span>

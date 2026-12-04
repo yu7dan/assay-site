@@ -507,7 +507,7 @@
   color: var(--ink-2);
 }
 
-/* Supply 130 Research inside DocsHub */
+/* Supply Research inside DocsHub */
 .kpi-strip {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;
   padding: 22px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);

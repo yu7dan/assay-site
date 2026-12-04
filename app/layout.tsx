@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     template: "%s — as2ay",
   },
   description:
-    "Live Bittensor subnet discovery across all 130 subnets, direct non-custodial Substrate wallet staking, on-chain miner supply telemetry, and seven scripted adversaries to audit incentive mechanisms before emission leaves.",
+    "Live Bittensor subnet discovery across every registered Finney subnet, direct non-custodial Substrate wallet staking, on-chain miner supply telemetry, and seven scripted adversaries to audit incentive mechanisms before emission leaves.",
   openGraph: {
     title: "as2ay — Bittensor Subnet Markets & Incentive Mechanism Auditor",
     description:
-      "Live 130-subnet market terminal, direct non-custodial staking, supply structure research, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
+      "Live Finney market terminal, direct non-custodial staking, whole-network supply research, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
     type: "website",
     siteName: "as2ay",
   },

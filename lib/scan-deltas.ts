@@ -1,5 +1,5 @@
-import scanPrev from "./data/scan-2026-12-02.json";
-import scanCurr from "./data/scan-2026-12-03.json";
+import scanPrev from "./data/scan-2026-12-03.json";
+import scanCurr from "./data/scan-2026-12-04.json";
 
 /**
  * Real 1-day deltas between the last two `assay scan` network snapshots.
@@ -28,8 +28,8 @@ type ScanSubnet = {
 
 type ScanFile = { subnets?: ScanSubnet[] };
 
-export const DELTA_FROM = "2026-12-02";
-export const DELTA_TO = "2026-12-03";
+export const DELTA_FROM = "2026-12-03";
+export const DELTA_TO = "2026-12-04";
 
 const prev = new Map<number, ScanSubnet>();
 for (const s of (scanPrev as ScanFile).subnets ?? []) prev.set(s.netuid, s);

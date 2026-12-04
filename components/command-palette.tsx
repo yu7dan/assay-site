@@ -60,7 +60,7 @@ const SUBNETS = ((health.subnets as MiniSubnet[]) ?? [])
 const NAV_ITEMS = [
   {
     label: "Subnet Markets",
-    sub: "130-subnet discovery, supply health & quick-stake",
+    sub: "Subnet discovery, supply health & quick-stake",
     href: "/subnets",
     icon: Layers,
   },
@@ -89,7 +89,7 @@ const NAV_ITEMS = [
     icon: BookOpen,
   },
   {
-    label: "Supply 130 Research",
+    label: "Supply Research",
     sub: "Full Finney miner breadth, Gini* & SN2/SN28 reversals",
     href: "/subnets/supply",
     icon: Activity,
@@ -186,7 +186,7 @@ export function CommandPaletteProvider({
                 autoFocus
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search 130 subnets (e.g. SN19, Chutes), docs, or tools..."
+                placeholder="Search subnets (e.g. SN19, Chutes), docs, or tools..."
               />
               <button
                 type="button"

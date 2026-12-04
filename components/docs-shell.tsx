@@ -27,7 +27,7 @@ export function DocsShell({
                   className="doc-link-v5"
                   data-active={activeHref === "/subnets/supply"}
                 >
-                  <span>Supply 130 Research</span>
+                  <span>Supply Research</span>
                   <span className="doc-tag">LIVE</span>
                 </Link>
               </li>
@@ -100,7 +100,7 @@ export function DocsShell({
             className="doc-mob-pill"
             data-active={activeHref === "/subnets/supply"}
           >
-            Supply 130
+            Supply Research
           </Link>
           <Link
             href="/roadmap"

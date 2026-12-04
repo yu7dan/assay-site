@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { FACT_VERSION } from "@/lib/facts";
+import { FACT_COMMANDS, FACT_TESTS, FACT_VERSION } from "@/lib/facts";
 import {
   Activity,
   ArrowRight,
@@ -32,12 +32,19 @@ export type HomeSubnet = {
 type HomeProps = {
   asOf: string;
   seriesReads: number;
-  totalTao: number;
+  /**
+   * What the network paid in this cross-section's epoch, or `null` when the
+   * file that carries it does not. A missing total is printed as `—`: the
+   * value is a chain read, and a read that did not happen has no number.
+   */
+  totalTao: number | null;
   openCount: number;
   freeUidTotal: number;
   broadCount: number;
   repoCount: number;
   subnets: HomeSubnet[];
+  /** The newest pass, phrased by `lib/scan-coverage.ts`. */
+  coverage: string;
 };
 
 const GUARDS = [
@@ -58,8 +65,26 @@ export function HomeInteractive({
   broadCount,
   repoCount,
   subnets,
+  coverage,
 }: HomeProps) {
   const byId = (id: number) => subnets.find((s) => s.netuid === id);
+  const taoLabel = totalTao === null ? "—" : `${totalTao.toFixed(2)} τ/ep`;
+  // Counted from the rows on this page, not typed: the "75 of 130" this
+  // sentence used to carry was one snapshot's arithmetic with a network size
+  // that no file had measured.
+  const narrow = subnets.filter((s) => s.paid <= 5).length;
+  const zero = subnets.filter((s) => s.paid === 0).length;
+  const tao = subnets.reduce((sum, s) => sum + s.tao, 0);
+  const narrowShare =
+    tao > 0
+      ? (
+          (subnets
+            .filter((s) => s.paid <= 5)
+            .reduce((sum, s) => sum + s.tao, 0) /
+            tao) *
+          100
+        ).toFixed(1)
+      : "0.0";
 
   // Mouse 3D tilt parallax on Hero right stage
   const heroStageRef = useRef<HTMLDivElement>(null);
@@ -179,8 +204,8 @@ export function HomeInteractive({
             <div className="mm-live-pill tabular">
               <i aria-hidden />
               <span>
-                Finney {asOf} · <b>{subnets.length} Subnets</b> ·{" "}
-                <b>{totalTao.toFixed(2)} τ/ep</b>
+                Finney {asOf} · <b>{subnets.length} subnets read</b> ·{" "}
+                <b>{taoLabel}</b>
               </span>
             </div>
             <h1 className="mm-h1">
@@ -229,7 +254,8 @@ export function HomeInteractive({
 
               <div>
                 <div className="dev-balance tabular">
-                  {totalTao.toFixed(2)} <small>τ/ep</small>
+                  {totalTao === null ? "—" : totalTao.toFixed(2)}{" "}
+                  <small>τ/ep</small>
                 </div>
                 <div className="dev-sub">
                   {broadCount} broad markets · {openCount} open slots{" "}
@@ -319,7 +345,9 @@ export function HomeInteractive({
                   <Link href="/subnets" className="feat-btn">
                     Open Terminal
                   </Link>
-                  <span className="feat-meta">130 / 130 live</span>
+                  <span className="feat-meta">
+                    {subnets.length} subnets · {asOf}
+                  </span>
                 </div>
               </div>
             </article>
@@ -336,8 +364,8 @@ export function HomeInteractive({
                 <h3>Supply X-Ray</h3>
                 <p>
                   Expose Earning Gini*, Top-1 concentration, and multi-day
-                  SN2/SN28 reversals across all 130 subnets before delegating
-                  TAO.
+                  SN2/SN28 reversals across the {subnets.length} subnets of this
+                  read before delegating TAO.
                 </p>
                 <div className="feat-foot">
                   <Link href="/subnets/supply" className="feat-btn">
@@ -468,7 +496,7 @@ export function HomeInteractive({
                 Scroll here and watch the X-Ray beam sweep the live Finney{" "}
                 {asOf} metagraph: SN4 Targon emits 11.33 τ/ep to just 2 miners
                 (70% Top-1), SN120 Affine pays 1 single UID (100% monopoly), and
-                75 of 130 subnets pay ≤ 5 miners.
+                {narrow} of {subnets.length} subnets pay ≤ 5 miners.
               </p>
               <div className="st-progress-track">
                 <div className="st-progress-fill" />
@@ -555,7 +583,7 @@ export function HomeInteractive({
                       </h4>
                       <p>
                         {isXray
-                          ? "Two top-7 subnets pay ≤ 2 miners. 75 of 130 subnets pay 5 or fewer UIDs."
+                          ? `Two top-7 subnets pay ≤ 2 miners. ${narrow} of ${subnets.length} subnets pay 5 or fewer UIDs.`
                           : "No supply breadth filter applied — every top bar looks equally competitive."}
                       </p>
                     </div>
@@ -677,14 +705,14 @@ export function HomeInteractive({
                     {chapter === 0
                       ? "Keep scrolling to trigger the on-chain X-Ray scan beam."
                       : chapter === 1
-                        ? "45 subnets pay 0 miners · 75 pay ≤ 5 miners (41.8% of emission)."
+                        ? `${zero} subnets pay 0 miners · ${narrow} pay ≤ 5 miners (${narrowShare}% of emission).`
                         : "Flip any guard above to test real emission leakage interactively."}
                   </span>
                   <Link
                     href={chapter === 2 ? "/tools/check" : "/subnets/supply"}
                   >
                     <span>
-                      {chapter === 2 ? "Open Audit Lab" : "Inspect Supply 130"}
+                      {chapter === 2 ? "Open Audit Lab" : "Inspect Supply Research"}
                     </span>
                     <ArrowRight size={13} strokeWidth={2.2} aria-hidden />
                   </Link>
@@ -698,16 +726,16 @@ export function HomeInteractive({
       {/* Seamless Dark-Curtain Bridge */}
       <div className="dark-bridge" aria-hidden="true" />
 
-      {/* BEAT 4: Full-Bleed Obsidian Pro Mode + 130-Subnet Constellation */}
+      {/* BEAT 4: Full-Bleed Obsidian Pro Mode + whole-network constellation */}
       <section className="pro-band">
         <div className="pro-in">
           <div>
             <div className="pro-kicker">Pro Mode · Verifiable Protocol Engine</div>
             <h2 className="pro-h2">Go pro in one command.</h2>
             <p className="pro-p">
-              Inspect all 130 Finney subnets at once, verify reward-model
-              fidelity against live mainnet, or gate pull requests in CI with
-              zero third-party runtime dependencies.
+              Inspect {coverage} at once, verify reward-model fidelity against
+              live mainnet, or gate pull requests in CI with zero third-party
+              runtime dependencies.
             </p>
             <div className="pro-metrics tabular">
               <div className="pro-m">
@@ -715,11 +743,13 @@ export function HomeInteractive({
                 <span>median fidelity on 17 mainnet SN</span>
               </div>
               <div className="pro-m">
-                <strong>601 tests</strong>
-                <span>13 CLI commands · Py 3.10–3.13</span>
+                <strong>{FACT_TESTS} tests</strong>
+                <span>{FACT_COMMANDS} CLI commands · Py 3.10–3.13</span>
               </div>
               <div className="pro-m">
-                <strong>{repoCount} / 130</strong>
+                <strong>
+                  {repoCount} / {subnets.length}
+                </strong>
                 <span>verified GitHub repos &amp; logos</span>
               </div>
               <div className="pro-m">
@@ -759,7 +789,7 @@ export function HomeInteractive({
           <div className="constellation-box">
             <div className="con-top">
               <div>
-                <h3>130-Subnet Live Supply Constellation</h3>
+                <h3>Live Supply Constellation</h3>
                 <p>
                   Hover any cell to inspect · click to open its stake &amp;
                   telemetry page
@@ -831,7 +861,7 @@ export function HomeInteractive({
                   fontWeight: 600,
                 }}
               >
-                Full Supply 130 →
+                Full Supply Research →
               </Link>
             </div>
           </div>

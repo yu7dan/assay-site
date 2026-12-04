@@ -84,11 +84,14 @@ function safeUrl(u: string | null | undefined): string | null {
 export function DetailCanvas({
   row,
   rank,
+  rankTotal,
   series,
   peers,
 }: {
   row: SubnetRow;
   rank: number;
+  /** Rows this rank was computed over — never a typed network size. */
+  rankTotal: number;
   series: SeriesPoint[];
   peers: SubnetRow[];
 }) {
@@ -248,7 +251,7 @@ export function DetailCanvas({
             {(row.miner_tao ?? 0).toFixed(2)} τ <small>/ epoch</small>
           </div>
           <div className="uni-delta">
-            <span>Rank #{rank} of 130 subnets</span>
+            <span>Rank #{rank} of {rankTotal} subnets</span>
             <span className="muted">· single Finney snapshot</span>
           </div>
         </>
@@ -631,7 +634,8 @@ export function DetailCanvas({
             aria-expanded={peersOpen}
           >
             <span>
-              Rank #{rank} of 130 — compare adjacent subnets by epoch payout
+              Rank #{rank} of {rankTotal} — compare adjacent subnets by epoch
+              payout
             </span>
             <ChevronDown
               size={15}

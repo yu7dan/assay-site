@@ -634,7 +634,7 @@ export function SubnetBoard({
         </>
       ) : null}
 
-      {/* VIEW 2: FULL 130-SUBNET SCREENER TABLE */}
+      {/* VIEW 2: FULL-NETWORK SCREENER TABLE */}
       {view === "all" ? (
         <div className="sc-card">
           <table className="sc-tbl tabular">

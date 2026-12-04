@@ -26,8 +26,9 @@ let cachedFiles: string[] | null = null;
  * Every dated `assay history --csv` export in `reports/`, merged.
  *
  * Each export is a cumulative dump of the recorder's store, so files overlap;
- * rows are de-duplicated on `netuid + block` and sorted by time. Loading all of
- * them means a new export extends the intraday track without touching code.
+ * rows are de-duplicated on `netuid + observed_at` and sorted by time. Loading
+ * all of them means a new export extends the intraday track without touching
+ * code.
  */
 function seriesFiles(): string[] {
   if (cachedFiles) return cachedFiles;
@@ -61,7 +62,13 @@ function loadSeriesMap(): Map<number, SeriesPoint[]> {
       if (!Number.isFinite(netuid)) continue;
       const iso = cols[1];
       const block = Number(cols[2]) || 0;
-      const key = `${netuid}@${block || iso}`;
+      // A read is identified by the subnet and when it was taken, not by the
+      // block it saw: the recorder sometimes reads a block the chain had
+      // already produced, and keying on `netuid@block` collapsed those two
+      // passes into one — 474 "reads" here against the 634 rows `assay status`
+      // counts in the same file. The dates are what identify a read; the block
+      // is what it saw.
+      const key = `${netuid}@${iso}`;
       if (seen.has(key)) continue;
       seen.add(key);
       const reg = Number(cols[4]) || 0;

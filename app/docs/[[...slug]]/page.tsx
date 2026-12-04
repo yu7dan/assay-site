@@ -62,7 +62,7 @@ export default async function DocsPage({ params }: { params: Promise<Params> }) 
           ) : (
             <Link href="/subnets/supply" className="pager-card r">
               <span>On-Chain Research</span>
-              <strong>Supply 130 Research →</strong>
+              <strong>Supply Research →</strong>
             </Link>
           )}
         </div>

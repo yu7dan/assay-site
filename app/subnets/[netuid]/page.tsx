@@ -62,10 +62,15 @@ export default async function SubnetDetailPage({
             <DetailCanvas
               row={row}
               rank={rankInfo.payoutRank}
+              rankTotal={rankInfo.total}
               series={series}
               peers={peers}
             />
-            <StakeWidget row={row} rank={rankInfo.payoutRank} />
+            <StakeWidget
+              row={row}
+              rank={rankInfo.payoutRank}
+              rankTotal={rankInfo.total}
+            />
           </div>
         </div>
       </main>

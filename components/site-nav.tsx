@@ -36,7 +36,7 @@ const DOCS_MENU = [
   {
     href: "/subnets/supply",
     icon: BarChart3,
-    title: "Supply 130 Research",
+    title: "Supply Research",
     sub: "Interactive Finney miner breadth & Gini* study",
   },
   {
@@ -186,10 +186,10 @@ export function SiteNav({ current = "/" }: { current?: string }) {
               type="button"
               className="as-search-btn"
               onClick={() => setCmdkOpen(true)}
-              aria-label="Search 130 subnets and docs"
+              aria-label="Search subnets and docs"
             >
               <Search size={15} strokeWidth={1.9} aria-hidden />
-              <span>Search 130 subnets…</span>
+              <span>Search subnets…</span>
               <kbd>⌘K</kbd>
             </button>
 
@@ -244,7 +244,7 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           className="as-mob-link"
           onClick={() => setMobOpen(false)}
         >
-          <span>Subnet Markets (130 SN)</span>
+          <span>Subnet Markets</span>
         </Link>
         <Link
           href="/tools/check"
@@ -272,7 +272,7 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           className="as-mob-link"
           onClick={() => setMobOpen(false)}
         >
-          <span>Supply 130 Research</span>
+          <span>Supply Research</span>
         </Link>
         <Link
           href="/roadmap"

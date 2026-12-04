@@ -77,7 +77,7 @@ export function SiteFooter() {
                 <Link href="/tools/check">Developer Audit Studio</Link>
               </li>
               <li>
-                <Link href="/subnets/supply">Supply 130 Research</Link>
+                <Link href="/subnets/supply">Supply Research</Link>
               </li>
               <li>
                 <Link href="/roadmap">Protocol Roadmap</Link>

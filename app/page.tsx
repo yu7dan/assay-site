@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { HomeInteractive, type HomeSubnet } from "@/components/home-interactive";
 import health from "@/lib/data/health-2026-12-02.json";
 import { getSeriesSummary } from "@/lib/subnet-series";
+import { LATEST_COVERAGE } from "@/lib/scan-coverage";
 
 export const dynamic = "force-static";
 
@@ -37,6 +38,18 @@ const SUBNETS: HomeSubnet[] = sorted.map((s, idx) => ({
   rank: idx + 1,
 }));
 
+/**
+ * What the network paid its miners in the cross-section's epoch, or nothing.
+ *
+ * This used to be `Number(health.network_total_tao ?? 200.65)`: a fallback that
+ * only fires when the field is missing, which is exactly when a number is not
+ * known. `200.65 τ/ep` would then print over a file that does not contain it —
+ * the one invented number on a site whose every other figure is counted from a
+ * committed file. A missing total renders `—`.
+ */
+const NETWORK_TAO =
+  typeof health.network_total_tao === "number" ? health.network_total_tao : null;
+
 const OPEN_COUNT = rawSubnets.filter((s) => s.enterable).length;
 const FREE_UID_TOTAL = rawSubnets.reduce(
   (acc, s) => acc + (s.free_slots ?? 0),
@@ -54,12 +67,13 @@ export default function HomePage() {
       <HomeInteractive
         asOf={health.as_of_scan ?? "2026-12-02"}
         seriesReads={getSeriesSummary().totalReads}
-        totalTao={Number(health.network_total_tao ?? 200.65)}
+        totalTao={NETWORK_TAO}
         openCount={OPEN_COUNT}
         freeUidTotal={FREE_UID_TOTAL}
         broadCount={BROAD_COUNT}
         repoCount={REPO_COUNT}
         subnets={SUBNETS}
+        coverage={LATEST_COVERAGE.phrase}
       />
       <SiteFooter />
     </>

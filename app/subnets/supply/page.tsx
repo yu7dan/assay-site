@@ -6,6 +6,14 @@ import { DocsShell } from "@/components/docs-shell";
 import health from "@/lib/data/health-2026-12-02.json";
 import { getSeriesForSubnet, getSeriesSummary } from "@/lib/subnet-series";
 import { DELTA_FROM, DELTA_TO, getSubnetDelta } from "@/lib/scan-deltas";
+import { NETWORK_SCANS } from "@/lib/scan-series";
+import {
+  LATEST_COVERAGE,
+  LATEST_SCAN,
+  LATEST_SCAN_HEAD,
+  coveragePhrase,
+} from "@/lib/scan-coverage";
+import { historyTranscript } from "@/lib/history-sample";
 import type { SubnetRow } from "../types";
 import {
   SupplyResearchInteractive,
@@ -15,17 +23,50 @@ import {
   type SupplyScatterDot,
 } from "./supply-research";
 
-export const metadata: Metadata = {
-  title: "State of Bittensor Miner Supply (130/130) — On-Chain Research",
-  description:
-    "Complete Finney metagraph cross-section across all 130 active Bittensor subnets, three whole-network daily scans and a continuous intraday block-read series with SHA-256 cited CSV exports.",
-};
-
 export const dynamic = "force-static";
 
 const SUBNETS = (health.subnets as SubnetRow[]) ?? [];
 const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
 const AS_OF = (health.as_of_scan as string) ?? "2026-12-02";
+
+/**
+ * The page's own read, and the network's.
+ *
+ * This table is the 2026-12-02 `assay health` cross-section, which recorded no
+ * registry size: `coveragePhrase` therefore says how many subnets it read and
+ * stops. The newest `assay scan` is the only file here that measured both
+ * numbers, so it is the only one allowed to print a ratio.
+ */
+const READ = SUBNETS.length;
+const CROSS = coveragePhrase(READ, null);
+const SCAN_DATES = NETWORK_SCANS.map((s) => s.label).join(" · ");
+const SCAN_READS = NETWORK_SCANS.map((s) => s.read).join("/");
+/** Subnets the newest scan read that this older cross-section never saw. */
+const NEWER = (LATEST_SCAN.file.subnets ?? [])
+  .filter((s) => !SUBNETS.some((row) => row.netuid === s.netuid))
+  .sort((a, b) => a.netuid - b.netuid);
+
+export const metadata: Metadata = {
+  title: `State of Bittensor Miner Supply — ${CROSS} on ${AS_OF}`,
+  description: `Finney metagraph cross-section of ${CROSS}, read on ${AS_OF}, beside ${NETWORK_SCANS.length} daily network scans — the newest, ${LATEST_SCAN.date}, read ${LATEST_COVERAGE.phrase} — and a SHA-256 cited CSV export of every row.`,
+};
+
+/**
+ * The page's "reproduce locally" box, every line taken from a file.
+ *
+ * The scan head is the newest payload's own first four lines and the history
+ * block is the committed export's first and last read (`lib/history-sample.ts`).
+ * Both were typed here before, and by the time anyone read them they described
+ * a pass (127 paid miners, 6 observations) the store had already replaced.
+ */
+const REPRODUCE = [
+  `$ assay scan --full-network -f json --out data/scan-${LATEST_SCAN.date}.json`,
+  `wrote data/scan-${LATEST_SCAN.date}.json`,
+  `$ head -4 data/scan-${LATEST_SCAN.date}.json`,
+  LATEST_SCAN_HEAD,
+  "",
+  historyTranscript(28) ?? "",
+].join("\n");
 
 function buildBuckets(rows: SubnetRow[]): SupplyBucket[] {
   const defs: { label: string; color: string; match: (p: number) => boolean }[] = [
@@ -143,15 +184,22 @@ export default function SupplyResearchPage() {
       <SiteNav />
       <DocsShell activeHref="/subnets/supply" toc={toc}>
         <div className="doc-crumb">On-Chain Research · Finney {AS_OF}</div>
-        <h1 className="doc-h1">
-          State of Bittensor Miner Supply ({SUBNETS.length}/{SUBNETS.length})
-        </h1>
+        <h1 className="doc-h1">State of Bittensor Miner Supply</h1>
         <p className="doc-lede">
-          Complete Finney metagraph cross-section across all {SUBNETS.length}{" "}
-          active subnets plus {totalReads} intraday block reads across{" "}
-          {seriesSummary.trackedSubnets} tracked subnets, layered on{" "}
-          3 whole-network daily scans. Pure structural telemetry — never yield
-          forecasts or synthetic scores.
+          An on-chain cross-section of who gets paid: the {AS_OF} read of{" "}
+          {READ} subnets, {totalReads} intraday block reads across{" "}
+          {seriesSummary.trackedSubnets} tracked subnets, and{" "}
+          {NETWORK_SCANS.length} daily network scans — the newest, on{" "}
+          {LATEST_SCAN.date}, read {LATEST_COVERAGE.phrase}.
+          {NEWER.length > 0 ? (
+            <>
+              {" "}
+              SN{NEWER.map((s) => s.netuid).join(" and SN")} are not in this
+              read and appear only in the newest scan.
+            </>
+          ) : null}{" "}
+          Pure structural telemetry — never yield forecasts or synthetic
+          scores.
         </p>
 
         {/* 4 Frameless KPIs */}
@@ -160,7 +208,7 @@ export default function SupplyResearchPage() {
             <label>Network Miner Payout</label>
             <strong>{TOTAL_TAO.toFixed(2)} τ</strong>
             <span>
-              {SUBNETS.length}/{SUBNETS.length} subnets read
+              {CROSS} · {AS_OF}
             </span>
           </div>
           <div className="kpi">
@@ -186,10 +234,11 @@ export default function SupplyResearchPage() {
 
         <div className="sup-tracks tabular">
           <div className="sup-track">
-            <span className="sup-track-k">Whole-network daily scans</span>
-            <b>3</b>
+            <span className="sup-track-k">Daily network scans</span>
+            <b>{NETWORK_SCANS.length}</b>
             <span className="sup-track-s">
-              2026-12-01 · 12-02 · 12-03 — every subnet, 96/130/131 read
+              {SCAN_DATES} — subnets read per pass: {SCAN_READS} · only the newest
+              read every subnet the chain listed
             </span>
           </div>
           <div className="sup-track">
@@ -205,7 +254,8 @@ export default function SupplyResearchPage() {
             <span className="sup-track-k">Day-over-day movers</span>
             <b>{movers}</b>
             <span className="sup-track-s">
-              subnets whose paid-miner count changed between the last two scans
+              subnets whose paid-miner count changed between {DELTA_FROM} and{" "}
+              {DELTA_TO}
             </span>
           </div>
         </div>
@@ -237,13 +287,7 @@ export default function SupplyResearchPage() {
             <span>assay-bittensor</span>
           </div>
           <pre>
-            <code>{`$ assay scan --top 131
-  130 / 130 subnets read · 0 unread · ${TOTAL_TAO.toFixed(2)} TAO/epoch
-
-$ assay history --netuid 28
-  6 observations · blocks 9,611,792 → 9,628,937
-  paid miners   120 → 127   (widening)
-  top-1 share   22.7% → 7.3%  (peaked 45.4% mid-window)`}</code>
+            <code>{REPRODUCE}</code>
           </pre>
         </div>
 
