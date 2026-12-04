@@ -23,7 +23,7 @@ export function BrandLockup({
             : "brand-word"
         }
       >
-        as2ay
+        assay
       </span>
     </span>
   );
@@ -31,7 +31,7 @@ export function BrandLockup({
   if (!href) return content;
 
   return (
-    <Link href={href} aria-label="as2ay, home" className="brand-lockup-link">
+    <Link href={href} aria-label="assay, home" className="brand-lockup-link">
       {content}
     </Link>
   );

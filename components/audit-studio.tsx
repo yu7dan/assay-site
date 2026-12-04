@@ -263,7 +263,7 @@ export function DeveloperAuditStudio({
           .includes(cliQuery.trim().toLowerCase())),
   );
 
-  const yamlText = `name: as2ay Incentive Mechanism Gate
+  const yamlText = `name: assay Incentive Mechanism Gate
 on:
   pull_request:
     branches: [main]
@@ -755,7 +755,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                   <div className="pr-bot-card">
                     <div className="pr-bot-top">
                       <span>
-                        <strong>as2ay-bot</strong>{" "}
+                        <strong>assay-bot</strong>{" "}
                         <span style={{ color: "var(--ink-3)" }}>
                           commented just now
                         </span>
@@ -767,7 +767,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                     </div>
                     <div className="pr-bot-body">
                       <strong>
-                        as2ay Incentive Mechanism Audit — {PR_SUBJECT.label}
+                        assay Incentive Mechanism Audit — {PR_SUBJECT.label}
                       </strong>
                       <p style={{ margin: "6px 0 0", color: "var(--ink-2)" }}>
                         {outcome(PR_SUBJECT)}

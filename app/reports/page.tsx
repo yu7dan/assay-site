@@ -10,7 +10,7 @@ import { DocsShell } from "@/components/docs-shell";
 import { CopyChip } from "@/components/copy-chip";
 
 export const metadata: Metadata = {
-  title: "Dated Audit Reports & SHA-256 CSV Exports — as2ay",
+  title: "Dated Audit Reports & SHA-256 CSV Exports — assay",
   description:
     "Reproducible Bittensor Finney chain reports and raw CSV observation series with SHA-256 checksums and exact block ranges.",
 };
@@ -149,7 +149,7 @@ export default function ReportsIndex() {
   const citation =
     shape && latest && newestCsv
       ? [
-          `as2ay / assay (${latest.date}). Subnet structure report (${shape.reads} Finney reads across ${shape.subnets} subnets).`,
+          `assay / assay (${latest.date}). Subnet structure report (${shape.reads} Finney reads across ${shape.subnets} subnets).`,
           `  blocks  ${shape.blockFirst}..${shape.blockLast}  (${shape.first} → ${shape.last})`,
           `  report  ${SITE}/reports/${latest.slug}`,
           `  csv     ${SITE}/reports/${newestCsv.slug}`,

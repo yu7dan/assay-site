@@ -31,7 +31,7 @@ export function PageHead({
   return (
     <header className="page-head">
       <nav className="page-crumb" aria-label="Breadcrumb">
-        <Link href="/">as2ay</Link>
+        <Link href="/">assay</Link>
         <ChevronRight size={12} strokeWidth={2} aria-hidden />
         <span aria-current="page">{crumb}</span>
       </nav>
