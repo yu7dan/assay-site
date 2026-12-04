@@ -350,7 +350,7 @@
       "source": "Score-technologies/score-vision (SN44)",
       "adapter": "examples/real/sn44_score_vision.py",
       "adapter_sha256": "d8f7b41d12ff4fd1e1a5a0d96b96be14bd78b8d5a076e6144fba4a59b6141fc6",
-      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. A in this sample a stale replay out-earns every honest miner.",
+      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. In this sample a stale replay out-earns every honest miner.",
       "repro": "assay run examples/real/sn44_score_vision.py",
       "summary": {
         "total": 7,
