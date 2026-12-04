@@ -55,12 +55,12 @@ function outcome(f: Finding): string {
   const tail = skipped.length
     ? ` · ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
     : "";
-  return `${failing.length} of ${f.summary.total} broke: ${listed}${tail}.`;
+  return `${failing.length} of ${f.summary.total} got through: ${listed}${tail}.`;
 }
 
 /** The run the sandbox draws, in the shape the command prints it. */
 function suggestTranscript(f: Finding): string {
-  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios broke your mechanism:\n`;
+  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} adversaries got past the line this project draws:\n`;
   const body = broke(f)
     .map((v) =>
       [
@@ -121,14 +121,14 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
-    exit: "0 held · 1 broke · 2 no rule found · 3 unverifiable",
+    exit: "0 held · 1 got through · 2 no rule found · 3 unverifiable",
     desc: "Run the seven adversaries against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
   },
   {
     cmd: "assay run <adapter> --diff <baseline.json>",
     cat: "audit",
-    exit: "0 held · 1 broke · 3 baseline refused",
+    exit: "0 held · 1 got through · 3 baseline refused",
     desc: "Re-run the mechanism against a saved run and print what moved, scenario by scenario. The committed baseline is a run of `examples/single_sample.py`; the run under it is `examples/per_coldkey.py`. A baseline measured at another seed, sigma or population is refused rather than subtracted — and when the two mechanisms differ, the tool says so instead of calling it a repair.",
     // Generated: the pair in `assay/docs/evidence/` is a fresh `assay run -f
     // json` of each adapter, and the transcript is the command's own tail.
@@ -175,7 +175,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay conformance",
     cat: "verify",
-    exit: "0 all held · 1 broken",
+    exit: "0 all held · 1 something got through",
     desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
     // Generated: `assay conformance`, first eleven lines.
     out: samples.conformance,
@@ -671,7 +671,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                   [
                     "strictExit",
                     "Block Merge on exit 1 & 3",
-                    "Fail check on broken rules or unverified imports",
+                    "Fail the check when a rule changes what it pays or unverified imports",
                   ],
                   [
                     "uploadJson",
