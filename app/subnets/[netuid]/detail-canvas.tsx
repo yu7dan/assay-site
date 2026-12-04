@@ -475,8 +475,12 @@ export function DetailCanvas({
       <section className="uni-ratio-sec tabular">
         <div className="uni-ratio-head">
           <span>Miner Supply Breadth</span>
+          {/* The date is the read's, not the page's: this board is the 12-02
+              export, but a row whose sample was too thin carries an older one.
+              The fallback used to be the literal `2026-12-02`, which would
+              print that date over a row that recorded none. */}
           <span className="mono" style={{ fontSize: 12 }}>
-            Finney {row.sampled ?? "2026-12-02"}
+            Finney {row.sampled ?? "date not recorded"}
           </span>
         </div>
         <div className="uni-ratio-big">{reg} Registered UIDs</div>

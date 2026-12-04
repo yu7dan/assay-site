@@ -303,6 +303,45 @@
 .term-card { position: sticky; top: 96px; border-radius: 22px; background: #0b0e14; color: #e6eaf2; border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: var(--shadow-lg); overflow: hidden; }
 .term-head { padding: 13px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; color: #8c95a6; }
 .term-body { padding: 20px 22px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12.8px; line-height: 1.7; min-height: 340px; white-space: pre-wrap; overflow-x: auto; }
+/* A session has two shapes of line, and `components/term-transcript.tsx` marks
+   them. Prose wraps: a PASS criterion or a caveat is longer than this card and a
+   horizontal scrollbar on a sentence is worse than a second line. A table keeps
+   the columns the command drew — at 390 a wrapped row puts one subnet's burn
+   under another subnet's name — so it is `pre` and scrolls inside its own box,
+   the rule the wide comparison tables on this site already follow. */
+.term-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-table { position: relative; }
+.term-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.term-table pre,
+.term-rule pre { margin: 0; font: inherit; line-height: inherit; white-space: pre; }
+.term-rule { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.term-table-scroll::-webkit-scrollbar { height: 6px; }
+.term-table-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+.term-table-scroll::-webkit-scrollbar-track { background: transparent; }
+/* The box is wider than the card, and the card has to say so or a table that is
+   cut at `4%` reads as a table that ends there. The fade is the card's own fill
+   over the last columns, and it is only on screen while `data-more` is: at the
+   end of the swipe there is nothing to the right, so nothing is dimmed. */
+.term-table[data-more]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(11, 14, 20, 0), #0b0e14 82%);
+}
+/* A fade alone is a hint a reader can miss; the caret says which way the rest
+   of the row is. It sits in the fade and goes with it once the end is reached. */
+.term-table-more {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 15px;
+  line-height: 1;
+  color: #8c95a6;
+  pointer-events: none;
+}
 .term-foot { padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #8c95a6; }
 
 /* GitHub Action CI Builder */

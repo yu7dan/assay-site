@@ -95,7 +95,7 @@ export function SiteFooter() {
                 <Link href="/tools/check">Mechanism Sandbox</Link>
               </li>
               <li>
-                <Link href="/tools/cli">CLI Playground (13)</Link>
+                <Link href="/tools/cli">CLI Playground</Link>
               </li>
               <li>
                 <Link href="/tools/ci">GitHub Action CI</Link>

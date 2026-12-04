@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { FACT_VERSION } from "@/lib/facts";
+import { FACT_COMMANDS, FACT_VERSION } from "@/lib/facts";
 import findingsData from "@/lib/findings.json";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { SubnetAvatar } from "./subnet-avatar";
+import { TermTranscript } from "./term-transcript";
 
 type StudioTab = "check" | "cli" | "ci";
 
@@ -101,6 +102,8 @@ export type StudioSamples = {
   scanHead: string;
   /** `assay history --netuid 19`, derived from the committed CSV export. */
   history: string;
+  /** `assay health --snapshot` — a saved board, rendered with no chain access. */
+  health: string;
   /** `assay conformance` — six golden vectors, run at generation time. */
   conformance: string;
   /** `assay init` — the scaffold's two lines, from a real scaffold in a temp dir. */
@@ -132,18 +135,14 @@ function buildCmds(samples: StudioSamples) {
     out: samples.diff,
   },
   {
-    cmd: "assay health --netuid 82 -f markdown",
+    cmd: "assay health --snapshot <board.json> -f markdown",
     cat: "chain",
-    exit: "0 ok · 4 rpc error",
-    desc: "The stage the registry's own thresholds put a subnet in, with the free slots a new miner can take and what the last epoch paid.",
-    // Transcribed from `site/lib/data/health-2026-12-02.json` through the
-    // markdown branch of `cmd_health` (src/assay/cli.py). What this replaced
-    // said "130/130 subnets read" — a denominator that read never recorded —
-    // over columns the command does not print.
-    out: `$ assay health --netuid 82 -f markdown
-| subnet | stage | free | paid | top-1 | burn (TAO) | age (d) |
-|---|---|---|---|---|---|---|
-| SN82 Noah | nearly full | 1 | 78 | 4% | 0.9900 | 66 |`,
+    exit: "0 ok · 2 refused",
+    desc: "The stage the registry's own thresholds put a subnet in, with the free slots a new miner can take and what the last epoch paid. The board joins two chain reads — a scan for the payout, a registry pass for the slots and burn — and names both, so a row can be traced to the day each half was read. `--snapshot` renders a saved export with no chain access at all.",
+    // Generated: `assay health -f json` writes the board in `assay/docs/evidence/`,
+    // and the transcript above it is `--snapshot` of that same file. What this
+    // replaced was the last hand-typed panel in the studio.
+    out: samples.health,
   },
   {
     cmd: "assay scan --full-network -f json",
@@ -218,6 +217,10 @@ export function DeveloperAuditStudio({
   samples: StudioSamples;
 }) {
   const CMDS = buildCmds(samples);
+  // Two of the cards are `assay run` subcommands, so the tab's count is commands
+  // covered, not cards: 9 of the 13 the CLI has. It was `CMDS.length`, which said
+  // 10 cmds beside a footer that said 13.
+  const CMDS_COVERED = new Set(CMDS.map((c) => c.cmd.split(/\s+/)[1])).size;
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -387,7 +390,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               data-on={tab === "cli"}
               onClick={() => setTab("cli")}
             >
-              CLI Playground <em>{CMDS.length} cmds</em>
+              CLI Playground <em>{CMDS_COVERED} of {FACT_COMMANDS} cmds</em>
             </button>
             <button
               type="button"
@@ -640,7 +643,9 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                   {copiedId === "term" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div className="term-body">{selCmd.out}</div>
+              <div className="term-body">
+                <TermTranscript output={selCmd.out} />
+              </div>
               <div className="term-foot">
                 <span>Exit codes: {selCmd.exit}</span>
                 <span className="mono">assay-bittensor v{FACT_VERSION}</span>
