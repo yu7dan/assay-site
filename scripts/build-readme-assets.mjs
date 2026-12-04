@@ -406,10 +406,17 @@ function networkStats(payload) {
   const few = paid.filter((p) => p <= 4).length;
   const half = t1.filter((t) => t > 0.5).length;
   const ninety = t1.filter((t) => t > 0.9).length;
+  const unread = Object.values(payload.unread ?? {}).reduce((a, b) => a + b, 0);
+  const read = (payload.subnets ?? []).length;
   return {
-    read: (payload.subnets ?? []).length,
-    total: (payload.subnets ?? []).length + Object.values(payload.unread ?? {}).reduce((a, b) => a + b, 0),
-    unread: Object.values(payload.unread ?? {}).reduce((a, b) => a + b, 0),
+    read,
+    // The denominator is the registry the scan read from, when the payload
+    // carries it (0.9.47+). read + unread is what the scan *attempted*, and an
+    // attempt is the network only when it was one: the 12-04 scan asked for 131
+    // subnets on a chain that listed 132 and printed "131 of 131" over a picture
+    // that called itself the whole network.
+    total: payload.registered ?? read + unread,
+    unread,
     n, median, few, half, ninety,
     pctFew: pct(few), pctHalf: pct(half), pctNinety: pct(ninety),
   };

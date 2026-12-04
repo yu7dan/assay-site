@@ -108,7 +108,7 @@ const COMMANDS: CliCommand[] = [
     category: "history",
     summary:
       "Append dated metagraph snapshots to JSONL, compute multi-pass supply direction, detect mid-window trend reversals (SN2, SN28), and export SHA-256 cited CSV/HTML reports.",
-    flags: ["--record --top 30", "--report", "--netuid 28", "--export series.csv"],
+    flags: ["--record --full-network", "--report", "--csv", "--netuid 28"],
     sampleLang: "bash",
     sample: `$ assay history --netuid 28
   6 observations · blocks 9,611,792 → 9,628,937
