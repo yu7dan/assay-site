@@ -2,6 +2,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeInteractive, type HomeSubnet } from "@/components/home-interactive";
 import health from "@/lib/data/health-2026-12-02.json";
+import siteFacts from "@/lib/site-facts.json";
 import { getSeriesSummary } from "@/lib/subnet-series";
 import { LATEST_COVERAGE } from "@/lib/scan-coverage";
 
@@ -65,7 +66,8 @@ export default function HomePage() {
     <>
       <SiteNav current="/" />
       <HomeInteractive
-        asOf={health.as_of_scan ?? "2026-12-02"}
+        asOf={siteFacts.as_of}
+        subnetsRead={siteFacts.subnets_read}
         seriesReads={getSeriesSummary().totalReads}
         totalTao={NETWORK_TAO}
         openCount={OPEN_COUNT}

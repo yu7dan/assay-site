@@ -2,6 +2,27 @@ import type { NextConfig } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+// The home page's numbers come from lib/site-facts.json, which
+// `assay/tools/gen_site_facts.py` writes from the newest health + scan snapshot.
+// That file is only as fresh as the last snapshot, and on 2026-12-04 the front
+// page was still saying "2026-12-02 · 130 subnets" two days later with nothing
+// anywhere complaining. A stale snapshot now stops the build that would have
+// published it: better a failed deploy than a front page quietly three days old.
+function assertSnapshotFresh() {
+  const facts = JSON.parse(
+    readFileSync(join(process.cwd(), "lib/site-facts.json"), "utf8"),
+  ) as { as_of: string; age_days: number };
+  const maxAgeDays = 3;
+  if (typeof facts.age_days === "number" && facts.age_days > maxAgeDays) {
+    throw new Error(
+      `lib/site-facts.json is ${facts.age_days} days old (snapshot ${facts.as_of}); ` +
+        `the front page would publish stale numbers. Run \`assay health\` plus ` +
+        `\`make site-facts\` in the assay repository, then rebuild.`,
+    );
+  }
+}
+assertSnapshotFresh();
+
 /**
  * The version, read once at build time.
  *

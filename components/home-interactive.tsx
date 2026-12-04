@@ -31,6 +31,7 @@ export type HomeSubnet = {
 
 type HomeProps = {
   asOf: string;
+  subnetsRead: number;
   seriesReads: number;
   /**
    * What the network paid in this cross-section's epoch, or `null` when the
@@ -58,6 +59,7 @@ type GuardKey = (typeof GUARDS)[number]["k"];
 
 export function HomeInteractive({
   asOf,
+  subnetsRead,
   seriesReads,
   totalTao,
   openCount,
@@ -204,7 +206,7 @@ export function HomeInteractive({
             <div className="mm-live-pill tabular">
               <i aria-hidden />
               <span>
-                Finney {asOf} · <b>{subnets.length} subnets read</b> ·{" "}
+                Finney {asOf} · <b>{subnetsRead} subnets read</b> ·{" "}
                 <b>{taoLabel}</b>
               </span>
             </div>
@@ -243,7 +245,7 @@ export function HomeInteractive({
               <div className="dev-top">
                 <span className="dev-net-pill">
                   <i aria-hidden />
-                  Finney Mainnet · {subnets.length} SN
+                  Finney Mainnet · {subnetsRead} SN
                 </span>
                 <div className="dev-icons" aria-hidden="true">
                   <Search size={15} strokeWidth={1.9} />
