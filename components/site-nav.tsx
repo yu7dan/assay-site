@@ -109,12 +109,12 @@ export function SiteNav({ current = "/" }: { current?: string }) {
       <header className={`as-nav ${scrolled ? "scrolled" : ""}`}>
         <div className="as-nav-in">
           <div className="as-nav-l">
-            <Link href="/" className="as-brand" aria-label="as2ay home">
+            <Link href="/" className="as-brand" aria-label="assay home">
               <span className="as-brand-box">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/assay-small.png" alt="as2ay" />
+                <img src="/brand/assay-small.png" alt="assay" />
               </span>
-              <span className="as-brand-word">as2ay</span>
+              <span className="as-brand-word">assay</span>
             </Link>
 
             <nav className="as-nav-links" aria-label="Primary navigation">

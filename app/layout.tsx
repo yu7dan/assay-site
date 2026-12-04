@@ -29,21 +29,21 @@ const silkscreen = Silkscreen({
 export const metadata: Metadata = {
   metadataBase: new URL("https://assay-bittensor.vercel.app"),
   title: {
-    default: "as2ay — Bittensor Subnet Markets & Incentive Mechanism Auditor",
-    template: "%s — as2ay",
+    default: "assay — test a Bittensor subnet's scoring rule before the miners do",
+    template: "%s — assay",
   },
   description:
     "Live Bittensor subnet discovery across every registered Finney subnet, direct non-custodial Substrate wallet staking, on-chain miner supply telemetry, and seven scripted adversaries to audit incentive mechanisms before emission leaves.",
   openGraph: {
-    title: "as2ay — Bittensor Subnet Markets & Incentive Mechanism Auditor",
+    title: "assay — test a Bittensor subnet's scoring rule before the miners do",
     description:
       "Live Finney market terminal, direct non-custodial staking, whole-network supply research, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
     type: "website",
-    siteName: "as2ay",
+    siteName: "assay",
   },
   twitter: {
     card: "summary_large_image",
-    title: "as2ay — Bittensor Subnet Markets & Incentive Mechanism Auditor",
+    title: "assay — test a Bittensor subnet's scoring rule before the miners do",
     description:
       "Live Bittensor subnet markets, native wallet staking, and adversarial incentive auditing.",
   },

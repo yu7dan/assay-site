@@ -209,23 +209,28 @@ export function HomeInteractive({
               </span>
             </div>
             <h1 className="mm-h1">
-              Audit any subnet.
-              <span>Stake with proof.</span>
+              Test the scoring rule.
+              <span>Before the miners do.</span>
             </h1>
             <p className="mm-sub">
-              The non-custodial Bittensor subnet terminal that exposes real
-              miner supply breadth, runs seven adversarial audits before
-              emission leaves, and stakes directly from your wallet.
+              assay runs seven scripted adversaries against a Bittensor
+              subnet&apos;s reward rule — lazy miners, copiers, collusion rings,
+              Sybil farms, stale replays, noise — and reports which ones get
+              through, with the measured ratio against the rule&apos;s own limit.
             </p>
             <div className="mm-cta-row">
-              <Link href="/subnets" className="mm-btn-dark">
-                <span>Launch Subnet Markets</span>
+              <Link href="/docs/evidence/findings" className="mm-btn-dark">
+                <span>See the four defects</span>
                 <ArrowRight size={16} strokeWidth={2.1} aria-hidden />
               </Link>
-              <a href="#narrative-stage" className="btn-soft lg">
-                See X-Ray Story
-              </a>
+              <Link href="/docs/quickstart" className="btn-soft lg">
+                Run it on your own rule
+              </Link>
             </div>
+            <p className="mm-hero-foot">
+              Reading the network — miner breadth, dated reports, staking from your
+              own wallet — lives in <Link href="/subnets">the markets view</Link>.
+            </p>
           </div>
 
           <div

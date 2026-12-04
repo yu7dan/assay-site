@@ -59,6 +59,7 @@
 .mm-live-pill b { color: var(--ink-1); }
 
 .mm-h1 {
+  text-wrap: balance;
   margin: 0;
   font-size: clamp(40px, 5.4vw, 72px);
   font-weight: 700;
@@ -74,6 +75,20 @@
   font-size: 17.5px;
   line-height: 1.58;
   color: var(--ink-2);
+}
+
+.mm-hero-foot {
+  margin: 0;
+  max-width: 470px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.mm-hero-foot a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .mm-cta-row {
