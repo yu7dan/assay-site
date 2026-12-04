@@ -8,8 +8,8 @@
       "headline": "The template every subnet starts from fails three of seven",
       "source": "RaoFoundation/bittensor-subnet-template",
       "adapter": "examples/real/subnet_template.py",
-      "adapter_sha256": "4b7287f660ebe6902a03a6b012ebab984d6d9ab6f36a34adcd57a425998c65c0",
-      "why": "The rule the Bittensor documentation points a new subnet owner at: binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. None of that needs a sophisticated attacker.",
+      "adapter_sha256": "7914149affe6036da2dd1126f5c5f4a4b4d6e14362f76cb79fe20e9071e0745a",
+      "why": "The reference scaffold a new subnet starts from — archived upstream on 2026-07-10, which is the point: nobody is fixing it. Its rule is binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. None of that needs a sophisticated attacker.",
       "repro": "assay run examples/real/subnet_template.py",
       "summary": {
         "total": 7,
@@ -45,6 +45,14 @@
           "margin_ratio": 5.0
         }
       ],
+      "contact": {
+        "url": "https://github.com/RaoFoundation/bittensor-subnet-template",
+        "repo": "RaoFoundation/bittensor-subnet-template",
+        "opened": null,
+        "checked": "2026-12-05",
+        "state": "cannot be reported",
+        "detail": "the repository was archived on 2026-07-10 and is read-only, so GitHub refuses new issues there — no owner response is possible, and none is awaited"
+      },
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -146,6 +154,13 @@
           "margin_ratio": 1.3616074999999999
         }
       ],
+      "contact": {
+        "url": "https://github.com/BitMind-AI/bitmind-subnet/issues/471",
+        "repo": "BitMind-AI/bitmind-subnet",
+        "opened": "2026-12-05",
+        "checked": "2026-12-05",
+        "state": "closed without comment after 32 s"
+      },
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -247,6 +262,13 @@
           "margin_ratio": 1.0546875
         }
       ],
+      "contact": {
+        "url": "https://github.com/Desearch-ai/subnet-22/issues/416",
+        "repo": "Desearch-ai/subnet-22",
+        "opened": "2026-12-05",
+        "checked": "2026-12-05",
+        "state": "no response yet"
+      },
       "verdicts": [
         {
           "scenario": "honest_baseline",
@@ -356,6 +378,13 @@
           "margin_ratio": 30.200005
         }
       ],
+      "contact": {
+        "url": "https://github.com/score-technologies/score-vision/issues/16",
+        "repo": "score-technologies/score-vision",
+        "opened": "2026-12-05",
+        "checked": "2026-12-05",
+        "state": "no response yet"
+      },
       "verdicts": [
         {
           "scenario": "honest_baseline",
