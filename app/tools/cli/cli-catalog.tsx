@@ -26,7 +26,7 @@ const COMMANDS: CliCommand[] = [
     featured: true,
     summary:
       "Execute all seven scripted adversaries against a mechanism adapter and return a CI-ready exit code (0 held / 1 broken).",
-    flags: ["-f json | markdown | table", "--seed 0", "--sigma 0.12", "--scenario NAME", "--suggest", "--out report.json"],
+    flags: ["-f json | markdown | table", "--seed 0", "--sigma 0.12", "--scenario NAME", "--suggest", "--diff before.json", "--out report.json"],
     sampleLang: "json",
     sample: `{
   "mechanism": "sn44-score-vision",
