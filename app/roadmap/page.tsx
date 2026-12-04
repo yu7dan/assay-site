@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 import logoMap from "@/lib/data/subnet-logos.json";
 import type { SubnetRow } from "@/app/subnets/types";
 import { getSeriesSummary } from "@/lib/subnet-series";

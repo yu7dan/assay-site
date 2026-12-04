@@ -1,7 +1,7 @@
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeInteractive, type HomeSubnet } from "@/components/home-interactive";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 import siteFacts from "@/lib/site-facts.json";
 import { getSeriesSummary } from "@/lib/subnet-series";
 import { LATEST_COVERAGE } from "@/lib/scan-coverage";

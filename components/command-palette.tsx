@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { SubnetAvatar } from "@/components/subnet-avatar";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 
 type PaletteCtx = {
   open: boolean;

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 import { SubnetBoard } from "./board";
 import type { SubnetRow } from "./types";
 

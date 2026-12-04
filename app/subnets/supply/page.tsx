@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 import { getSeriesForSubnet, getSeriesSummary } from "@/lib/subnet-series";
 import { DELTA_FROM, DELTA_TO, getSubnetDelta } from "@/lib/scan-deltas";
 import { NETWORK_SCANS } from "@/lib/scan-series";
@@ -27,28 +27,31 @@ export const dynamic = "force-static";
 
 const SUBNETS = (health.subnets as SubnetRow[]) ?? [];
 const TOTAL_TAO = (health.network_total_tao as number) ?? 0;
-const AS_OF = (health.as_of_scan as string) ?? "2026-12-02";
+const AS_OF = (health.as_of_scan as string | null) ?? null;
+/** Printed where a date is required; a missing read date is not a past one. */
+const AS_OF_LABEL = AS_OF ?? "a date the snapshot did not record";
 
 /**
  * The page's own read, and the network's.
  *
- * This table is the 2026-12-02 `assay health` cross-section, which recorded no
- * registry size: `coveragePhrase` therefore says how many subnets it read and
- * stops. The newest `assay scan` is the only file here that measured both
- * numbers, so it is the only one allowed to print a ratio.
+ * The table is the cross-section `make site-facts` writes for the newest
+ * snapshot, which recorded no registry size: `coveragePhrase` therefore says how
+ * many subnets it profiled and stops. The scan of the same date is the only file
+ * here that measured both numbers, so it is the only one allowed to print a
+ * ratio.
  */
 const READ = SUBNETS.length;
 const CROSS = coveragePhrase(READ, null);
 const SCAN_DATES = NETWORK_SCANS.map((s) => s.label).join(" · ");
 const SCAN_READS = NETWORK_SCANS.map((s) => s.read).join("/");
-/** Subnets the newest scan read that this older cross-section never saw. */
+/** Subnets the newest scan read that the cross-section did not profile. */
 const NEWER = (LATEST_SCAN.file.subnets ?? [])
   .filter((s) => !SUBNETS.some((row) => row.netuid === s.netuid))
   .sort((a, b) => a.netuid - b.netuid);
 
 export const metadata: Metadata = {
-  title: `State of Bittensor Miner Supply — ${CROSS} on ${AS_OF}`,
-  description: `Finney metagraph cross-section of ${CROSS}, read on ${AS_OF}, beside ${NETWORK_SCANS.length} daily network scans — the newest, ${LATEST_SCAN.date}, read ${LATEST_COVERAGE.phrase} — and a SHA-256 cited CSV export of every row.`,
+  title: `State of Bittensor Miner Supply — ${CROSS} on ${AS_OF_LABEL}`,
+  description: `Finney metagraph cross-section of ${CROSS}, read on ${AS_OF_LABEL}, beside ${NETWORK_SCANS.length} daily network scans — the newest, ${LATEST_SCAN.date}, read ${LATEST_COVERAGE.phrase} — and a SHA-256 cited CSV export of every row.`,
 };
 
 /**
@@ -183,10 +186,10 @@ export default function SupplyResearchPage() {
     <>
       <SiteNav />
       <DocsShell activeHref="/subnets/supply" toc={toc}>
-        <div className="doc-crumb">On-Chain Research · Finney {AS_OF}</div>
+        <div className="doc-crumb">On-Chain Research · Finney {AS_OF_LABEL}</div>
         <h1 className="doc-h1">State of Bittensor Miner Supply</h1>
         <p className="doc-lede">
-          An on-chain cross-section of who gets paid: the {AS_OF} read of{" "}
+          An on-chain cross-section of who gets paid: the {AS_OF_LABEL} read of{" "}
           {READ} subnets, {totalReads} intraday block reads across{" "}
           {seriesSummary.trackedSubnets} tracked subnets, and{" "}
           {NETWORK_SCANS.length} daily network scans — the newest, on{" "}
@@ -208,7 +211,7 @@ export default function SupplyResearchPage() {
             <label>Network Miner Payout</label>
             <strong>{TOTAL_TAO.toFixed(2)} τ</strong>
             <span>
-              {CROSS} · {AS_OF}
+              {CROSS} · {AS_OF_LABEL}
             </span>
           </div>
           <div className="kpi">

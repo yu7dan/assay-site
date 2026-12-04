@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import health from "@/lib/data/health-2026-12-02.json";
+import health from "@/lib/data/health-current.json";
 import { getDailySeries } from "@/lib/scan-series";
 import type { SubnetRow } from "@/app/subnets/types";
 
@@ -152,14 +152,6 @@ export function getSeriesSummary(): {
 
 export function getAllSubnets(): SubnetRow[] {
   return (health.subnets as SubnetRow[]) ?? [];
-}
-
-export function getNetworkMeta() {
-  return {
-    asOf: (health.as_of_scan as string) ?? "2026-12-02",
-    totalTao: (health.network_total_tao as number) ?? 0,
-    totalSubnets: ((health.subnets as SubnetRow[]) ?? []).length,
-  };
 }
 
 export function getSubnetById(netuid: number): SubnetRow | null {

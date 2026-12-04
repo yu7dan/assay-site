@@ -21,9 +21,9 @@ export type SubnetRow = {
   github_repo: string;
   subnet_url: string;
   about: string;
-  /** Merged from assay/data/registry-2026-12-02.json */
+  /** Merged from the registry pass the health snapshot names. */
   discord: string;
-  /** Merged from assay/data/scan-2026-12-02.json */
+  /** Merged from the same day's `assay scan` by `tools/gen_site_facts.py`. */
   earning_gini: number | null;
   validators: number | null;
   earning_fraction: number | null;

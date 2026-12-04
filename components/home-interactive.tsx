@@ -29,6 +29,17 @@ export type HomeSubnet = {
   rank: number;
 };
 
+/** One row of the hero device card, with every figure read off `HomeSubnet`. */
+type Featured = {
+  s: HomeSubnet;
+  cta: string;
+  soft: boolean;
+  cls: "pos" | "warn" | "neg";
+  badge: string;
+  sub: string;
+  ticker: string;
+};
+
 type HomeProps = {
   asOf: string;
   subnetsRead: number;
@@ -157,27 +168,80 @@ export function HomeInteractive({
   );
   const [copiedPro, setCopiedPro] = useState(false);
 
-  const heroRows = [
-    { id: 19, badge: "35 paid", cls: "pos", sub: "SN19 · Top-1 16.7% · Rank #1" },
-    { id: 51, badge: "69 paid", cls: "pos", sub: "SN51 · Top-1 23.6% · Rank #2" },
-    { id: 82, badge: "1 slot left", cls: "warn", sub: "SN82 · 78 paid · Top-1 3.8%" },
-    { id: 4, badge: "Top-1 70%", cls: "neg", sub: "SN4 · 2 paid · Concentrated" },
-  ]
-    .map((h) => ({ ...h, s: byId(h.id) }))
-    .filter((x): x is typeof x & { s: HomeSubnet } => Boolean(x.s));
+  // Four subnets the hero card shows, and the numbers each one prints. The
+  // selection used to carry typed figures (`35 paid`, `Top-1 16.7%`) that were
+  // true on 2026-12-02 and wrong the moment the snapshot moved; the rows now
+  // read the same cross-section as the x-ray and the ticker.
+  const top1Label = (s: HomeSubnet) =>
+    s.top1 === null ? "—" : `${Math.round(s.top1)}%`;
+  const slotLabel = (s: HomeSubnet) =>
+    `${s.free} slot${s.free === 1 ? "" : "s"} left`;
 
-  const tickerRows = [
-    { id: 19, sub: "22.52 τ/ep · 35 paid", cta: "Stake", soft: false },
-    { id: 51, sub: "18.63 τ/ep · 69 paid", cta: "Stake", soft: false },
-    { id: 82, sub: "1 slot left · 78 paid", cta: "Stake", soft: false },
-    { id: 4, sub: "2 paid · Top-1 70%", cta: "Inspect", soft: true },
-  ]
-    .map((t) => ({ ...t, s: byId(t.id) }))
-    .filter((x): x is typeof x & { s: HomeSubnet } => Boolean(x.s));
+  const featured: Featured[] = (
+    [
+      { id: 19, kind: "rank", cta: "Stake", soft: false },
+      { id: 51, kind: "rank", cta: "Stake", soft: false },
+      { id: 82, kind: "slots", cta: "Stake", soft: false },
+      { id: 4, kind: "top1", cta: "Inspect", soft: true },
+    ] as const
+  ).flatMap(({ id, kind, cta, soft }): Featured[] => {
+    const s = byId(id);
+    if (!s) return [];
+    const top1 = top1Label(s);
+    if (kind === "slots")
+      return [
+        {
+          s,
+          cta,
+          soft,
+          cls: "warn",
+          badge: slotLabel(s),
+          sub: `SN${s.netuid} · ${s.paid} paid · Top-1 ${top1}`,
+          ticker: `${slotLabel(s)} · ${s.paid} paid`,
+        },
+      ];
+    if (kind === "top1")
+      return [
+        {
+          s,
+          cta,
+          soft,
+          cls: "neg",
+          badge: `Top-1 ${top1}`,
+          sub: `SN${s.netuid} · ${s.paid} paid · Concentrated`,
+          ticker: `${s.paid} paid · Top-1 ${top1}`,
+        },
+      ];
+    return [
+      {
+        s,
+        cta,
+        soft,
+        cls: "pos",
+        badge: `${s.paid} paid`,
+        sub: `SN${s.netuid} · Top-1 ${top1} · Rank #${s.rank}`,
+        ticker: `${s.tao.toFixed(2)} τ/ep · ${s.paid} paid`,
+      },
+    ];
+  });
 
-  const xraySubs = [19, 51, 4, 64, 8, 120]
-    .map((id) => byId(id))
-    .filter((s): s is HomeSubnet => Boolean(s));
+  const heroRows = featured;
+  const tickerRows = featured.map(({ s, ticker, cta, soft }) => ({
+    s,
+    sub: ticker,
+    cta,
+    soft,
+  }));
+
+  // The x-ray list is the top of the ranked panel, not a typed set of netuids:
+  // the sentence above it counts what the list shows and the rows beside it.
+  const byTao = [...subnets].sort((a, b) => b.tao - a.tao);
+  const xraySubs = byTao.slice(0, 6);
+  const topCount = Math.min(7, byTao.length);
+  const concentratedTop = byTao
+    .slice(0, topCount)
+    .filter((s) => s.paid <= 2).length;
+  const barScale = Math.max(byTao[0]?.tao ?? 1, 1);
 
   const advRows = [
     { id: "honest_baseline", v: 0, l: 0.05, m: 1 },
@@ -590,14 +654,14 @@ export function HomeInteractive({
                       </h4>
                       <p>
                         {isXray
-                          ? `Two top-7 subnets pay ≤ 2 miners. ${narrow} of ${subnets.length} subnets pay 5 or fewer UIDs.`
+                          ? `${concentratedTop} of the top ${topCount} subnets pay ≤ 2 miners. ${narrow} of the ${subnets.length} subnets profiled pay 5 or fewer UIDs.`
                           : "No supply breadth filter applied — every top bar looks equally competitive."}
                       </p>
                     </div>
                     <div className="xr-list">
                       {xraySubs.map((s) => {
                         const conc = s.paid <= 2;
-                        const pct = Math.max(12, Math.round((s.tao / 22.52) * 100));
+                        const pct = Math.max(12, Math.round((s.tao / barScale) * 100));
                         const col = !isXray
                           ? "#64748b"
                           : conc
