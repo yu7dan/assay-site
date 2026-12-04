@@ -164,7 +164,7 @@ export function StakeWidget({
       ).injectedWeb3;
       const prov = injected?.[key];
       if (!prov) throw new Error(`${label} extension not detected.`);
-      const enabled = await prov.enable("as2ay");
+      const enabled = await prov.enable("assay");
       const accs = await enabled.accounts.get();
       if (!accs.length)
         throw new Error(`No accounts authorized in ${label}.`);

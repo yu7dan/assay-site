@@ -2,14 +2,14 @@
   "generated_by": "assay-bittensor 0.9.51",
   "findings": [
     {
-      "slug": "the-template-every-subnet-starts-from-fails-three-of-seven",
+      "slug": "the-archived-template-three-of-seven-assertions-do-not-hold",
       "label": "Official v11 Template",
       "netuid": null,
-      "headline": "The template every subnet starts from fails three of seven",
+      "headline": "The archived template: three of seven assertions do not hold (our limits)",
       "source": "RaoFoundation/bittensor-subnet-template",
       "adapter": "examples/real/subnet_template.py",
       "adapter_sha256": "7914149affe6036da2dd1126f5c5f4a4b4d6e14362f76cb79fe20e9071e0745a",
-      "why": "The reference scaffold a new subnet starts from — archived upstream on 2026-07-10, which is the point: nobody is fixing it. Its rule is binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. None of that needs a sophisticated attacker.",
+      "why": "The repository was archived upstream on 2026-07-10, so no owner response is possible. Whether the Bittensor docs still point new owners at it was not checked here. Its rule is binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. Each of these is reachable with the seven scripted adversaries; none required a custom attack.",
       "repro": "assay run examples/real/subnet_template.py",
       "summary": {
         "total": 7,
@@ -127,14 +127,14 @@
       ]
     },
     {
-      "slug": "sn34-pays-a-sybil-farm-0-545-of-honest-weight-against-a-0-40",
+      "slug": "sn34-s-generator-lane-one-operator-s-four-distinct-payload-h",
       "label": "SN34 · BitMind",
       "netuid": 34,
-      "headline": "SN34 pays a Sybil farm 0.545 of honest weight against a 0.40 limit",
+      "headline": "SN34's generator lane: one operator's four distinct-payload hotkeys reach 0.545 of the strongest honest miner (our limit 0.40)",
       "source": "BitMind-AI/bitmind-subnet (SN34), generator lane",
       "adapter": "examples/real/sn34_generator_pay.py",
       "adapter_sha256": "0e1f4b179b0b20bbf5bda86eba7c38e648a8ab86a750248c6eb3b8a0fe66355c",
-      "why": "The rule multiplies a pass rate by a claimed model price: pass_rate × (min(v,10) + log2(v-9)) × sqrt(claimed price / 0.03). The price term is self-reported, so eight hotkeys from one operator that claim the cheapest model still clear the anti-Sybil threshold on volume alone.",
+      "why": "The rule multiplies a pass rate by a volume curve and by a model-price multiplier: pass_rate × (min(v,10) + log2(v-9)) × sqrt(price / 0.03). The adapter holds that multiplier constant across UIDs, so this row is about pass_rate and volume, not about price — whether the price term is itself gameable is a separate question this page does not answer.",
       "repro": "assay run examples/real/sn34_generator_pay.py",
       "summary": {
         "total": 7,
@@ -235,10 +235,10 @@
       ]
     },
     {
-      "slug": "sn22-holds-five-of-seven-one-refused-one-broke",
+      "slug": "sn22-one-of-seven-assertions-does-not-hold-and-one-is-not-sc",
       "label": "SN22 · DEsearch",
       "netuid": 22,
-      "headline": "SN22 holds five of seven — one refused, one broke",
+      "headline": "SN22: one of seven assertions does not hold, and one is not scored (our limits)",
       "source": "desearch-ai/subnet-22",
       "adapter": "examples/real/sn22_paid_volume.py",
       "adapter_sha256": "375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39",
@@ -343,14 +343,14 @@
       ]
     },
     {
-      "slug": "sn44-s-curve-turns-a-stale-replay-into-6-the-honest-reward",
+      "slug": "sn44-a-stale-replay-reaches-6-the-strongest-honest-miner-mea",
       "label": "SN44 · Score Vision",
       "netuid": 44,
-      "headline": "SN44's curve turns a stale replay into 6× the honest reward",
+      "headline": "SN44: a stale replay reaches 6× the strongest honest miner (measured, our limit 0.20)",
       "source": "Score-technologies/score-vision (SN44)",
       "adapter": "examples/real/sn44_score_vision.py",
       "adapter_sha256": "d8f7b41d12ff4fd1e1a5a0d96b96be14bd78b8d5a076e6144fba4a59b6141fc6",
-      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. A stale replay is not merely tolerated: it out-earns every honest miner in the sample.",
+      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. In this sample a stale replay out-earns every honest miner.",
       "repro": "assay run examples/real/sn44_score_vision.py",
       "summary": {
         "total": 7,

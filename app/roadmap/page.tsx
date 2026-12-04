@@ -11,7 +11,7 @@ import { LATEST_COVERAGE, LATEST_SCAN } from "@/lib/scan-coverage";
 import { RoadmapInteractive } from "./roadmap-interactive";
 
 export const metadata: Metadata = {
-  title: "Commercial Flywheel & Protocol Roadmap — as2ay",
+  title: "Commercial Flywheel & Protocol Roadmap — assay",
   description:
     "Four-stage proof-gated trajectory from open, whole-network Finney telemetry and adversarial auditing to ecosystem monetization and a legally firewalled risk & capital arm.",
 };

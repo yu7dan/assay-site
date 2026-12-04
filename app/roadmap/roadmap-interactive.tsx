@@ -260,7 +260,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
               <strong>Hard Audit–Capital Firewall:</strong> Phase 04 products
               are gated on multi-month Phase 02–03 proof and operate under a
               legally &amp; operationally independent entity — strictly isolated
-              from as2ay&apos;s open audit verdicts.
+              from assay&apos;s open audit verdicts.
             </div>
           </div>
 
@@ -298,7 +298,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
         <div>
           <strong>01 · Non-Custodial</strong>
           <p>
-            as2ay never holds TAO or private keys. Wallet staking signs native
+            assay never holds TAO or private keys. Wallet staking signs native
             Finney extrinsics inside your browser extension.
           </p>
         </div>
