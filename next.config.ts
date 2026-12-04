@@ -11,11 +11,16 @@ import { join } from "node:path";
 function assertSnapshotFresh() {
   const facts = JSON.parse(
     readFileSync(join(process.cwd(), "lib/site-facts.json"), "utf8"),
-  ) as { as_of: string; age_days: number };
+  ) as { as_of: string };
   const maxAgeDays = 3;
-  if (typeof facts.age_days === "number" && facts.age_days > maxAgeDays) {
+  // The age is arithmetic, not a stored field: a stored one changes every midnight
+  // and turns this check into a daily chore.
+  const ageDays = Math.floor(
+    (Date.now() - Date.parse(facts.as_of + "T00:00:00Z")) / 86_400_000,
+  );
+  if (ageDays > maxAgeDays) {
     throw new Error(
-      `lib/site-facts.json is ${facts.age_days} days old (snapshot ${facts.as_of}); ` +
+      `lib/site-facts.json is ${ageDays} days old (snapshot ${facts.as_of}); ` +
         `the front page would publish stale numbers. Run \`assay health\` plus ` +
         `\`make site-facts\` in the assay repository, then rebuild.`,
     );

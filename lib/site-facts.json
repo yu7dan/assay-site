@@ -3,7 +3,6 @@
   "subnets_read": 132,
   "subnets_profiled": 130,
   "tao_per_epoch": 200.65,
-  "age_days": 0,
   "sources": {
     "health": "health-2026-12-04.json",
     "scan": "scan-2026-12-04.json"
