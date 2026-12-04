@@ -146,10 +146,15 @@ export default function ReportsIndex() {
   const version = methodVersion();
   const latest = all.find((r) => r.kind === "structure");
 
+  // `as2ay / assay` is the reading side and the tool, in that order: the dated
+  // reports are published under the reading-side name (`docs/PRODUCT.md` keeps
+  // the split), and `assay` is the binary that wrote them. The 2026-12-04
+  // wordmark sweep replaced both halves with `assay` and left a citation that
+  // said `assay / assay`; this line is deliberate and is not a typo to sweep.
   const citation =
     shape && latest && newestCsv
       ? [
-          `assay / assay (${latest.date}). Subnet structure report (${shape.reads} Finney reads across ${shape.subnets} subnets).`,
+          `as2ay / assay (${latest.date}). Subnet structure report (${shape.reads} Finney reads across ${shape.subnets} subnets).`,
           `  blocks  ${shape.blockFirst}..${shape.blockLast}  (${shape.first} → ${shape.last})`,
           `  report  ${SITE}/reports/${latest.slug}`,
           `  csv     ${SITE}/reports/${newestCsv.slug}`,
