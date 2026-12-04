@@ -62,6 +62,7 @@ function ProgressRing({ ratio, color }: { ratio: number; color: string }) {
 export function SubnetBoard({
   rows,
   totalTao,
+  asOf,
 }: {
   rows: SubnetRow[];
   counts: Record<string, number>;
@@ -528,7 +529,7 @@ export function SubnetBoard({
 
           <span className="mk-block-live tabular">
             <i aria-hidden />
-            {totalTao.toFixed(2)} τ/ep <small>#9,628,935</small>
+            {totalTao.toFixed(2)} τ/ep <small>{asOf ?? "date not recorded"}</small>
           </span>
 
           <button
