@@ -12,9 +12,9 @@ import generated from "./studio-samples.json";
  * copies of the same derivation is the drift this project keeps paying for.
  *
  * Two of them come from the files they are about — the newest scan payload and
- * the committed `assay history --csv` export. The other four (`conformance`,
- * `init`, `report`, `fidelity`) were typed into `audit-studio.tsx` and had
- * drifted from the commands they claimed to show; they are now written by
+ * the committed `assay history --csv` export. The other five (`conformance`,
+ * `init`, `report`, `fidelity`, `diff`) were typed into `audit-studio.tsx` and
+ * had drifted from the commands they claimed to show; they are now written by
  * `tools/gen_studio_samples.py` in the package, which runs each command and
  * stores its stdout. `make status-check` fails when this file stops matching.
  *
@@ -31,5 +31,6 @@ export function studioSamples(): StudioSamples {
     init: generated.samples.init.out,
     report: generated.samples.report.out,
     fidelity: generated.samples.fidelity.out,
+    diff: generated.samples.diff.out,
   };
 }

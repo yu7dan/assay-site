@@ -109,6 +109,8 @@ export type StudioSamples = {
   report: string;
   /** `assay fidelity` against the committed SN64 weight snapshot. */
   fidelity: string;
+  /** `assay run --diff` against the committed baseline run of the same suite. */
+  diff: string;
 };
 
 function buildCmds(samples: StudioSamples) {
@@ -119,6 +121,15 @@ function buildCmds(samples: StudioSamples) {
     exit: "0 held · 1 broke · 2 no rule found · 3 unverifiable",
     desc: "Run the seven adversaries against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
+  },
+  {
+    cmd: "assay run <adapter> --diff <baseline.json>",
+    cat: "audit",
+    exit: "0 held · 1 broke · 3 baseline refused",
+    desc: "Re-run the mechanism against a saved run and print what moved, scenario by scenario. The committed baseline is a run of `examples/single_sample.py`; the run under it is `examples/per_coldkey.py`. A baseline measured at another seed, sigma or population is refused rather than subtracted — and when the two mechanisms differ, the tool says so instead of calling it a repair.",
+    // Generated: the pair in `assay/docs/evidence/` is a fresh `assay run -f
+    // json` of each adapter, and the transcript is the command's own tail.
+    out: samples.diff,
   },
   {
     cmd: "assay health --netuid 82 -f markdown",
