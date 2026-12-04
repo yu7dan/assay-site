@@ -87,17 +87,28 @@ const PR_SUBJECT = FINDINGS.reduce(
 /**
  * What a sample transcript may say, given to the studio rather than typed here.
  *
- * This is a client component and the numbers live in files (the newest scan
- * payload, the newest `assay history --csv` export), so the pages that render it
- * read them on the server and pass the result down. Both samples were typed
- * before: the scan payload claimed a header the newest pass had not written yet,
- * and the history block said 10 observations where the export holds 9.
+ * This is a client component and the transcripts live in files (the newest scan
+ * payload, the newest `assay history --csv` export, and the four commands
+ * `tools/gen_studio_samples.py` re-runs in the package), so the pages that render
+ * it read them on the server and pass the result down. Six were typed before.
+ * The scan payload claimed a header the newest pass had not written yet, the
+ * history block said 10 observations where the export holds 9, `report` showed
+ * four rows where the command prints seven, and `fidelity` showed a three-line
+ * summary the command has never printed.
  */
 export type StudioSamples = {
   /** First four lines of the newest committed `assay scan` payload. */
   scanHead: string;
   /** `assay history --netuid 19`, derived from the committed CSV export. */
   history: string;
+  /** `assay conformance` — six golden vectors, run at generation time. */
+  conformance: string;
+  /** `assay init` — the scaffold's two lines, from a real scaffold in a temp dir. */
+  init: string;
+  /** `assay report` of a recorded run, as the markdown a PR can carry. */
+  report: string;
+  /** `assay fidelity` against the committed SN64 weight snapshot. */
+  fidelity: string;
 };
 
 function buildCmds(samples: StudioSamples) {
@@ -143,35 +154,29 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay fidelity",
     cat: "verify",
-    exit: "0 ok",
-    desc: "Verify simulated weights-to-rewards against live mainnet subnets.",
-    out: `$ assay fidelity
-17 mainnet subnets, 2026-11-28
-16 within TVD <= 0.05 · median TVD 0.001
-PASS (exit 0)`,
+    exit: "0 model holds · 1 diverged",
+    desc: "Reconstruct the chain's own incentive figures from a saved SN64 weight snapshot — the model is stake-weighted weights, and the check runs with no chain access.",
+    // `assay fidelity --snapshot` on the recorded read in `docs/evidence/`, run
+    // at generation time. What stood here was a three-line summary the command
+    // has never printed: it prints a header, an agreement line and a table.
+    out: samples.fidelity,
   },
   {
     cmd: "assay conformance",
     cat: "verify",
     exit: "0 all held · 1 broken",
     desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
-    out: `$ assay conformance
-PASS  body sha256                  341c57448e531310…
-PASS  payload layout               227 bytes, no trailing newline
-PASS  ed25519 golden signature     byte-for-byte match
-PASS  sr25519 roundtrip            sign → verify
-PASS  tamper rejection             substituted body rejected
-PASS  receiver binding             receiver is part of the signed payload
-all 6 checks held (exit 0)`,
+    // Generated: `assay conformance`, first eleven lines.
+    out: samples.conformance,
   },
   {
     cmd: "assay init <file.py>",
     cat: "audit",
-    exit: "0 created",
+    exit: "0 created · 2 exists",
     desc: "Scaffold a minimal zero-dependency subnet mechanism adapter.",
-    out: `$ assay init my_subnet_adapter.py
-wrote my_subnet_adapter.py
-next:  assay run my_subnet_adapter.py`,
+    // Generated: a real scaffold in a temporary directory, so the file it names
+    // is one it wrote rather than one it says it would write.
+    out: samples.init,
   },
   {
     cmd: "assay list",
@@ -183,16 +188,11 @@ next:  assay run my_subnet_adapter.py`,
   {
     cmd: "assay report <json>",
     cat: "verify",
-    exit: "0 ok",
+    exit: "0 all held · 1 something broke",
     desc: "Render a saved JSON audit artifact as the Markdown table a pull request can carry.",
-    out: `$ assay report assay-report.json --format markdown
-# assay report — \`bittensor-subnet-template\`
-
-| | scenario | criterion | measured |
-|---|---|---|---|
-| ✅ | \`honest_baseline\` | all-honest shortfall <= 0.05 | \`0.000\` |
-| ❌ | \`weight_copying\` | copier weight / original weight <= 0.25 | \`1.000\` |
-| … | 4 more rows | | |`,
+    // Generated: a real run of the template adapter, re-rendered by
+    // `assay report` and cut at the last verdict row.
+    out: samples.report,
   },
   ];
 }

@@ -65,9 +65,9 @@ function loadSeriesMap(): Map<number, SeriesPoint[]> {
       // A read is identified by the subnet and when it was taken, not by the
       // block it saw: the recorder sometimes reads a block the chain had
       // already produced, and keying on `netuid@block` collapsed those two
-      // passes into one — 474 "reads" here against the 634 rows `assay status`
-      // counts in the same file. The dates are what identify a read; the block
-      // is what it saw.
+      // passes into one, so this file counted fewer reads than the CSV holds
+      // and disagreed with `assay status` about the same bytes. The dates are
+      // what identify a read; the block is what it saw.
       const key = `${netuid}@${iso}`;
       if (seen.has(key)) continue;
       seen.add(key);
