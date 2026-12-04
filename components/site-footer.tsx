@@ -22,7 +22,7 @@ export function SiteFooter() {
       <div className="as-footer-in">
         <div className="as-footer-grid">
           <div>
-            <Link href="/" className="as-brand" aria-label="as2ay home">
+            <Link href="/" className="as-brand" aria-label="assay home">
               <span
                 className="as-brand-box"
                 style={{ width: 40, height: 40, borderRadius: 11 }}
@@ -30,12 +30,12 @@ export function SiteFooter() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brand/assay-small.png"
-                  alt="as2ay"
+                  alt="assay"
                   style={{ width: 30, height: 30 }}
                 />
               </span>
               <span className="as-brand-word" style={{ fontSize: 22 }}>
-                as2ay
+                assay
               </span>
             </Link>
             <p className="as-footer-desc">
@@ -155,7 +155,7 @@ export function SiteFooter() {
 
         <div className="as-footer-legal">
           <span>
-            © 2026 as2ay · MIT Licence · assay-bittensor v{ASSAY_VERSION}
+            © 2026 assay · MIT Licence · assay-bittensor v{ASSAY_VERSION}
           </span>
           <span>
             Verified chain structure — never yield forecasts, never custody.
