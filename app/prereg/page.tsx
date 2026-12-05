@@ -7,19 +7,16 @@ import data from "@/lib/prereg.json";
 
 export const metadata: Metadata = {
   title: "Pre-registered tests — assay",
-  description:
-    "Two claims about the four reproduced rules, registered with a commit and a hash before their outcome window closed. Published with met, not met or not evaluable — including misses. This is not a forecast and not a product.",
+  description: `${data.scope}. Registered with a commit and a hash before the window; results are published in full, including misses and not_evaluable. This is not a forecast and not a product.`,
   openGraph: {
     title: "Pre-registered tests — assay",
-    description:
-      "Claims fixed before the window closed, with the commit, the hash and the decision rule. Results are published in full, including misses and not_evaluable.",
+    description: `${data.scope}. Claims fixed before the window closed, with the commit, the hash and the decision rule.`, 
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Pre-registered tests — assay",
-    description:
-      "Two claims, registered before the window. Not a forecast; results include misses.",
+    description: `${data.scope}. Not a forecast; results include misses.`,
   },
 };
 
@@ -67,6 +64,9 @@ export default function PreregPage() {
           its outcome window closed. Results are published in full, including
           misses and <code>not_evaluable</code>.
         </p>
+        <p className="doc-note" style={{ fontSize: 13, color: "var(--ink-2)" }}>
+          Scope: {data.scope}.
+        </p>
 
         <div className="res-card" style={{ padding: 18, marginTop: 18 }}>
           <p style={{ margin: 0 }}>
@@ -97,12 +97,18 @@ export default function PreregPage() {
                 <dt>Registered</dt>
                 <dd>{claim.registered_at}</dd>
                 <dt>Registration commit</dt>
-                <dd className="mono">
-                  {claim.attestation.registration_commit.slice(0, 12)}…
+                <dd className="mono" style={{ wordBreak: "break-all" }}>
+                  <a
+                    href={`https://github.com/yu7dan/assay/blob/${claim.attestation.registration_commit}/prereg/claims.json`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {claim.attestation.registration_commit}
+                  </a>
                 </dd>
                 <dt>Registration sha256</dt>
-                <dd className="mono">
-                  {claim.attestation.registration_sha256.slice(0, 16)}…
+                <dd className="mono" style={{ wordBreak: "break-all" }}>
+                  {claim.attestation.registration_sha256}
                 </dd>
                 <dt>Metric</dt>
                 <dd>{claim.metric}</dd>
