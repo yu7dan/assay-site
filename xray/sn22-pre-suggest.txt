@@ -1,0 +1,29 @@
+
+  assay  ·  mechanism: sn22-paid-volume
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                scenario             criterion                                                                                   value
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  HELD          honest_baseline      all-honest shortfall <= 0.05  (share, top, suppliers)                                       0.000
+  HELD          lazy_miner           lazy share <= 0.05                                                                          0.000
+  NOT MODELLED  weight_copying       copier weight / original weight <= 0.25                                                     0.000
+  HELD          collusion_ring       ring share / per-work-unit fair share <= 1.50                                               0.000
+  THROUGH       sybil_farm           per-UID sybil weight / per-UID honest weight                                                0.422
+                                     <= 0.40, for identical *and* distinct payloads
+  HELD          stale_replay         replayer reward decays to <= 0.20 of its first round                                        0.000
+  HELD          noise_flood          noise share <= 0.05                                                                         0.000
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 scenario(s) were not modelled:
+    · weight_copying  the copier (uid 3) and the miner it copied (uid 0) both earned nothing  — INVALID: only 2 UID(s) received weight — an adversary scoring zero here was excluded along with everyone else, not resisted
+
+  1 of 7 scenarios measured past the line this project draws:
+
+    ✗ sybil_farm  — 1 operator, 8 hotkeys, per-uid honest=1.0667  identical-payload x4=0.000  distinct-payload x4=0.422  (want both <= 0.40: dedupe is not identity)
+      what it asks: One operator with N hotkeys does not earn N times a single miner
+      required: per-UID sybil weight / per-UID honest weight <= 0.40, for identical *and* distinct payloads   measured: 0.422
+      the edit: the 4 distinct-payload hotkeys hold 0.4500 per UID against a 0.40 x 1.0667 =
+                0.4267 ceiling: that half has to fall from 1.800 to 1.707 (95% of today)
+
+  exit 1 — the tool ran; at least one measured past the line this project draws.
+  next:  assay run <mechanism.py> --suggest   # the smallest edit each THROUGH row implies
+
