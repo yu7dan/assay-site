@@ -7,6 +7,7 @@ import {
   BarChart3,
   BookOpen,
   ChevronDown,
+  History,
   Layers,
   Menu,
   Moon,
@@ -26,6 +27,12 @@ const DOCS_MENU = [
     icon: Radar,
     title: "Findings in Real Code",
     sub: "Four rules where an adversary got THROUGH in shipped subnet scoring rules",
+  },
+  {
+    href: "/changes",
+    icon: History,
+    title: "Changes in the four rules",
+    sub: "What changed in the published source of the four reproduced rules",
   },
   {
     href: "/docs",
@@ -256,6 +263,13 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           onClick={() => setMobOpen(false)}
         >
           <span>Findings in Real Code</span>
+        </Link>
+        <Link
+          href="/changes"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Changes in the four rules</span>
         </Link>
         <Link
           href="/docs"
