@@ -84,7 +84,7 @@ const NAV_ITEMS = [
   },
   {
     label: "Developer Guides",
-    sub: "Quickstart, 7 adversaries, adapters & exit 0–4",
+    sub: "Quickstart, six adversaries + an honest baseline, adapters & exit 0–4",
     href: "/docs",
     icon: BookOpen,
   },

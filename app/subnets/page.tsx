@@ -7,9 +7,9 @@ import { SubnetBoard } from "./board";
 import type { SubnetRow } from "./types";
 
 export const metadata: Metadata = {
-  title: "Subnet Market — Live Bittensor discovery & staking",
+  title: "Subnet Market — Live Bittensor discovery",
   description:
-    "Modular Bittensor subnet market across the Finney network: new launches, open slots, active payout leaders, on-chain code & Discord transparency, and direct non-custodial wallet staking.",
+    "Modular Bittensor subnet market across the Finney network: new launches, open slots, active payout leaders, on-chain code & Discord transparency, and whole-network supply telemetry.",
 };
 
 export const dynamic = "force-static";

@@ -13,13 +13,10 @@ import {
   Search,
   ShieldAlert,
   Sparkles,
-  X,
-  Zap,
 } from "lucide-react";
 import { SubnetAvatar } from "@/components/subnet-avatar";
 import { getSubnetLogo } from "@/lib/subnet-logos";
 import { DELTA_FROM, DELTA_TO, getSubnetDelta } from "@/lib/scan-deltas";
-import { StakeWidget } from "./[netuid]/stake-widget";
 import { type SubnetRow } from "./types";
 
 function fmtAge(days: number | null): string {
@@ -75,7 +72,6 @@ export function SubnetBoard({
   const [query, setQuery] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [hideNoRepo, setHideNoRepo] = useState(false);
-  const [quickAmt, setQuickAmt] = useState("5");
   const [activeSort, setActiveSort] = useState<"tao" | "paid" | "top1">("tao");
 
   // Per-column filter drawers
@@ -85,9 +81,6 @@ export function SubnetBoard({
   const [openMinPaid, setOpenMinPaid] = useState(false);
   const [actFilterOpen, setActFilterOpen] = useState(false);
   const [actMaxTop1, setActMaxTop1] = useState(false);
-
-  // Instant Slide-Over Quick-Stake Drawer
-  const [drawerRow, setDrawerRow] = useState<SubnetRow | null>(null);
 
   const openCount = useMemo(
     () => rows.filter((r) => r.enterable).length,
@@ -101,15 +94,6 @@ export function SubnetBoard({
     () => rows.filter((r) => (r.paid_miners ?? 0) <= 1).length,
     [rows],
   );
-
-  const rankMap = useMemo(() => {
-    const sorted = [...rows].sort(
-      (a, b) => (b.miner_tao ?? 0) - (a.miner_tao ?? 0),
-    );
-    const map = new Map<number, number>();
-    sorted.forEach((r, i) => map.set(r.netuid, i + 1));
-    return map;
-  }, [rows]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -285,18 +269,6 @@ export function SubnetBoard({
                 {s.alpha_price ? `α ${s.alpha_price.toFixed(4)}` : "—"}
               </div>
             </div>
-            <button
-              type="button"
-              className="q-stake"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDrawerRow(s);
-              }}
-              title={`Instant Quick Stake ${quickAmt}τ`}
-            >
-              <Zap size={11} strokeWidth={2.2} />
-              <span>{quickAmt}τ</span>
-            </button>
           </div>
         </div>
 
@@ -551,33 +523,6 @@ export function SubnetBoard({
         </div>
 
         <div className="mk-tb-r">
-          <div className="quick-buy">
-            <span className="qb-lbl">
-              <Zap size={13} strokeWidth={2.2} />
-              Quick
-            </span>
-            <input
-              className="qb-in tabular"
-              type="number"
-              min="0.1"
-              step="1"
-              value={quickAmt}
-              onChange={(e) => setQuickAmt(e.target.value)}
-              aria-label="Quick stake amount in TAO"
-            />
-            {["1", "5", "10"].map((v) => (
-              <button
-                key={v}
-                type="button"
-                className="qb-chip"
-                data-on={quickAmt === v}
-                onClick={() => setQuickAmt(v)}
-              >
-                {v}τ
-              </button>
-            ))}
-          </div>
-
           <label className="mk-search">
             <Search size={14} strokeWidth={2} />
             <input
@@ -649,7 +594,6 @@ export function SubnetBoard({
                 <th>Top-1 Share</th>
                 <th>Earning Gini*</th>
                 <th>Slots</th>
-                <th>Quick Stake</th>
               </tr>
             </thead>
             <tbody>
@@ -732,19 +676,6 @@ export function SubnetBoard({
                       <td className="mono">
                         {s.registered ?? 0}/{s.max_slots ?? 0}
                       </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="q-stake"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDrawerRow(s);
-                          }}
-                        >
-                          <Zap size={11} strokeWidth={2.2} />
-                          <span>{quickAmt}τ</span>
-                        </button>
-                      </td>
                     </tr>
                   );
                 })}
@@ -786,60 +717,6 @@ export function SubnetBoard({
             </div>
           </section>
         </div>
-      ) : null}
-
-      {/* INSTANT SLIDE-OVER QUICK-STAKE DRAWER (Real Substrate Wallet Signing!) */}
-      {drawerRow ? (
-        <>
-          <div
-            className="drawer-backdrop"
-            onClick={() => setDrawerRow(null)}
-            aria-hidden="true"
-          />
-          <div className="stake-drawer" role="dialog" aria-label={`Quick stake SN${drawerRow.netuid}`}>
-            <div className="dr-head">
-              <div className="dr-id">
-                <div className="dr-logo">
-                  <SubnetAvatar
-                    netuid={drawerRow.netuid}
-                    name={drawerRow.name}
-                  />
-                </div>
-                <div>
-                  <h3>{drawerRow.name}</h3>
-                  <span>
-                    SN{drawerRow.netuid} · {drawerRow.paid_miners ?? 0} paid ·{" "}
-                    {drawerRow.validators ?? 0} validators
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="dr-close"
-                onClick={() => setDrawerRow(null)}
-                aria-label="Close quick stake drawer"
-              >
-                <X size={16} strokeWidth={2} />
-              </button>
-            </div>
-
-            <StakeWidget
-              key={`${drawerRow.netuid}-${quickAmt}`}
-              row={drawerRow}
-              rank={rankMap.get(drawerRow.netuid)}
-              initialAmount={quickAmt}
-              inDrawer
-            />
-
-            <Link
-              href={`/subnets/${drawerRow.netuid}`}
-              className="dr-full-link"
-              onClick={() => setDrawerRow(null)}
-            >
-              Open Full Telemetry &amp; Chart Page →
-            </Link>
-          </div>
-        </>
       ) : null}
     </div>
   );

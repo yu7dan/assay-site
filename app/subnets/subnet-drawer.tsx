@@ -388,13 +388,6 @@ export function SubnetDrawer({
                   />
 
                   <EntryCommandCard
-                    title="Stake · Add Subnet Alpha"
-                    badge={`α = ${fmt.alpha(row.alpha_price)} τ`}
-                    cmd={`btcli stake add --netuid ${row.netuid} --amount 1.0`}
-                    hint="Converts TAO into this subnet's dynamic alpha token directly via your local Bittensor wallet."
-                  />
-
-                  <EntryCommandCard
                     title="Audit · Live Chain Snapshot"
                     badge="read-only"
                     cmd={`assay live --netuid ${row.netuid}`}

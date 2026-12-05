@@ -195,8 +195,9 @@ export default function ReportsIndex() {
           }}
         >
           Reads run every <b>12 hours</b>. A read that did not land is a missing
-          row: the page shows the gap and the last successful read time, and no
-          point is interpolated across it. Last successful read:{" "}
+          row: the last successful read is shown, and the raw CSV carries the
+          missing row; no point is interpolated across the gap. Last successful
+          read:{" "}
           <span className="tabular">{shape?.last ?? "not yet measured"}</span>.
           Schema: <code>{SCHEMA_VERSION}</code>.
         </p>

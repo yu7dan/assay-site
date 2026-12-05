@@ -515,7 +515,7 @@ export function HomeInteractive({
               <p>
                 Standard Bittensor dashboards rank subnets purely by raw TAO
                 emitted per epoch. On the surface, SN19, SN51, SN4, and SN120
-                all look like thriving top-tier markets competing for stake.
+                all look like thriving top-tier markets competing for emission.
               </p>
               <div className="st-progress-track">
                 <div className="st-progress-fill" />
@@ -680,8 +680,8 @@ export function HomeInteractive({
                     <div className="stage-top-copy">
                       <h4>
                         {brokeCount > 0
-                          ? `${brokeCount} of 7 adversaries broke this policy`
-                          : "0 of 7 adversaries broke — policy hardened"}
+                          ? `${brokeCount} of 7 scenarios got through`
+                          : "No scenario got through — policy hardened"}
                       </h4>
                       <p>
                         Toggle any guard manually — verified against 17 mainnet
@@ -834,8 +834,7 @@ export function HomeInteractive({
               <div>
                 <h3>Live Supply Constellation</h3>
                 <p>
-                  Hover any cell to inspect · click to open its stake &amp;
-                  telemetry page
+                  Hover any cell to inspect · click to open its telemetry page
                 </p>
               </div>
               {hudSub ? (

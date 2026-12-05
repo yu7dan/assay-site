@@ -11,7 +11,6 @@ import {
   getSubnetRank,
 } from "@/lib/subnet-series";
 import { DetailCanvas } from "./detail-canvas";
-import { StakeWidget } from "./stake-widget";
 
 export const dynamic = "force-static";
 
@@ -28,8 +27,8 @@ export async function generateMetadata({
   const row = getSubnetById(Number(netuid));
   if (!row) return { title: "Subnet not found" };
   return {
-    title: `SN${row.netuid} ${row.name} — Telemetry & Direct Staking`,
-    description: `Live Finney supply structure, paid-miner curve, Earning Gini*, Top-1 concentration, and direct non-custodial Substrate staking for Bittensor SN${row.netuid} (${row.name}).`,
+    title: `SN${row.netuid} ${row.name} — Telemetry`,
+    description: `Live Finney supply structure, paid-miner curve, Earning Gini*, and Top-1 concentration for Bittensor SN${row.netuid} (${row.name}).`,
   };
 }
 
@@ -65,11 +64,6 @@ export default async function SubnetDetailPage({
               rankTotal={rankInfo.total}
               series={series}
               peers={peers}
-            />
-            <StakeWidget
-              row={row}
-              rank={rankInfo.payoutRank}
-              rankTotal={rankInfo.total}
             />
           </div>
         </div>

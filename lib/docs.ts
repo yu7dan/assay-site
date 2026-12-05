@@ -68,7 +68,7 @@ function verdictCell(status: string): string {
 function outcomeSentence(finding: Finding): string {
   const { summary } = finding;
   const parts = [
-    `${summary.failed} of ${summary.total} adversaries got through the line this project chose`,
+    `${summary.failed} of ${summary.total} scenarios got through the line this project chose`,
   ];
   if (summary.invalid) {
     parts.push(`${summary.invalid} scenario${summary.invalid === 1 ? " was" : "s were"} not modelled`);
@@ -158,7 +158,7 @@ const FINDINGS_PAGE: Page = {
   slug: "evidence/findings",
   title: "Findings in shipped subnet code",
   nav: "Findings in real code",
-  lede: `${findingsData.findings.length} defects this harness measured in scoring rules reproduced from published subnet code. Every value below came out of assay run -f json on the commit you are reading.`,
+  lede: `${findingsData.findings.length} rules where an adversary got THROUGH, all reproduced from published subnet code. Every value below came out of assay run -f json on the commit you are reading.`,
   sections: [
     {
       id: "how-to-read",
@@ -299,7 +299,7 @@ export const groups: Group[] = [
                   ],
                   [
                     "Found",
-                    `${findingsData.findings.length} defects in shipped subnet code — the template every subnet starts from, SN34, SN22, SN44 — each reproducible in two commands`,
+                    `${findingsData.findings.length} rules where an adversary got THROUGH in shipped subnet code — the archived v11 template, SN34, SN22, SN44 — each reproducible in two commands`,
                   ],
                   ["Not proven", "that any subnet has been made safer by it"],
                 ],

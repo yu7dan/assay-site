@@ -215,7 +215,7 @@ export function SupplyResearchInteractive({
       <div className="res-card">
         <div className="res-head">
           <div>
-            <h3>Hover any subnet dot to inspect · click to stake</h3>
+            <h3>Hover any subnet dot to inspect · click to open its detail</h3>
             <p>
               Competitive broad markets sit top-left; concentrated emission sits
               right.
