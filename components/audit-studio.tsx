@@ -122,7 +122,7 @@ function buildCmds(samples: StudioSamples) {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
     exit: "0 held · 1 got through · 2 no rule found · 3 unverifiable",
-    desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
+    desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the edit each criterion implies. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
   },
   {
@@ -199,7 +199,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay report <json>",
     cat: "verify",
-    exit: "0 all held · 1 something broke",
+    exit: "1 at least one measured past the line, or one not modelled",
     desc: "Render a saved JSON audit artifact as the Markdown table a pull request can carry.",
     // Generated: a real run of the template adapter, re-rendered by
     // `assay report` and cut at the last verdict row.
@@ -280,7 +280,7 @@ jobs:
       - name: Run 7-Adversary Suite
         run: |
           assay check . --format ${ciState.prComment ? "markdown" : "table"}${ciState.uploadJson ? " --out assay-report.json" : ""}
-${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverified live deps)" : "        continue-on-error: false"}${
+${ciState.strictExit ? "        # Blocks PR on exit 1 (THROUGH or NOT MODELLED) or exit 3 (unverified live deps)" : "        continue-on-error: false"}${
     ciState.prComment
       ? `\n      - name: Post PR Verdict Comment\n        uses: marocchino/sticky-pull-request-comment@v2\n        with:\n          path: assay-report.md`
       : ""
@@ -539,7 +539,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                       style={{ display: "grid", gap: 7 }}
                     >
                       <strong style={{ fontSize: 12.5 }}>
-                        The smallest edit each failure implies
+                        The edit each criterion implies
                       </strong>
                       {failing.map((v) => (
                         <span key={v.scenario}>
