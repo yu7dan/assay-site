@@ -306,10 +306,10 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (THROUGH or NOT MODELLED) 
               <Terminal size={14} strokeWidth={2.1} aria-hidden />
               <span>Developer Audit Studio</span>
             </div>
-            <h1>Break your reward rule before miners do.</h1>
+            <h1>Test your reward rule before miners do.</h1>
             <p>
               Four scoring rules reproduced from published Bittensor subnet code,
-              what each one measured against a line this project drew, and the smallest
+              what each one measured against a line this project drew, and the
               edit the run says would clear it. Every number below is a recorded
               run — not a screenshot of one.
             </p>
