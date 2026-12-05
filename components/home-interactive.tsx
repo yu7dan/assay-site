@@ -282,13 +282,13 @@ export function HomeInteractive({
                 <span>See the four measurements</span>
                 <ArrowRight size={16} strokeWidth={2.1} aria-hidden />
               </Link>
-              <Link href="/docs/quickstart" className="btn-soft lg">
+              <Link href="/owner" className="btn-soft lg">
                 Run it on your own rule
               </Link>
             </div>
             <p className="mm-hero-foot">
               Reading the network — miner breadth and dated reports — lives in{" "}
-              <Link href="/reports">the record</Link>.
+              <Link href="/subnets">the subnets view</Link>.
             </p>
           </div>
 
