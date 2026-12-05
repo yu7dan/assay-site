@@ -34,14 +34,6 @@ export default function ScoringRuleTestPage() {
       <SiteNav />
       <main id="main" style={{ maxWidth: 1180, margin: "0 auto", padding: "36px 24px 80px" }}>
         <div className="doc-crumb">Scoring-rule test · SN22 paid-volume (Desearch)</div>
-        <h1 className="doc-h1" style={{ marginBottom: 8, fontSize: "clamp(34px, 5vw, 54px)" }}>
-          0.422 vs 0.40 → THROUGH
-        </h1>
-        <p className="doc-lede" style={{ maxWidth: 820 }}>
-          One operator with 8 hotkeys reaches 0.422× an honest miner. The rule pays
-          per UID, not per coldkey.
-        </p>
-
         <ScoringRuleTest
           afterSlider={
             <div style={{ margin: "14px 0 6px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
@@ -49,7 +41,7 @@ export default function ScoringRuleTestPage() {
                 Scripted populations · not a production finding · no subnet changed.
               </span>
               <Link
-                href="/docs/quickstart"
+                href="/owner"
                 style={{
                   display: "inline-block",
                   background: "var(--ink, #111)",
@@ -78,7 +70,7 @@ export default function ScoringRuleTestPage() {
           </span>
           <span style={{ wordBreak: "break-all" }}>adapter sha256 375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39</span>
           <span>captured 2026-12-05</span>
-          <span style={{ color: "var(--pos-text)" }}>chain status ok</span>
+          <span style={{ color: "var(--pos-text)" }}>source status ok</span>
         </div>
 
         <h2 className="doc-h2" style={{ marginTop: 0 }}>The pinned source</h2>

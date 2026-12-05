@@ -33,6 +33,17 @@ export function ScoringRuleTest({ afterSlider }: { afterSlider?: ReactNode }) {
 
   return (
     <div>
+      <h1 className="doc-h1" style={{ marginBottom: 8, fontSize: "clamp(34px, 5vw, 54px)" }}>
+        0.422 vs {line.toFixed(2)} → {sybil}{" "}
+        <small style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-3)", letterSpacing: 0, verticalAlign: "middle" }}>
+          default 0.40
+        </small>
+      </h1>
+      <p className="doc-lede" style={{ maxWidth: 820, marginBottom: 18 }}>
+        One operator with 8 hotkeys reaches 0.422× an honest miner. The rule pays
+        per UID, not per coldkey.
+      </p>
+
       <div className="res-card" style={{ padding: 18 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
           <strong style={{ fontSize: 14 }}>sybil_farm</strong>
