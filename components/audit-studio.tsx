@@ -121,14 +121,14 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
-    exit: "0 held · 1 got through · 2 no rule found · 3 unverifiable",
+    exit: "0 held · 1 at least one measured past the line, or one not modelled · 2 no rule found · 3 unverifiable",
     desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the edit each criterion implies. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
   },
   {
     cmd: "assay run <adapter> --diff <baseline.json>",
     cat: "audit",
-    exit: "0 held · 1 got through · 3 baseline refused",
+    exit: "0 held · 1 at least one measured past the line, or one not modelled · 3 baseline refused",
     desc: "Re-run the mechanism against a saved run and print what moved, scenario by scenario. The committed baseline is a run of `examples/single_sample.py`; the run under it is `examples/per_coldkey.py`. A baseline measured at another seed, sigma or population is refused rather than subtracted — and when the two mechanisms differ, the tool says so instead of calling it a repair.",
     // Generated: the pair in `assay/docs/evidence/` is a fresh `assay run -f
     // json` of each adapter, and the transcript is the command's own tail.
@@ -175,7 +175,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay conformance",
     cat: "verify",
-    exit: "0 all held · 1 at least one measured past the line",
+    exit: "0 model holds · 1 diverged",
     desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
     // Generated: `assay conformance`, first eleven lines.
     out: samples.conformance,
