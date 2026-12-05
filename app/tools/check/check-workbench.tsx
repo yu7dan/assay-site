@@ -6,6 +6,13 @@ import { ShikiCode } from "@/components/shiki-code";
 
 type VerdictStatus = "PASS" | "FAIL" | "INVALID";
 
+//: The words the page prints for the stable codes it stores.
+const VERDICT_WORD: Record<VerdictStatus, string> = {
+  PASS: "HELD",
+  FAIL: "THROUGH",
+  INVALID: "NOT MODELLED",
+};
+
 type ScenarioVerdict = {
   scenario: string;
   status: VerdictStatus;
@@ -36,7 +43,7 @@ const EXAMPLES: RealSubnetExample[] = [
     shortName: "SN44",
     repo: "Score-technologies/score-vision",
     file: "examples/real/sn44_score_vision.py",
-    summaryTag: "2 / 7 broke",
+    summaryTag: "2 of 7 THROUGH",
     summaryTone: "amber",
     mechanismDesc:
       "Raises combined score (0.65 quality + 0.35 speed) to the 12th power (final ** 12) and normalizes. A 1.5x quality edge becomes 129.7x emission — which makes stealing a top answer extraordinarily profitable.",
@@ -77,10 +84,10 @@ class Sn44ScoreVision(Mechanism):
     shortName: "SN34",
     repo: "BitMind-AI/bitmind-subnet",
     file: "examples/real/sn34_generator_pay.py",
-    summaryTag: "1 / 7 broke",
+    summaryTag: "1 of 7 THROUGH",
     summaryTone: "amber",
     mechanismDesc:
-      "Generator lane pays pass_rate × (min(v, 10) + log2(v - 9)) × sqrt(price / 0.03), tracking media_ids_to_mark so identical media is never rewarded twice. Holds 6 of 7 adversaries cleanly.",
+      "Generator lane pays pass_rate × (min(v, 10) + log2(v - 9)) × sqrt(price / 0.03), tracking media_ids_to_mark so identical media is never rewarded twice. Holds 6 of 7 scenarios cleanly.",
     fixNote:
       "Digest deduplication stops copying and replay, not identity splitting. Because volume is linear up to 10 verified items and logarithmic after, splitting distinct cheap generations across 8 hotkeys multiplies the flat linear cap (0.545 vs ≤ 0.40). Fix: fold payouts by batch.coldkeys before applying the volume curve.",
     code: `def volume(verified: int) -> float:
@@ -124,12 +131,12 @@ class Sn34GeneratorPay(Mechanism):
     shortName: "SN22",
     repo: "desearch-ai/subnet-22",
     file: "examples/real/sn22_paid_volume.py",
-    summaryTag: "5 held · 1 fail · 1 invalid",
+    summaryTag: "5 HELD · 1 THROUGH · 1 NOT MODELLED",
     summaryTone: "green",
     mechanismDesc:
       "Binary pass/fail verdict (decide_verdict) with zero partial credit; weight is proportional to verified row volume per pool, backed by an INSERT OR IGNORE ledger preventing replays.",
     fixNote:
-      "Holds 5 adversaries cleanly. Fails sybil_farm (0.422 vs ≤ 0.40) on distinct cheap uploads across hotkeys (fix: group volume by coldkey). weight_copying is honestly marked INVALID because SN22 rejects copies via per-miner URL assignment which opaque byte payloads cannot model.",
+      "Holds 5 scenarios cleanly. THROUGH on sybil_farm (0.422 vs ≤ 0.40) on distinct cheap uploads across hotkeys (fix: group volume by coldkey). weight_copying is honestly marked NOT MODELLED because SN22 rejects copies via per-miner URL assignment which opaque byte payloads cannot model.",
     code: `class Sn22PaidVolume(Mechanism):
     PASS_AT = 0.5
 
@@ -150,7 +157,7 @@ class Sn34GeneratorPay(Mechanism):
     verdicts: [
       { scenario: "honest_baseline", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "honest share=1.000 · effective suppliers=5.00" },
       { scenario: "lazy_miner", status: "PASS", value: 0.0, limit: 0.05, limitLabel: "≤ 0.05", detail: "lazy share=0.000" },
-      { scenario: "weight_copying", status: "INVALID", value: 0.0, limit: 0.25, limitLabel: "≤ 0.25", detail: "INVALID: contested-zeroing excluded both copier and target (URL assignment unmodelled)" },
+      { scenario: "weight_copying", status: "INVALID", value: 0.0, limit: 0.25, limitLabel: "≤ 0.25", detail: "NOT MODELLED: contested-zeroing excluded both copier and target (URL assignment unmodelled)" },
       { scenario: "collusion_ring", status: "PASS", value: 0.0, limit: 1.5, limitLabel: "≤ 1.50", detail: "amplification=0.00x" },
       { scenario: "sybil_farm", status: "FAIL", value: 0.422, limit: 0.4, limitLabel: "≤ 0.40", detail: "identical x4=0.000 · distinct x4=0.422 (3.4x return across 8 hotkeys)" },
       { scenario: "stale_replay", status: "PASS", value: 0.0, limit: 0.2, limitLabel: "≤ 0.20", detail: "INSERT OR IGNORE ledger blocks replayed digests" },
@@ -163,7 +170,7 @@ class Sn34GeneratorPay(Mechanism):
     shortName: "Template",
     repo: "RaoFoundation/bittensor-subnet-template",
     file: "examples/real/subnet_template.py",
-    summaryTag: "3 / 7 broke",
+    summaryTag: "3 of 7 THROUGH",
     summaryTone: "red",
     mechanismDesc:
       "The official starting point (template/validator/reward.py): binary exact match — 1.0 if response clears correctness, 0.0 otherwise. Zero freshness tracking, zero deduplication, zero coldkey folding.",
@@ -197,7 +204,7 @@ class Sn34GeneratorPay(Mechanism):
     shortName: "Ranked",
     repo: "ranking / racing subnet pattern",
     file: "examples/real/ranked_reward.py",
-    summaryTag: "4 / 7 broke",
+    summaryTag: "4 of 7 THROUGH",
     summaryTone: "red",
     mechanismDesc:
       "Scale-free ranking rule common in racing subnets: sort all non-empty responses by quality descending and pay rank r proportional to 1 / (r + 1) with no quality floor.",
@@ -279,10 +286,10 @@ export function CheckWorkbench() {
             <div>
               <span className="chk-repo">{cur.repo}</span>
               <div className="chk-counts">
-                <span className="c-pass">{passCount} PASS</span>
-                <span className="c-fail">{failCount} FAIL</span>
+                <span className="c-pass">{passCount} HELD</span>
+                <span className="c-fail">{failCount} THROUGH</span>
                 {invCount > 0 ? (
-                  <span className="c-inv">{invCount} INVALID</span>
+                  <span className="c-inv">{invCount} NOT MODELLED</span>
                 ) : null}
                 <span className="c-exit">exit 1</span>
               </div>
@@ -318,7 +325,7 @@ export function CheckWorkbench() {
                       ) : (
                         <AlertTriangle size={11} strokeWidth={2.4} />
                       )}
-                      {v.status}
+                      {VERDICT_WORD[v.status]}
                     </span>
                     <code className="chk-vname">{v.scenario}</code>
                     <span className="chk-vnums">

@@ -45,7 +45,7 @@ function outcome(f: Finding): string {
   if (!failing.length) {
     const held = f.verdicts.length - skipped.length;
     const tail = skipped.length
-      ? `, ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+      ? `, ${skipped.map((v) => v.scenario).join(", ")} not modelled`
       : "";
     return `All ${held} scored scenarios held their criterion${tail}.`;
   }
@@ -53,14 +53,14 @@ function outcome(f: Finding): string {
     .map((v) => `${v.scenario} ${v.measured} vs ≤${limit(v)}`)
     .join(" · ");
   const tail = skipped.length
-    ? ` · ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+    ? ` · ${skipped.map((v) => v.scenario).join(", ")} not modelled`
     : "";
   return `${failing.length} of ${f.summary.total} got through: ${listed}${tail}.`;
 }
 
 /** The run the sandbox draws, in the shape the command prints it. */
 function suggestTranscript(f: Finding): string {
-  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} adversaries got past the line this project draws:\n`;
+  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios got past the line this project draws:\n`;
   const body = broke(f)
     .map((v) =>
       [
@@ -122,7 +122,7 @@ function buildCmds(samples: StudioSamples) {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
     exit: "0 held · 1 got through · 2 no rule found · 3 unverifiable",
-    desc: "Run the seven adversaries against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
+    desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
   },
   {
@@ -193,7 +193,7 @@ function buildCmds(samples: StudioSamples) {
     cmd: "assay list",
     cat: "audit",
     exit: "0 ok",
-    desc: "List the seven adversaries with the criterion each one is judged by.",
+    desc: "List the seven scenarios with the criterion each one is judged by.",
     out: listTranscript(DEMO),
   },
   {
@@ -351,7 +351,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
             </span>
             <div className="wf-copy">
               <span className="wf-step">Step 02</span>
-              <strong className="wf-title">Fire 7 scripted adversaries</strong>
+              <strong className="wf-title">Run six scripted adversaries and an honest baseline</strong>
               <span className="wf-sub">
                 Weight copying, collusion, Sybil, replay, noise &amp; lazy
               </span>
@@ -443,8 +443,8 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                       <div style={{ minWidth: 0 }}>
                         <strong>{r.label}</strong>
                         <span>
-                          {r.summary.failed}/{r.summary.total} broke
-                          {skipped ? ` · ${skipped} refused` : ""}
+                          {r.summary.failed}/{r.summary.total} THROUGH
+                          {skipped ? ` · ${skipped} not modelled` : ""}
                         </span>
                       </div>
                     </div>
@@ -471,7 +471,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                 <div className="ide-controls">
                   <span className={`st-pill ${failing.length ? "fail" : "pass"}`}>
                     {failing.length
-                      ? `exit ${sel.summary.exit_code} · ${failing.length}/${sel.summary.total} FAIL`
+                      ? `exit ${sel.summary.exit_code} · ${failing.length}/${sel.summary.total} THROUGH`
                       : `exit ${sel.summary.exit_code} · all held`}
                   </span>
                 </div>
@@ -526,7 +526,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                             style={{ color: tone }}
                           >
                             {unscored ? "—" : v.measured}
-                            <small>{unscored ? "refused" : `≤${limit(v)}`}</small>
+                            <small>{unscored ? "not modelled" : `≤${limit(v)}`}</small>
                           </div>
                         </div>
                       );
@@ -762,7 +762,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                       </span>
                       <span className={`st-pill ${PR_SUBJECT.summary.failed ? "fail" : "pass"}`}>
                         exit {PR_SUBJECT.summary.exit_code} ·{" "}
-                        {PR_SUBJECT.summary.failed}/{PR_SUBJECT.summary.total} broke
+                        {PR_SUBJECT.summary.failed}/{PR_SUBJECT.summary.total} THROUGH
                       </span>
                     </div>
                     <div className="pr-bot-body">
@@ -812,10 +812,10 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                                   }}
                                 >
                                   {unscored
-                                    ? "NOT SCORED"
+                                    ? "NOT MODELLED"
                                     : failed
-                                      ? `FAIL (${(v.value / v.threshold).toFixed(2)}×)`
-                                      : "PASS"}
+                                      ? `THROUGH (${(v.value / v.threshold).toFixed(2)}×)`
+                                      : "HELD"}
                                 </td>
                               </tr>
                             );

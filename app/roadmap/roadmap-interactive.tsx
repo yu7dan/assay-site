@@ -26,7 +26,7 @@ const FLYWHEEL_STAGES = [
     badge: "LIVE",
     tone: "live",
     title: "Open Entry",
-    desc: "Whole-network markets, native wallet staking & adversarial audits earn organic distribution.",
+    desc: "Whole-network markets, supply telemetry & adversarial audits earn organic distribution.",
   },
   {
     id: "p2" as const,
@@ -50,7 +50,7 @@ const FLYWHEEL_STAGES = [
     badge: "HORIZON",
     tone: "horizon",
     title: "Risk & Capital",
-    desc: "Separate firewalled entity launches Mechanism Risk Insurance & Weighted dTAO Basket.",
+    desc: "Separate firewalled entity launches Mechanism Risk Insurance & a rules-based subnet basket.",
   },
 ];
 
@@ -137,15 +137,14 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
             </div>
 
             <div className="rm-deliv">
-              <strong>Live Markets &amp; Non-Custodial Wallet Staking</strong>
+              <strong>Live Markets &amp; Whole-Network Supply</strong>
               <p>
-                3-column discovery terminal with instant slide-over quick-stake
-                &amp; Uniswap-grade detail pages signing native Finney
-                extrinsics.
+                3-column discovery terminal with on-chain supply telemetry and
+                detail pages for every subnet.
               </p>
               <div className="rm-deliv-foot">
-                <span>Bittensor · Talisman · SubWallet</span>
-                <Link href="/subnets/19">Stake SN19 →</Link>
+                <span>Bittensor · Finney</span>
+                <Link href="/subnets/19">Inspect SN19 →</Link>
               </div>
             </div>
 
@@ -268,7 +267,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
             <div className="rm-deliv">
               <strong>Mechanism Risk Insurance</strong>
               <p>
-                Parametric coverage protecting stakers &amp; LPs against
+                Parametric coverage protecting participants &amp; LPs against
                 documented incentive collapse or sudden single-UID capture.
               </p>
               <div className="rm-deliv-foot">
@@ -277,7 +276,7 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
             </div>
 
             <div className="rm-deliv">
-              <strong>Structurally-Weighted dTAO Basket</strong>
+              <strong>Structurally-Weighted Subnet Basket</strong>
               <p>
                 Rules-based subnet basket weighted by verified paid-miner
                 breadth, Earning Gini*, code transparency, and audit standing.
@@ -296,10 +295,10 @@ export function RoadmapInteractive({ metrics }: { metrics: RoadmapMetrics }) {
       </h2>
       <div className="prin-3">
         <div>
-          <strong>01 · Non-Custodial</strong>
+          <strong>01 · Read-Only</strong>
           <p>
-            assay never holds TAO or private keys. Wallet staking signs native
-            Finney extrinsics inside your browser extension.
+            assay never holds TAO or private keys, and never signs an extrinsic.
+            It reads the chain and runs a scoring rule locally.
           </p>
         </div>
         <div>

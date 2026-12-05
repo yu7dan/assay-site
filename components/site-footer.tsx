@@ -39,8 +39,8 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="as-footer-desc">
-              On-chain Bittensor subnet discovery, native non-custodial wallet
-              staking, and adversarial incentive mechanism auditing.
+              On-chain Bittensor subnet discovery, whole-network supply
+              telemetry, and adversarial incentive mechanism auditing.
             </p>
             <div className="as-footer-cli">
               <span>pip install assay-bittensor</span>
@@ -71,7 +71,7 @@ export function SiteFooter() {
                 <Link href="/subnets">Subnet Markets</Link>
               </li>
               <li>
-                <Link href="/subnets/19">SN19 Stake Detail</Link>
+                <Link href="/subnets/19">SN19 Detail</Link>
               </li>
               <li>
                 <Link href="/tools/check">Developer Audit Studio</Link>

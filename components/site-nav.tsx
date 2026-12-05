@@ -25,13 +25,13 @@ const DOCS_MENU = [
     href: "/docs/evidence/findings",
     icon: Radar,
     title: "Findings in Real Code",
-    sub: "Four defects measured in shipped subnet scoring rules",
+    sub: "Four rules where an adversary got THROUGH in shipped subnet scoring rules",
   },
   {
     href: "/docs",
     icon: BookOpen,
     title: "Developer Guides",
-    sub: "Quickstart, 7 adversaries, adapters & exit 0–4",
+    sub: "Quickstart, six adversaries + an honest baseline, adapters & exit 0–4",
   },
   {
     href: "/subnets/supply",
@@ -214,11 +214,8 @@ export function SiteNav({ current = "/" }: { current?: string }) {
               </button>
             </div>
 
-            <Link
-              href={isMarkets ? "/subnets/19" : "/subnets"}
-              className="as-cta-pill"
-            >
-              {isMarkets ? "Stake dTAO" : "Launch Markets"}
+            <Link href="/subnets" className="as-cta-pill">
+              Launch Markets
             </Link>
 
             <button

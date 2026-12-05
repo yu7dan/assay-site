@@ -60,7 +60,7 @@ const SUBNETS = ((health.subnets as MiniSubnet[]) ?? [])
 const NAV_ITEMS = [
   {
     label: "Subnet Markets",
-    sub: "Subnet discovery, supply health & quick-stake",
+    sub: "Subnet discovery, supply health & market telemetry",
     href: "/subnets",
     icon: Layers,
   },
@@ -84,7 +84,7 @@ const NAV_ITEMS = [
   },
   {
     label: "Developer Guides",
-    sub: "Quickstart, 7 adversaries, adapters & exit 0–4",
+    sub: "Quickstart, six adversaries + an honest baseline, adapters & exit 0–4",
     href: "/docs",
     icon: BookOpen,
   },
