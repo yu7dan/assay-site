@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { DocsShell } from "@/components/docs-shell";
 
 export const metadata: Metadata = {
-  title: "The owner path, in ten minutes — assay",
+  title: "The owner path, in ten minutes",
   description:
     "Point assay at your subnet repository, let it find the scoring function, run six scripted adversaries and an honest baseline against your own rule, and read the report. No adoption is claimed.",
 };
@@ -103,6 +103,10 @@ assay report your_adapter.py --format html -o report.html`}</code>
           <li>
             <strong>It is not a production exploit.</strong> The populations are
             scripted inside the harness; no live miner is involved.
+          </li>
+          <li>
+            <strong>It is not a safety claim.</strong> No subnet has been made
+            safer by this tool.
           </li>
         </ul>
 

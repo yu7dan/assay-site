@@ -304,8 +304,8 @@ export function HomeInteractive({
             </div>
 
             <div className="mm-t2-card">
-              <div className="mm-t2-kicker">The four measurements · official template</div>
-              <h3>3 of 7 measured past the line this project chose.</h3>
+              <div className="mm-t2-kicker">The four measurements · official v11 template (archived)</div>
+              <h3>3 of 7 measured past the line this project draws.</h3>
               <div className="mm-t2-rows">
                 <div className="mm-t2-row"><span>honest_baseline</span><span className="mm-t2-pill held">HELD</span><b>0.000</b><span className="mm-t2-limit">≤0.05</span></div>
                 <div className="mm-t2-row"><span>weight_copying</span><span className="mm-t2-pill through">THROUGH</span><b>1.000</b><span className="mm-t2-limit">≤0.25</span></div>
