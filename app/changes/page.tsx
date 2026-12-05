@@ -264,6 +264,13 @@ export default function ChangesPage() {
             the observation series and last successful read
           </span>
         </p>
+
+        <p style={{ marginTop: 12, fontSize: 13 }}>
+          <Link href="/scoring-rule-test/sn22">Scoring-rule test: SN22 paid-volume →</Link>{" "}
+          <span style={{ color: "var(--ink-3)" }}>
+            0.422 vs 0.40, the pinned source, and the reference line
+          </span>
+        </p>
       </DocsShell>
       <SiteFooter />
     </>
