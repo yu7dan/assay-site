@@ -382,7 +382,7 @@ export function HomeInteractive({
         </div>
       </section>
 
-      {/* BEAT 2: 4 Tactile AI-3D Feature Cards + Real-Logo Ticker */}
+      {/* BEAT 2: 3 Tactile AI-3D Feature Cards + Real-Logo Ticker */}
       <section className="mm-cards-sec">
         <div className="mm-wrap">
           <h2 className="mm-sec-h2">Built to read the network, and to test its rules.</h2>
