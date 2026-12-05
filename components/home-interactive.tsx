@@ -560,8 +560,8 @@ export function HomeInteractive({
               </div>
               <h3>Break reward rules locally before emission ever leaves.</h3>
               <p>
-                Honest quality scoring alone still leaks emission under 5 of 7
-                scripted attacks. Flip the four deterministic guards — or wire{" "}
+                Honest quality scoring alone still leaks emission under 5 of the
+                six scripted attacks. Flip the four deterministic guards — or wire{" "}
                 <code>assay check .</code> into GitHub CI — to watch leakage
                 collapse from <code>exit 1 FAIL</code> to{" "}
                 <code>exit 0 PASS</code>.
