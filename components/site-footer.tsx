@@ -68,7 +68,7 @@ export function SiteFooter() {
             <h4>Product</h4>
             <ul>
               <li>
-                <Link href="/subnets">Subnet Markets</Link>
+                <Link href="/subnets">Subnets</Link>
               </li>
               <li>
                 <Link href="/subnets/19">SN19 Detail</Link>

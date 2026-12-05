@@ -337,7 +337,7 @@ export function HomeInteractive({
               <div className="dev-actions">
                 <Link href="/subnets" className="dev-act">
                   <Layers size={17} strokeWidth={1.9} aria-hidden />
-                  <span>Markets</span>
+                  <span>Subnets</span>
                 </Link>
                 <a href="#narrative-stage" className="dev-act">
                   <Activity size={17} strokeWidth={1.9} aria-hidden />
