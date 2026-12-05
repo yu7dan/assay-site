@@ -35,6 +35,12 @@ const DOCS_MENU = [
     sub: "What changed in the published source of the four reproduced rules",
   },
   {
+    href: "/prereg",
+    icon: Radar,
+    title: "Pre-registered tests",
+    sub: "Two claims fixed before their window, with commit and hash",
+  },
+  {
     href: "/docs",
     icon: BookOpen,
     title: "Developer Guides",
@@ -270,6 +276,13 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           onClick={() => setMobOpen(false)}
         >
           <span>Changes in the four rules</span>
+        </Link>
+        <Link
+          href="/prereg"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>Pre-registered tests</span>
         </Link>
         <Link
           href="/docs"
