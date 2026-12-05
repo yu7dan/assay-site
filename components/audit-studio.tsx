@@ -175,7 +175,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay conformance",
     cat: "verify",
-    exit: "0 all held · 1 something got through",
+    exit: "0 all held · 1 at least one measured past the line",
     desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
     // Generated: `assay conformance`, first eleven lines.
     out: samples.conformance,
@@ -199,7 +199,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay report <json>",
     cat: "verify",
-    exit: "1 at least one measured past the line, or one not modelled",
+    exit: "0 all held · 1 at least one measured past the line, or one not modelled",
     desc: "Render a saved JSON audit artifact as the Markdown table a pull request can carry.",
     // Generated: a real run of the template adapter, re-rendered by
     // `assay report` and cut at the last verdict row.
