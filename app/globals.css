@@ -4971,3 +4971,7 @@ body {
   .mkt-sep { display: none; }
   .mkt-subbar-left { gap: 4px 12px; }
 }
+
+/* X-ray prototype: two columns on desktop, one column below 900px. */
+.xray-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .xray-grid { grid-template-columns: minmax(0, 1fr); } }

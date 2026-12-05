@@ -69,8 +69,9 @@ export function XraySn22() {
           style={{ width: "100%", marginTop: 10, accentColor: "var(--accent, #e44a0a)" }}
         />
         <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--ink-3)" }}>
-          The line is this project&apos;s choice. Moving it changes which rows are
-          THROUGH; the measured value and the NOT MODELLED rows do not move.
+          The line is this project&apos;s choice. Moving it changes whether{" "}
+          <code>sybil_farm</code> is THROUGH; the measured value and the NOT
+          MODELLED rows do not move.
         </p>
       </div>
 
@@ -162,7 +163,7 @@ export function XraySn22() {
             </pre>
             <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--ink-3)" }}>
               Command: <code>assay run xray/sn22-postedit.py --suggest</code> ·
-              adapter sha256 <code>42b26b7f…</code> (see xray/sn22-postedit.py in
+              adapter sha256 <code style={{ wordBreak: "break-all" }}>42b26b7f73ecf1978dbbf2983c7a4419da69eaed73b9e74f01a45ab401983cd0</code> (see xray/sn22-postedit.py in
               this preview branch). <strong>local candidate adapter; not deployed;
               no subnet or chain change.</strong>
             </p>

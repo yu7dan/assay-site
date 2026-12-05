@@ -54,13 +54,24 @@ export default function XraySn22Page() {
             fontFamily: "var(--font-mono), monospace",
           }}
         >
-          <span><strong>SN22</strong> · Desearch-ai/subnet-22 @ dfc0af5a</span>
-          <span>adapter sha256 375f4e5f…</span>
+          <span>
+            <strong>SN22</strong> ·{" "}
+            <a
+              href="https://github.com/desearch-ai/subnet-22/blob/dfc0af5a58c5743ab08e305dda5c3c77bf6b6eff/neurons/validators/weights.py#L50"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Desearch-ai/subnet-22 @ dfc0af5a58c5743ab08e305dda5c3c77bf6b6eff
+            </a>
+          </span>
+          <span style={{ wordBreak: "break-all" }}>
+            adapter sha256 375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39
+          </span>
           <span>captured 2026-12-05</span>
           <span style={{ color: "var(--pos-text)" }}>chain status ok</span>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.15fr)", gap: 28, alignItems: "start" }}>
+        <div className="xray-grid">
           <section>
             <h2 className="doc-h2" style={{ marginTop: 0 }}>The pinned source</h2>
             <p style={{ fontSize: 13, color: "var(--ink-3)", marginTop: 0 }}>
@@ -97,7 +108,7 @@ export default function XraySn22Page() {
           </section>
 
           <section>
-            <h2 className="doc-h2" style={{ marginTop: 0 }}>Seven scenarios, measured</h2>
+            <h2 className="doc-h2" style={{ marginTop: 0 }}>Seven scenarios, status by row</h2>
             <XraySn22 />
           </section>
         </div>

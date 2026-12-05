@@ -264,6 +264,13 @@ export default function ChangesPage() {
             the observation series and last successful read
           </span>
         </p>
+
+        <p style={{ marginTop: 12, fontSize: 13 }}>
+          <Link href="/xray/sn22">Prototype: X-ray the SN22 paid-volume rule →</Link>{" "}
+          <span style={{ color: "var(--ink-3)" }}>
+            the pinned source, seven rows, and a reference line
+          </span>
+        </p>
       </DocsShell>
       <SiteFooter />
     </>
