@@ -266,9 +266,9 @@ export default function ChangesPage() {
         </p>
 
         <p style={{ marginTop: 12, fontSize: 13 }}>
-          <Link href="/xray/sn22">Prototype: X-ray the SN22 paid-volume rule →</Link>{" "}
+          <Link href="/scoring-rule-test/sn22">Scoring-rule test: SN22 paid-volume →</Link>{" "}
           <span style={{ color: "var(--ink-3)" }}>
-            the pinned source, seven rows, and a reference line
+            0.422 vs 0.40, the pinned source, and the reference line
           </span>
         </p>
       </DocsShell>
