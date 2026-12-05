@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ScoringRuleTest } from "@/components/scoring-rule-test";
 
 export const metadata: Metadata = {
-  title: "Scoring-rule test: SN22 paid-volume",
+  title: "Scoring-rule test: SN22 paid-volume (former)",
   description:
     "SN22's paid-volume rule: one operator with 8 hotkeys reaches 0.422× an honest miner; the reference line is 0.40, so it is THROUGH. The rule pays per UID, not per coldkey. Scripted populations; not a production finding.",
 };
@@ -33,7 +33,7 @@ export default function ScoringRuleTestPage() {
     <>
       <SiteNav />
       <main id="main" style={{ maxWidth: 1180, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <div className="doc-crumb">Scoring-rule test · SN22 paid-volume (Desearch)</div>
+        <div className="doc-crumb">Scoring-rule test · SN22 paid-volume (Desearch, former)</div>
         <ScoringRuleTest
           afterSlider={
             <div style={{ margin: "14px 0 6px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
@@ -70,8 +70,15 @@ export default function ScoringRuleTestPage() {
           </span>
           <span style={{ wordBreak: "break-all" }}>adapter sha256 375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39</span>
           <span>captured 2026-12-05</span>
-          <span style={{ color: "var(--pos-text)" }}>source status ok</span>
+          <span style={{ color: "var(--pos-text)" }}>source status ok · former SN22</span>
         </div>
+
+        <p style={{ fontSize: 13, color: "var(--ink-2)", margin: "-8px 0 18px" }}>
+          <strong>Former SN22.</strong> The chain&apos;s <code>github_repo</code> for
+          netuid 22 now points at <code>datura-ai/desearch</code>; <code>weights.py</code>{" "}
+          matches the source file, but the full paid-volume rule was not re-verified
+          there. This measures the former DEsearch rule, not current SN22.
+        </p>
 
         <h2 className="doc-h2" style={{ marginTop: 0 }}>The pinned source</h2>
         <p style={{ fontSize: 13, color: "var(--ink-3)", marginTop: 0 }}>

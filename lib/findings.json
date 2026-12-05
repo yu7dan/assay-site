@@ -252,14 +252,14 @@
       ]
     },
     {
-      "slug": "sn22-one-of-seven-assertions-does-not-hold-and-one-is-not-sc",
-      "label": "SN22 · DEsearch",
+      "slug": "the-former-desearch-paid-volume-rule-one-of-seven-assertions",
+      "label": "SN22 · DEsearch (former)",
       "netuid": 22,
-      "headline": "SN22: one of seven assertions does not hold, and one is not scored (our limits)",
-      "source": "desearch-ai/subnet-22",
+      "headline": "The former DEsearch paid-volume rule: one of seven assertions does not hold (our limits)",
+      "source": "desearch-ai/subnet-22 (former); SN22 on chain now points to datura-ai/desearch",
       "adapter": "examples/real/sn22_paid_volume.py",
       "adapter_sha256": "375f4e5f4bad8a4362bba001aac97aaf90f5d537bc2c5b5e82b75746603d4e39",
-      "why": "Weight is perc × share_i / sum(shares) over verified rows per pool, behind a binary pass/fail verdict, with 30% to an emission-control hotkey. This is the case the tool reports as not proven rather than passed: SN22 rejects copies by assigning a payload to one task, which opaque payloads cannot express, so weight_copying comes back INVALID with a reason instead of a verdict.",
+      "why": "This is the DEsearch paid-volume rule at commit dfc0af5a. The chain's SN22 now points at datura-ai/desearch; weights.py matches the source file, the full rule was not re-verified there, and this row does not describe current SN22. Within that rule: weight is perc × share_i / sum(shares) over verified rows per pool, behind a binary pass/fail verdict, with 30% to an emission-control hotkey. This is the case the tool reports as not proven rather than passed: SN22 rejects copies by assigning a payload to one task, which opaque payloads cannot express, so weight_copying comes back INVALID with a reason instead of a verdict.",
       "repro": "assay run examples/real/sn22_paid_volume.py",
       "summary": {
         "total": 7,
@@ -366,14 +366,14 @@
       ]
     },
     {
-      "slug": "sn44-a-stale-replay-reaches-6-the-strongest-honest-miner-mea",
-      "label": "SN44 · Score Vision",
+      "slug": "the-former-score-vision-rule-a-stale-replay-reaches-6-the-st",
+      "label": "SN44 · Score Vision (former)",
       "netuid": 44,
-      "headline": "SN44: a stale replay reaches 6× the strongest honest miner (measured, our limit 0.20)",
-      "source": "Score-technologies/score-vision (SN44)",
+      "headline": "The former Score Vision rule: a stale replay reaches 6× the strongest honest miner (measured, our limit 0.20)",
+      "source": "Score-technologies/score-vision (former); SN44 on chain now points to score-technologies/turbovision",
       "adapter": "examples/real/sn44_score_vision.py",
       "adapter_sha256": "d8f7b41d12ff4fd1e1a5a0d96b96be14bd78b8d5a076e6144fba4a59b6141fc6",
-      "why": "final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. In this sample a stale replay out-earns every honest miner.",
+      "why": "This is the Score Vision rule at commit a21c7dd4. The chain's SN44 now points at score-technologies/turbovision, where the former paths return 404 and the rule was not re-verified, so this row does not describe current SN44. Within that rule: final_score ** 12 normalised — quality 0.65, speed 0.35, then a curve steep enough that a 1.5× quality gap becomes 129.7× the emission. In this sample a stale replay out-earns every honest miner.",
       "repro": "assay run examples/real/sn44_score_vision.py",
       "summary": {
         "total": 7,

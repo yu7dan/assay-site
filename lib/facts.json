@@ -1,7 +1,7 @@
 {
   "version": "0.9.52",
-  "tests": 882,
-  "commands": 14,
+  "tests": 897,
+  "commands": 15,
   "python": "3.10–3.13",
   "source": "assay/tools/gen_status.py"
 }
