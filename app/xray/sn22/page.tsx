@@ -101,6 +101,7 @@ export default function XraySn22Page() {
                 ))}
               </code>
             </pre>
+            <p className="xray-scroll-hint">Scroll horizontally to read the full line →</p>
             <p style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 10 }}>
               The adapter reproduces this without the coldkey map:{" "}
               <code>volume[resp.uid] = volume.get(resp.uid, 0.0) + rows</code>.

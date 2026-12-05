@@ -75,7 +75,7 @@ export function XraySn22() {
         </p>
       </div>
 
-      <div className="doc-tbl-wrap">
+      <div className="doc-tbl-wrap xray-table-wrap">
         <table className="doc-tbl">
           <thead>
             <tr>
@@ -102,6 +102,25 @@ export function XraySn22() {
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="xray-cards">
+        {ROWS.map((row) => {
+          const status = statusOf(row);
+          const measured = row.scenario === "sybil_farm" && showPost ? 0.211 : row.measured;
+          return (
+            <div className="xray-card" key={row.scenario}>
+              <div className="xray-card-top">
+                <code>{row.scenario}</code>
+                <strong style={{ color: STATUS_COLOR[status], fontSize: 12 }}>{status}</strong>
+              </div>
+              <p style={{ margin: "4px 0", fontSize: 12.5 }}>{row.asks}</p>
+              <div className="mono" style={{ fontSize: 12 }}>
+                measured {measured.toFixed(3)} · line {row.scenario === "sybil_farm" ? line.toFixed(2) : row.limit.toFixed(2)}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="res-card" style={{ padding: 16, marginTop: 18 }}>
