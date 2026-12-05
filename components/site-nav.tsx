@@ -136,7 +136,7 @@ export function SiteNav({ current = "/" }: { current?: string }) {
                 className="as-nav-link"
                 data-active={isMarkets}
               >
-                Markets
+                Subnets
               </Link>
               <Link
                 href="/tools/check"
@@ -228,7 +228,7 @@ export function SiteNav({ current = "/" }: { current?: string }) {
             </div>
 
             <Link href="/subnets" className="as-cta-pill">
-              Launch Markets
+              Browse subnets
             </Link>
 
             <button
@@ -254,7 +254,7 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           className="as-mob-link"
           onClick={() => setMobOpen(false)}
         >
-          <span>Subnet Markets</span>
+          <span>Subnets</span>
         </Link>
         <Link
           href="/tools/check"

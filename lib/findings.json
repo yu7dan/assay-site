@@ -1,5 +1,5 @@
 {
-  "generated_by": "assay-bittensor 0.9.51",
+  "generated_by": "assay-bittensor 0.9.52",
   "verdict_language": {
     "PASS": "HELD",
     "FAIL": "THROUGH",
