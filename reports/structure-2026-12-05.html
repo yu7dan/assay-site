@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet structure report — 2026-12-05</title>
+<meta name="description" content="What changed in the paid miner set of the 132 Bittensor subnets the recorder reads, over 1.3–6.8 days.">
+<style>
+:root {
+  --ink: #17172a;
+  --paper: #fdfcfa;
+  --rule: #e6e2da;
+  --muted: #6f6c66;
+  --accent: #e44a0a;
+  --bad: #b3261e;
+  --warn: #8a6100;
+  --good: #1c6b3c;
+  --flat: #6f6c66;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
+header { border-bottom: 2px solid var(--ink); padding-bottom: 24px; margin-bottom: 40px; }
+.eyebrow {
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px;
+}
+h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 16px; }
+h2 { font-size: 22px; letter-spacing: -.02em; margin: 56px 0 6px; }
+h2:first-of-type { margin-top: 40px; }
+.lede { font-size: 18px; color: #3d3b45; margin: 0; max-width: 60ch; }
+/* `overflow-wrap` is not decoration: the citation note carries a 64-character
+   sha256, and an unbroken token makes the whole page wider than a phone screen
+   (556px of document at a 390px viewport on every structure page published
+   since the hash was added). The table has its own scroll wrapper; this is the
+   one element that made the *document* scroll. */
+.note { color: var(--muted); font-size: 14px; margin: 10px 0 0; max-width: 68ch; overflow-wrap: anywhere; }
+code {
+  font: .88em ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f1eee8; padding: .08em .34em; border-radius: 3px;
+}
+.stats { display: flex; flex-wrap: wrap; gap: 40px; margin: 32px 0 8px; padding: 0; list-style: none; }
+.stats li { min-width: 132px; }
+.stats b { display: block; font-size: 34px; line-height: 1; letter-spacing: -.03em; }
+.stats span { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+th {
+  font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1px solid var(--ink); white-space: nowrap;
+}
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A sequence of readings, not one figure: quieter than the cells it explains,
+   and the same width whether a subnet was read four times or six. */
+td.trail { color: var(--muted); font-size: 13px; }
+tr.moved td { background: #fdf6f2; }
+.tag {
+  display: inline-block; font: 10px/1.7 ui-monospace, monospace;
+  letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; border-radius: 2px;
+  white-space: nowrap;
+}
+.tag.bad { background: #fbe9e7; color: var(--bad); }
+.tag.warn { background: #fdf3dc; color: var(--warn); }
+.tag.good { background: #e8f4ec; color: var(--good); }
+.tag.flat { background: #f0eee9; color: var(--flat); }
+.scroll { overflow-x: auto; }
+footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+footer p { max-width: 68ch; }
+a { color: var(--accent); }
+@media (max-width: 560px) {
+  .wrap { padding: 32px 18px 64px; }
+  .stats { gap: 24px; }
+  .stats b { font-size: 26px; }
+  th, td { padding: 8px 6px; font-size: 13px; }
+}
+</style></head><body><div class="wrap">
+<header>
+<p class="eyebrow">assay · subnet structure</p>
+<h1>Subnet structure report — 2026-12-05</h1>
+<p class="lede">A subnet pays miners according to rules its owner wrote in code. Those rules decide not only who gets paid but how many operators there are to pay. This records that shape, twice a day, and reports what changed since the first observation.</p>
+<p class="note">Every figure below is a measurement taken from the chain. Nothing here is modelled, estimated or forecast.</p>
+</header>
+<h2>Coverage</h2>
+<ul class="stats">
+<li><b>132</b><span>subnets with enough history to read</span></li>
+<li><b>1.3–6.8 days</b><span>span of the series</span></li>
+<li><b>45</b><span>moved measurably</span></li>
+<li><b>87</b><span>unchanged</span></li>
+<li><b>1</b><span>still below three observations</span></li>
+<li><b>133 of 133</b><span>subnets the chain listed at the newest pass</span></li>
+</ul>
+<p class="note">A direction needs three observations spaced across days. Subnets below that threshold are counted here and excluded from the table — never dropped, because a report that shows only its good cases misstates its own coverage.</p>
+<p class="note">First observation 2026-11-28T16:04Z, last 2026-12-05T10:27Z — <b>899</b> chain reads in <b>133</b> subnets (133 in the 1 full pass, 766 in the earlier records). Those two timestamps are the store's window, which is every read this project holds rather than every read the panel has. In blocks the store spans <b>9,604,793 → 9,655,187</b> — the earliest first block and the latest last block, at both ends of every series. A timestamp is when this machine's clock said the read happened; a block is the state that was read, and anyone with a node can return to it. Panel window: 2026-12-05T10:10Z → 2026-12-05T10:27Z (0.0 days, blocks 9,654,665 → 9,655,187) — the 133 reads inside the passes that read the panel as it stands now; the store&#x27;s window above is wider because it also counts reads a narrower record took.</p>
+<p class="note">Chain: <code>finney</code> on 777 of 899 reads; the other 122 predate the field.</p>
+<p class="note"><b>1 full pass</b> of 133 subnets. A pass is every observation taken inside a single stretch of minutes; the count is what the twice-daily cadence actually delivered, and a pass the machine slept through is missing here rather than interpolated.</p>
+<p class="note">Which subnets these are: the registered subnets with the most neurons on the chain — netuid 0, the root, excluded — 133 of them at the newest pass. The ranking is size, not anything this project thinks looks interesting, and the same rule picks the panel on every pass.</p>
+<p class="note">The chain listed 133 non-root subnets when that pass ranked the panel, and the panel is all of them: this store covers the whole network as the chain reported it.</p>
+<p class="note">All 133 subnets were read on every one of the 1 full pass — the panel has not lost or gained a member.</p>
+<p class="note">13 earlier records, narrower than the panel, also read 132 panel members (all but 133), so those series start before the panel&#x27;s first pass. The panel&#x27;s own window is the full-pass one under Coverage; the store&#x27;s is the wider number, and the difference is these records.</p>
+<p class="note">A subnet that leaves the top set stops being observed until it returns. It stays in the store and is counted here rather than being dropped, because a panel that silently discards its dropouts is not a longitudinal record.</p>
+<p class="note">Recorded but not yet rateable: 133 (signet, 1 point).</p>
+<h2>What changed</h2>
+<p class="note">45 of 132 subnets moved measurably over 1.3–6.8 days. Sorted by how much the reading asks for attention, not by size.</p>
+<div class="scroll"><table>
+<thead><tr><th>netuid</th><th>subnet</th><th>points</th><th>days</th><th>blocks</th><th>paid miners</th><th>Δ</th><th>top-1 share</th><th>Δ</th><th>top-1 over the window</th><th>paid count, read by read</th><th>reading</th></tr></thead><tbody>
+<tr class="moved"><td class="num">55</td><td>NIOME</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,875 → 9,655,139</td><td class="num">1 → 0</td><td class="num">-1</td><td class="num">— → —</td><td class="num">—</td><td class="num">—</td><td class="num trail">1 · 1 · 1 · 0 · 0</td><td><span class="tag bad">stopped paying</span></td></tr>
+<tr class="moved"><td class="num">76</td><td>Ormas</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,888 → 9,655,149</td><td class="num">5 → 0</td><td class="num">-5</td><td class="num">47.9% → —</td><td class="num">—</td><td class="num">47.9%–50.2% (4 of 5 reads)</td><td class="num trail">5 · 2 · 2 · 2 · 0</td><td><span class="tag bad">stopped paying</span></td></tr>
+<tr class="moved"><td class="num">8</td><td>Vanta</td><td class="num">14</td><td class="num">6.8</td><td class="num">9,604,809 → 9,655,109</td><td class="num">18 → 17</td><td class="num">-1</td><td class="num">8.7% → 98.3%</td><td class="num">+89.6%</td><td class="num">7.0%–98.3%</td><td class="num trail">18 · 18 · 18 · 18 · 18 · 18 · 18 · 17 · 18 · 18 · 18 · 18 · 15 · 17</td><td><span class="tag bad">narrowing, both measures</span></td></tr>
+<tr class="moved"><td class="num">102</td><td>ConnitoAI</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,953 → 9,655,164</td><td class="num">28 → 3</td><td class="num">-25</td><td class="num">3.6% → 33.3%</td><td class="num">+29.8%</td><td class="num">3.6%–33.3%</td><td class="num trail">28 · 28 · 28 · 3 · 3</td><td><span class="tag bad">narrowing, both measures</span></td></tr>
+<tr class="moved"><td class="num">77</td><td>Liquidity</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,888 → 9,655,149</td><td class="num">10 → 7</td><td class="num">-3</td><td class="num">25.5% → 42.7%</td><td class="num">+17.2%</td><td class="num">22.3%–42.7%</td><td class="num trail">10 · 10 · 10 · 11 · 7</td><td><span class="tag bad">narrowing, both measures</span></td></tr>
+<tr class="moved"><td class="num">97</td><td>Ingot</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,900 → 9,655,159</td><td class="num">3 → 2</td><td class="num">-1</td><td class="num">33.3% → 50.0%</td><td class="num">+16.7%</td><td class="num">33.3%–50.0%</td><td class="num trail">3 · 2 · 2 · 2 · 2</td><td><span class="tag bad">narrowing, both measures</span></td></tr>
+<tr class="moved"><td class="num">85</td><td>Vidaio</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,894 → 9,655,153</td><td class="num">4 → 3</td><td class="num">-1</td><td class="num">40.0% → 50.0%</td><td class="num">+10.0%</td><td class="num">40.0%–50.0%</td><td class="num trail">4 · 4 · 4 · 4 · 3</td><td><span class="tag bad">narrowing, both measures</span></td></tr>
+<tr class="moved"><td class="num">64</td><td>Chutes</td><td class="num">6</td><td class="num">6.8</td><td class="num">9,604,793 → 9,655,142</td><td class="num">13 → 11</td><td class="num">-2</td><td class="num">18.8% → 26.5%</td><td class="num">+7.7%</td><td class="num">18.8%–26.5%</td><td class="num trail">13 · 11 · 10 · 10 · 11 · 11</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">92</td><td>REAX</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,898 → 9,655,156</td><td class="num">240 → 229</td><td class="num">-11</td><td class="num">30.7% → 23.7%</td><td class="num">-7.0%</td><td class="num">23.7%–37.9%</td><td class="num trail">240 · 239 · 239 · 210 · 229</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">117</td><td>everyframe.studio</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,988 → 9,655,178</td><td class="num">23 → 18</td><td class="num">-5</td><td class="num">13.8% → 20.5%</td><td class="num">+6.7%</td><td class="num">13.8%–26.3%</td><td class="num trail">23 · 22 · 22 · 18 · 18</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">50</td><td>Synth</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,870 → 9,655,137</td><td class="num">92 → 88</td><td class="num">-4</td><td class="num">14.1% → 19.1%</td><td class="num">+5.0%</td><td class="num">14.1%–19.1%</td><td class="num trail">92 · 94 · 94 · 83 · 88</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">15</td><td>ORO</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,786 → 9,655,116</td><td class="num">78 → 74</td><td class="num">-4</td><td class="num">94.2% → 95.3%</td><td class="num">+1.2%</td><td class="num">93.6%–95.4%</td><td class="num trail">78 · 81 · 73 · 75 · 74 · 76 · 76 · 81 · 81 · 86 · 86 · 75 · 74</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">38</td><td>ChronoLLM</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,861 → 9,655,130</td><td class="num">8 → 7</td><td class="num">-1</td><td class="num">47.5% → 47.0%</td><td class="num">-0.6%</td><td class="num">47.0%–47.5%</td><td class="num trail">8 · 7 · 7 · 7 · 7</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">6</td><td>Numinous</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,780 → 9,655,108</td><td class="num">162 → 143</td><td class="num">-19</td><td class="num">7.2% → 7.7%</td><td class="num">+0.5%</td><td class="num">7.2%–8.9%</td><td class="num trail">162 · 154 · 155 · 152 · 151 · 142 · 144 · 144 · 144 · 138 · 138 · 138 · 143</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">24</td><td>ms.computer</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,770 → 9,654,665</td><td class="num">978 → 938</td><td class="num">-40</td><td class="num">0.7% → 0.3%</td><td class="num">-0.4%</td><td class="num">0.3%–3.2%</td><td class="num trail">978 · 957 · 943 · 951 · 867 · 942 · 884 · 932 · 932 · 905 · 905 · 814 · 938</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">83</td><td>CliqueAI</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,892 → 9,655,152</td><td class="num">235 → 233</td><td class="num">-2</td><td class="num">1.6% → 1.8%</td><td class="num">+0.2%</td><td class="num">1.3%–1.8%</td><td class="num trail">235 · 236 · 236 · 234 · 233</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">39</td><td>Kokoah</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,862 → 9,655,131</td><td class="num">10 → 8</td><td class="num">-2</td><td class="num">34.9% → 35.0%</td><td class="num">+0.2%</td><td class="num">34.9%–35.5%</td><td class="num trail">10 · 10 · 10 · 11 · 8</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">13</td><td>Data Universe</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,785 → 9,655,115</td><td class="num">241 → 232</td><td class="num">-9</td><td class="num">0.5% → 0.6%</td><td class="num">+0.1%</td><td class="num">0.4%–0.6%</td><td class="num trail">241 · 239 · 240 · 238 · 238 · 234 · 242 · 242 · 242 · 243 · 243 · 244 · 232</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">101</td><td>Tag101</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,906 → 9,655,163</td><td class="num">243 → 241</td><td class="num">-2</td><td class="num">0.6% → 0.6%</td><td class="num">0.0%</td><td class="num">0.6%–0.6%</td><td class="num trail">243 · 241 · 241 · 240 · 241</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">123</td><td>MANTIS</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,964 → 9,655,172</td><td class="num">235 → 234</td><td class="num">-1</td><td class="num">5.5% → 5.5%</td><td class="num">0.0%</td><td class="num">5.4%–5.5%</td><td class="num trail">235 · 235 · 235 · 236 · 234</td><td><span class="tag warn">fewer paid miners</span></td></tr>
+<tr class="moved"><td class="num">96</td><td>Verathos</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,900 → 9,655,158</td><td class="num">13 → 13</td><td class="num">0</td><td class="num">24.7% → 48.0%</td><td class="num">+23.3%</td><td class="num">24.7%–48.0%</td><td class="num trail">13 · 13 · 13 · 13 · 13</td><td><span class="tag warn">more concentrated</span></td></tr>
+<tr class="moved"><td class="num">18</td><td>Zeus</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,776 → 9,654,666</td><td class="num">33 → 33</td><td class="num">0</td><td class="num">41.6% → 64.9%</td><td class="num">+23.3%</td><td class="num">32.5%–65.3%</td><td class="num trail">33 · 33 · 33 · 33 · 33 · 32 · 32 · 32 · 32 · 31 · 31 · 31 · 33</td><td><span class="tag warn">more concentrated</span></td></tr>
+<tr class="moved"><td class="num">25</td><td>UR</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,791 → 9,655,122</td><td class="num">9 → 20</td><td class="num">+11</td><td class="num">25.4% → 70.1%</td><td class="num">+44.7%</td><td class="num">25.4%–70.3%</td><td class="num trail">9 · 9 · 9 · 10 · 11 · 11 · 11 · 11 · 11 · 11 · 11 · 11 · 20</td><td><span class="tag warn">more miners, more concentrated</span></td></tr>
+<tr class="moved"><td class="num">1</td><td>Apex</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,776 → 9,654,666</td><td class="num">2 → 3</td><td class="num">+1</td><td class="num">70.1% → 42.1%</td><td class="num">-28.0%</td><td class="num">35.1%–70.1%</td><td class="num trail">2 · 2 · 2 · 3 · 3 · 3 · 4 · 3 · 3 · 3 · 3 · 3 · 3</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">2</td><td>DaniLabs</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,776 → 9,654,666</td><td class="num">3 → 15</td><td class="num">+12</td><td class="num">33.6% → 6.7%</td><td class="num">-26.9%</td><td class="num">6.3%–50.5% (12 of 13 reads)</td><td class="num trail">3 · 3 · 2 · 2 · 10 · 0 · 11 · 11 · 11 · 11 · 11 · 16 · 15</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">61</td><td>RedTeam</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,878 → 9,655,141</td><td class="num">6 → 26</td><td class="num">+20</td><td class="num">44.9% → 25.1%</td><td class="num">-19.9%</td><td class="num">21.3%–44.9%</td><td class="num trail">6 · 17 · 17 · 17 · 26</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">7</td><td>Tensorader</td><td class="num">8</td><td class="num">3.5</td><td class="num">9,628,928 → 9,655,109</td><td class="num">24 → 129</td><td class="num">+105</td><td class="num">22.7% → 5.7%</td><td class="num">-17.1%</td><td class="num">5.1%–22.7%</td><td class="num trail">24 · 55 · 78 · 78 · 85 · 85 · 103 · 129</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">28</td><td>SayGM</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,792 → 9,655,124</td><td class="num">120 → 129</td><td class="num">+9</td><td class="num">22.7% → 7.1%</td><td class="num">-15.6%</td><td class="num">6.4%–45.4%</td><td class="num trail">120 · 120 · 114 · 113 · 120 · 127 · 121 · 126 · 126 · 134 · 134 · 124 · 129</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">114</td><td>bitts.io</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,960 → 9,655,170</td><td class="num">45 → 66</td><td class="num">+21</td><td class="num">53.3% → 42.7%</td><td class="num">-10.5%</td><td class="num">42.7%–53.3%</td><td class="num trail">45 · 57 · 57 · 63 · 66</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">132</td><td>kitani</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,993 → 9,655,179</td><td class="num">45 → 128</td><td class="num">+83</td><td class="num">13.4% → 6.0%</td><td class="num">-7.5%</td><td class="num">6.0%–13.4%</td><td class="num trail">45 · 65 · 65 · 92 · 128</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">118</td><td>Ditto</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,962 → 9,655,171</td><td class="num">8 → 10</td><td class="num">+2</td><td class="num">40.1% → 35.0%</td><td class="num">-5.1%</td><td class="num">35.0%–40.1%</td><td class="num trail">8 · 8 · 8 · 10 · 10</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">127</td><td>Zils</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,985 → 9,655,176</td><td class="num">5 → 6</td><td class="num">+1</td><td class="num">29.0% → 24.7%</td><td class="num">-4.3%</td><td class="num">24.7%–29.0%</td><td class="num trail">5 · 5 · 5 · 5 · 6</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">81</td><td>Reliquary</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,891 → 9,655,151</td><td class="num">20 → 63</td><td class="num">+43</td><td class="num">13.0% → 10.4%</td><td class="num">-2.6%</td><td class="num">10.4%–56.4%</td><td class="num trail">20 · 9 · 9 · 42 · 63</td><td><span class="tag good">widening</span></td></tr>
+<tr class="moved"><td class="num">56</td><td>Gradients</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,876 → 9,655,140</td><td class="num">8 → 8</td><td class="num">0</td><td class="num">44.9% → 36.8%</td><td class="num">-8.1%</td><td class="num">36.8%–44.9%</td><td class="num trail">8 · 8 · 8 · 8 · 8</td><td><span class="tag good">less concentrated</span></td></tr>
+<tr class="moved"><td class="num">106</td><td>Nodexo</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,956 → 9,655,167</td><td class="num">6 → 6</td><td class="num">0</td><td class="num">62.6% → 56.9%</td><td class="num">-5.7%</td><td class="num">53.8%–62.6%</td><td class="num trail">6 · 6 · 6 · 6 · 6</td><td><span class="tag good">less concentrated</span></td></tr>
+<tr class="moved"><td class="num">4</td><td>Targon</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,780 → 9,655,107</td><td class="num">2 → 2</td><td class="num">0</td><td class="num">71.5% → 68.2%</td><td class="num">-3.3%</td><td class="num">68.2%–71.5% (12 of 13 reads)</td><td class="num trail">2 · 2 · 2 · 2 · 2 · 2 · 2 · 2 · 2 · 2 · 2 · 1 · 2</td><td><span class="tag good">less concentrated</span></td></tr>
+<tr class="moved"><td class="num">11</td><td>TrajectoryRL</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,783 → 9,655,112</td><td class="num">0 → 6</td><td class="num">+6</td><td class="num">— → 42.6%</td><td class="num">—</td><td class="num">42.0%–75.1% (11 of 13 reads)</td><td class="num trail">0 · 0 · 2 · 2 · 2 · 2 · 2 · 2 · 2 · 4 · 4 · 5 · 6</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">14</td><td>Cacheon</td><td class="num">13</td><td class="num">6.0</td><td class="num">9,611,786 → 9,655,116</td><td class="num">0 → 3</td><td class="num">+3</td><td class="num">— → 50.4%</td><td class="num">—</td><td class="num">50.4%–93.4% (9 of 13 reads)</td><td class="num trail">0 · 2 · 1 · 3 · 2 · 3 · 3 · 1 · 1 · 3 · 3 · 2 · 3</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">49</td><td>Nepher Robotics</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,869 → 9,655,136</td><td class="num">1 → 2</td><td class="num">+1</td><td class="num">— → 95.2%</td><td class="num">—</td><td class="num">95.2%–95.2% (1 of 5 reads)</td><td class="num trail">1 · 1 · 1 · 1 · 2</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">70</td><td>Fugal</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,990 → 9,655,180</td><td class="num">0 → 1</td><td class="num">+1</td><td class="num">— → —</td><td class="num">—</td><td class="num">—</td><td class="num trail">0 · 1 · 1 · 1 · 1</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">84</td><td>Soren</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,893 → 9,655,152</td><td class="num">0 → 6</td><td class="num">+6</td><td class="num">— → 90.9%</td><td class="num">—</td><td class="num">90.9%–94.4% (2 of 5 reads)</td><td class="num trail">0 · 0 · 0 · 2 · 6</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">91</td><td>cascade</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,896 → 9,655,155</td><td class="num">1 → 2</td><td class="num">+1</td><td class="num">— → 94.1%</td><td class="num">—</td><td class="num">94.1%–94.1% (1 of 5 reads)</td><td class="num trail">1 · 1 · 1 · 1 · 2</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">110</td><td>Green Compute</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,958 → 9,655,168</td><td class="num">0 → 4</td><td class="num">+4</td><td class="num">— → 59.8%</td><td class="num">—</td><td class="num">59.8%–59.8% (1 of 5 reads)</td><td class="num trail">0 · 0 · 0 · 0 · 4</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">129</td><td>Microtensor</td><td class="num">5</td><td class="num">1.8</td><td class="num">9,641,988 → 9,655,179</td><td class="num">0 → 7</td><td class="num">+7</td><td class="num">— → 28.6%</td><td class="num">—</td><td class="num">28.6%–30.0% (2 of 5 reads)</td><td class="num trail">0 · 0 · 0 · 8 · 7</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+<tr class="moved"><td class="num">131</td><td>Unidroid</td><td class="num">3</td><td class="num">1.3</td><td class="num">9,645,693 → 9,655,187</td><td class="num">0 → 1</td><td class="num">+1</td><td class="num">— → —</td><td class="num">—</td><td class="num">—</td><td class="num trail">0 · 1 · 1</td><td><span class="tag flat">more miners, no share to compare</span></td></tr>
+</tbody></table></div>
+<h2>Unchanged</h2>
+<p class="note">18 subnet(s) finished the window with the same paid count they started it with, and a top-1 share the reading calls no direction: 71 (Leadpoet), 116 (Carbon), 34 (Yugos), 19 (blockmachine), 51 (lium.io), 125 (Refinery), 30 (Endure Network), 12 (Horde), 32 (ItsAI), 82 (Noah), 107 (Minos), 5 (Hone), 3 (Teutonic), 37 (Aurelius), 53 (engy), 63 (Enigma), 108 (ChipForge), 111 (Claims).</p>
+<p class="note">17 subnet(s) gained paid miners while the share held inside that range — the count moved and the structure did not: 88 (Investing) 49 → 53, 41 (Almanac) 110 → 151, 89 (InfiniteQuant) 29 → 31, 42 (CADmind) 5 → 7, 67 (Harnyx) 122 → 129, 124 (Swarm) 9 → 11, 105 (Beam) 159 → 162, 45 (AlphaRidge.ai) 198 → 231, 79 (MVTRX) 244 → 248, 75 (Hippius) 41 → 65, 54 (Yanez) 79 → 85, 22 (Desearch) 243 → 246, 80 (OpenRoboto) 21 → 23, 62 (Ridges) 39 → 40, 31 (rec4ll) 245 → 250, 33 (ReadyAI) 245 → 246, 58 (Attune) 56 → 58. They are listed here rather than in the table above because the reading is about structure; the count is in the CSV.</p>
+<p class="note">4 subnet(s) moved their paid count by nothing, but at least one end of their window paid fewer than two miners — a share of a set that size is fixed before it is read, so there is no concentration for the reading to call a direction: 17 (404—GEN) paid 1 then 1; 35 (TTedu) paid 1 then 1; 90 (KubeTEE) paid 1 then 1; 121 (sundae_bar) paid 1 then 1.</p>
+<p class="note"><b>7 paid exactly one miner on every read</b> — 9 (iota), 43 (Graphite), 57 (Roa), 65 (True Performance Network), 66 (conjectures), 68 (NOVA), 120 (Affine). A paid set of one has no concentration to hold: that single UID took the whole miner payout each time, which is what a set of one means rather than something the window measured. The registered count is in the CSV, and that is the number to read beside this one.</p>
+<p class="note"><b>41 more paid no miner at all</b> — 0 UIDs earned on every read: 10 (Pareton), 16 (bitads), 20 (Witness), 21 (AdTAO), 23 (Trishool), 26 (Pocket), 27 (Komms), 29 (hoτfloaτ), 36 (Weir), 40 (Ralph), 44 (Score), 46 (Instant), 47 (Optia), 48 (Quantum Compute), 52 (Dojo), 59 (agent-arena), 60 (Bitsec.ai), 69 (Herald), 72 (coldev), 73 (Elenost), 74 (Gittensor), 78 (Sentinel), 86 (OnSale), 87 (Provenonce), 93 (Bitcast), 94 (Cathedral), 95 (Actual), 98 (NeverPlayAlone), 99 (Axonry), 100 (Cortex), 103 (Terza Inference), 104 (TAOstatus), 109 (armeni), 112 (THOR), 113 (Elo), 115 (MoirAI), 119 (CapabilityForge Next), 122 (CookingTAO), 126 (Attelier), 128 (ByteLeap), 130 (sha). They are listed separately because stability is the wrong word for them: a subnet whose miner payout is zero on every read has no payout structure to hold, and the zero is the observation.</p>
+<h2>What a single read would have got wrong</h2>
+<p class="note">Each of these subnets had a direction earlier in the window that the window has since overturned. Both readings are correct about the reads they were computed from; only the series says which one survived.</p>
+<ul>
+<li><b>netuid 77</b> (Liquidity): after 4 of 5 reads it looked like <i>supply base widening</i>. Over the full 1.8 days the reading is <i>supply base narrowing on both measures</i>.</li>
+<li><b>netuid 18</b> (Zeus): after 4 of 13 reads it looked like <i>less concentrated</i>. Over the full 6.0 days the reading is <i>more concentrated</i>.</li>
+<li><b>netuid 2</b> (DaniLabs): after 3 of 13 reads it looked like <i>supply base narrowing on both measures</i>. Over the full 6.0 days the reading is <i>supply base widening</i>.</li>
+<li><b>netuid 28</b> (SayGM): after 3 of 13 reads it looked like <i>supply base narrowing on both measures</i>. Over the full 6.0 days the reading is <i>supply base widening</i>.</li>
+<li><b>netuid 81</b> (Reliquary): after 3 of 5 reads it looked like <i>supply base narrowing on both measures</i>. Over the full 1.8 days the reading is <i>supply base widening</i>.</li>
+<li><b>netuid 4</b> (Targon): after 12 of 13 reads it looked like <i>supply base narrowing on both measures</i>. Over the full 6.0 days the reading is <i>less concentrated</i>.</li>
+</ul>
+<p class="note">This is the reason the tool records instead of sampling. A snapshot cannot be wrong — it has nothing to be wrong about yet.</p>
+<h2>How to read this</h2>
+<p><b>paid miners</b> is the number of UIDs that earned anything in the epoch observed. <b>top-1 share</b> is the largest single supplier's fraction of that paid set. A paid set shrinking while top-1 rises is the shape a subnet would have if it came to depend on one operator. The longest series here is netuid 8&rsquo;s 14 reads over 6.8 days, and that cannot show that it has.</p>
+<p><b>top-1 share</b> and its <b>Δ</b> are the first and last read. <b>top-1 over the window</b> is every read — the lowest and highest share seen, which is why it can be wider than the pair beside it. Where it is, the subnet's concentration moved in both directions during the window and the delta describes two endpoints rather than a trend.</p>
+<p>A word for the direction is only printed when top-1 moves by more than <b>10 points</b> between the first and last read, or by more than <b>2 points</b> the other way; a smaller movement prints as no direction, and the Δ beside it is still the measured change. The two bands are not the same size, and neither is read from a subnet&#x27;s code — no subnet defines what &quot;more concentrated&quot; means, so this is the report&#x27;s own line for when the word is worth printing, stated here so a label can be checked against the numbers next to it. Every read is in the CSV for a reader who would draw that line somewhere else.</p>
+<p>A share is only read off a paid set of <b>two or more miners</b>. With nobody paid the profile records 0.0 and with exactly one paid miner that miner holds 1.0 — both are arithmetic, not observations about concentration, so those reads print <b>—</b> and the window range says how many reads it was taken from. That is why a row can show a paid count that moved and no Δ for top-1: the count was measured at both ends and the share was not.</p>
+<p class="note"><b>stopped paying miners</b> describes the last read, not the distance between two of them: the subnet paid at least one miner earlier in the window, paid none at the last read, and still had miners registered at that read — so the zero is in the payout, not in the read. That separates it from a subnet that paid nobody on every read, which had no miner payout to lose. 2 subnets ended the window that way: netuid 55 (NIOME: 1 paid at an earlier read, 249 miners still registered at the last), netuid 76 (Ormas: 5 paid at an earlier read, 250 miners still registered at the last).</p>
+<p><b>paid count, read by read</b> is the paid-set count at every read, oldest first — the values the pair and its Δ are two of. A Δ is one number and does not say how many reads it is made of: 978 → 867 can be a fall over four reads or the gap between two samples of a count that never repeats, and the row printed −111 either way. Nothing is computed from this column; it is there so the Δ can be read against it, and against the CSV below.</p>
+<p><b>blocks</b> is the chain height at those two reads, for that subnet. It is the pair to quote when citing a row: the values beside it were read from the state of the chain at that height, and a range under Coverage is the whole panel's, not this subnet's. A side with no recorded block reads — rather than borrowing its neighbour's.</p>
+<p class="note">Of the 132 subnets with enough history to read, 2 stopped paying their miners entirely, 18 held their structure, 17 gained paid miners while the share held, 4 had a window end with no share to compare, 7 paid exactly one miner on every read, 41 paid no miner on any read, 5 narrowed on both measures, 13 paid fewer miners, 2 became more concentrated, 1 paid more miners into a more concentrated set, 9 paid more miners with no earlier share to compare against, 10 widened, 3 became less concentrated. Among the 45 that moved, the paid-set count moved by a median of 3 UIDs, from 0 to 105 — a zero there means the count held while the concentration shifted. How much that means depends on the size of the paid set — one miner joining a set of three is a different event from one miner joining a set of nine hundred — so the counts sit in the table beside the reading. For 26 of the 45 rows the final paid count appears in no earlier read, so the Δ there rests on one observation rather than on the window; the column beside it prints every read, which is what separates a fall across the window from two samples of a count that moves. Over 6.8 days this is not a finding about the network; it becomes one as the window lengthens.</p>
+<p><b>This is not investment advice and says nothing about price.</b> A narrowing supply base is not proof of a defect — the commodity may simply need fewer operators now. A widening one is not a reason to hold anything. Both are observations about structure, and a structure can be healthy or unhealthy for reasons this does not measure.</p>
+<h2>Reproducing it</h2>
+<p>The tool is <code>assay-bittensor</code> on PyPI, MIT licensed. Each observation is a chain read:</p>
+<p><code>assay history --record --full-network</code> &nbsp;·&nbsp; <code>assay history --all --report</code> &nbsp;·&nbsp; <code>assay history --all --html</code></p>
+<p class="note">The recorded series is a set of JSONL files, one line per observation, and the numbers on this page are computed from them — not typed in by hand. The whole series exports as one CSV:</p>
+<p>The export is written beside this page by the same command that wrote it: <a href="series-2026-12-05.csv">series-2026-12-05.csv</a> — one row per chain read, timestamps in UTC, with its column dictionary in <a href="series-2026-12-05.columns.md">series-2026-12-05.columns.md</a>. Both links are relative, so they resolve from the directory this file sits in — and not from a copy of the page that travelled alone.</p>
+<p class="note">The readings in the table are derived; the CSV is the measurements they are derived from, so a reader can redo the arithmetic without trusting this page. That includes the pass split above: the <code>pass</code> column carries the grouping, so counting the subnets per pass gives the panel back without anyone having to guess where one pass ends and the next begins.</p>
+<h3>What each column is</h3>
+<p class="note">A row is one chain read. Two of the columns are easy to confuse, so they are stated separately: <code>earning_gini</code> measures the paid set alone, <code>incentive_gini_all</code> measures every registered miner including the idle majority, and is context rather than a ranking signal.</p>
+<div class="scroll"><table>
+<thead><tr><th>column</th><th>meaning</th></tr></thead>
+<tbody>
+<tr><td><code>netuid</code></td><td>Subnet id on the network read.</td></tr>
+<tr><td><code>observed_at_utc</code></td><td>When the metagraph was read, UTC to the minute.</td></tr>
+<tr><td><code>block</code></td><td>Chain block at that read; empty when the node reported none.</td></tr>
+<tr><td><code>name</code></td><td>Subnet name as the chain reported it then — not a stable label.</td></tr>
+<tr><td><code>registered_miners</code></td><td>Miner UIDs registered in the metagraph at that read.</td></tr>
+<tr><td><code>validators</code></td><td>Validator UIDs in the metagraph at that read.</td></tr>
+<tr><td><code>earning_miners</code></td><td>Registered miners whose incentive was above zero.</td></tr>
+<tr><td><code>earning_fraction</code></td><td>earning_miners / registered_miners.</td></tr>
+<tr><td><code>earning_gini</code></td><td>Gini of incentive across the paid miners only. 0 = those paid split it evenly; 1 = one of them took all of it. This is the column the scan ranks on.</td></tr>
+<tr><td><code>top1_of_earning</code></td><td>The largest paid miner&#x27;s incentive / the sum over paid miners. A share of the paid set, not of total emission. With `earning_miners` 0 or 1 the value is fixed by arithmetic — 0.0 and 1.0 respectively — so it is not a reading of concentration; the report prints those as — and the code that computes a range from this column drops them.</td></tr>
+<tr><td><code>incentive_gini_all</code></td><td>Gini across every registered miner, the idle majority included. Mostly structural — hundreds of registered UIDs earn nothing — so it is context, never a ranking signal.</td></tr>
+<tr><td><code>earning_uids</code></td><td>Space-separated UIDs of the miners that earned, ascending.</td></tr>
+<tr><td><code>network</code></td><td>Chain the read came from — `finney`, `test`, or whatever `--network` was given. Empty on rows written before 0.9.13, which did not record it; empty means not recorded, not &quot;mainnet&quot;.</td></tr>
+<tr><td><code>pass</code></td><td>Which recording pass this row was taken in, numbered from 1 oldest first. A pass is one recorder invocation — every read within 20 minutes of the one before it — so the rows sharing a number were read together. A report&#x27;s panel window comes from the passes that read the whole panel, which is the number of subnets in the widest pass; with this column that is a count over the rows rather than a rule the reader has to infer from minute-round timestamps.</td></tr>
+<tr><td><code>network_subnets</code></td><td>Non-root subnets the chain listed when this pass ranked its panel — the denominator of every coverage claim. The panel is a prefix of that list, so `network_subnets` equal to the widest pass means the store holds the whole network and a larger number means it does not. Empty on rows taken before 0.9.47 and on passes that read named netuids without ranking the registry: empty means not recorded, never zero.</td></tr>
+</tbody></table></div>
+<p class="note">The same table prints on its own with <code>assay history --csv-docs</code>, so a copy of the CSV does not have to travel with this page.</p>
+<p class="note">A citation of this page should carry the hash of its export, not only its date: series-2026-12-05.csv — 899 rows, last block 9,655,187 — has sha256 0c0d214e6595bf8a3f2d59ec8306db289e41d890950f0ae3a944231412415b2f. The file name carries a day, not a frozen document: re-running the report later the same day rewrites it with the reads that have since arrived, over a window that ends at a later block. A citation of a single number should name the block it was read at instead — every table row prints its own pair — and any copy of the export can be checked against the hash above, without this tool, with: shasum -a 256 series-2026-12-05.csv</p>
+<footer>
+<p>Generated by assay-bittensor 0.9.52 on 2026-12-05 18:27 +0800 (2026-12-05T10:27Z) — the version that wrote this page; the sha256 above is the rows it wrote. Observation times are the recorder&#x27;s, not a market&#x27;s.</p>
+</footer>
+</div></body></html>

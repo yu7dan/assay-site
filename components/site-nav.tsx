@@ -35,6 +35,12 @@ const DOCS_MENU = [
     sub: "What changed in the published source of the four reproduced rules",
   },
   {
+    href: "/owner",
+    icon: BookOpen,
+    title: "The owner path, in ten minutes",
+    sub: "Point assay at your own rule and read the report",
+  },
+  {
     href: "/prereg",
     icon: Radar,
     title: "Pre-registered tests",
@@ -276,6 +282,13 @@ export function SiteNav({ current = "/" }: { current?: string }) {
           onClick={() => setMobOpen(false)}
         >
           <span>Changes in the four rules</span>
+        </Link>
+        <Link
+          href="/owner"
+          className="as-mob-link"
+          onClick={() => setMobOpen(false)}
+        >
+          <span>The owner path, in ten minutes</span>
         </Link>
         <Link
           href="/prereg"

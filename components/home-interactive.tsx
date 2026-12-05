@@ -266,13 +266,6 @@ export function HomeInteractive({
       <section className="mm-hero">
         <div className="mm-hero-in">
           <div className="mm-hero-copy">
-            <div className="mm-live-pill tabular">
-              <i aria-hidden />
-              <span>
-                Finney {asOf} · <b>{subnetsRead} subnets read</b> ·{" "}
-                <b>{taoLabel}</b>
-              </span>
-            </div>
             <h1 className="mm-h1">
               Test the scoring rule.
               <span>Before the miners do.</span>

@@ -21,10 +21,10 @@
   margin: 0 auto;
   padding: 52px 32px 68px;
   display: grid;
-  grid-template-columns: 0.90fr 1.10fr;
-  gap: 48px;
-  align-items: center;
-  min-height: 640px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+  min-height: 0;
 }
 
 .mm-hero-copy {
@@ -119,6 +119,7 @@
 
 /* Right Hero Visual: AI 3D Silk Glass Slash + 3D-Tilt Obsidian Device */
 .mm-hero-visual {
+  margin-top: 140px;
   position: relative;
   display: flex;
   justify-content: center;
