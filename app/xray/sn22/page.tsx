@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { XraySn22 } from "@/components/xray-sn22";
 
 export const metadata: Metadata = {
-  title: "X-ray: SN22 paid-volume rule — assay",
+  title: "X-ray: SN22 paid-volume rule",
   description:
     "The SN22 paid-volume rule, pinned source, seven measured scenarios, and a reference line this project chose. A candidate edit is shown separately as a local hypothesis, not the tool's instruction.",
 };
@@ -54,7 +54,7 @@ export default function XraySn22Page() {
             fontFamily: "var(--font-mono), monospace",
           }}
         >
-          <span><strong>SN22</strong> · DEsearch-ai/subnet-22 @ dfc0af5a</span>
+          <span><strong>SN22</strong> · Desearch-ai/subnet-22 @ dfc0af5a</span>
           <span>adapter sha256 375f4e5f…</span>
           <span>captured 2026-12-05</span>
           <span style={{ color: "var(--pos-text)" }}>chain status ok</span>
