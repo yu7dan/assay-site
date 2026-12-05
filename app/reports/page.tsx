@@ -172,6 +172,7 @@ export default function ReportsIndex() {
     { id: "citation", label: "1. Verifiable citation" },
     { id: "rendered", label: "2. Rendered HTML reports" },
     { id: "csv", label: "3. Raw CSV + SHA-256" },
+    { id: "verify-a-reading", label: "4. How to check a reading" },
   ];
 
   return (
@@ -390,6 +391,64 @@ export default function ReportsIndex() {
             </div>
           ))}
         </div>
+
+        <h2 className="doc-h2" id="verify-a-reading">
+          4. How to check a reading
+        </h2>
+        <p
+          style={{
+            fontSize: 13.5,
+            lineHeight: 1.62,
+            color: "var(--ink-2)",
+            maxWidth: "72ch",
+          }}
+        >
+          A row is evidence only when its block, its recomputed values and the
+          file&apos;s digest agree. The same five steps are in{" "}
+          <a
+            href="https://github.com/yu7dan/assay/blob/main/docs/SCHEMA.md#how-to-check-one-reading"
+            target="_blank"
+            rel="noreferrer"
+          >
+            docs/SCHEMA.md
+          </a>
+          .
+        </p>
+        <ol
+          style={{
+            margin: "14px 0 0",
+            paddingLeft: 22,
+            fontSize: 13.5,
+            lineHeight: 1.72,
+            color: "var(--ink-2)",
+            maxWidth: "78ch",
+          }}
+        >
+          <li>
+            Take one row from <code>series-YYYY-MM-DD.csv</code> and note its{" "}
+            <code>netuid</code>, <code>observed_at_utc</code> and <code>block</code>.
+          </li>
+          <li>
+            Fetch that block from a node or index you trust, then read the
+            metagraph for that <code>netuid</code> at that block. Today&apos;s
+            chain is a different object, even when the names look the same.
+          </li>
+          <li>
+            Recompute the row with the column definitions in{" "}
+            <code>docs/SCHEMA.md</code>: paid miners, paying fraction, both
+            Gini values, the top share and the earning UIDs.
+          </li>
+          <li>
+            Compare the recomputed values with the row. <code>top1_of_earning</code>{" "}
+            is empty when <code>earning_miners</code> is 0 or 1; empty means not a
+            measured share, never zero.
+          </li>
+          <li>
+            Hash the CSV bytes (<code>shasum -a 256 series-YYYY-MM-DD.csv</code>)
+            and compare with the digest printed above. Matching bytes mean the
+            file you checked is the one this page was computed from.
+          </li>
+        </ol>
 
         <div className="doc-pager">
           <Link href="/roadmap" className="pager-card">
