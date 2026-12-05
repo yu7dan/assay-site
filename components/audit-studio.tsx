@@ -55,12 +55,12 @@ function outcome(f: Finding): string {
   const tail = skipped.length
     ? ` · ${skipped.map((v) => v.scenario).join(", ")} not modelled`
     : "";
-  return `${failing.length} of ${f.summary.total} got through: ${listed}${tail}.`;
+  return `${failing.length} of ${f.summary.total} measured past the line: ${listed}${tail}.`;
 }
 
 /** The run the sandbox draws, in the shape the command prints it. */
 function suggestTranscript(f: Finding): string {
-  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios got past the line this project draws:\n`;
+  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios measured past the line this project draws:\n`;
   const body = broke(f)
     .map((v) =>
       [
@@ -121,14 +121,14 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay run <adapter> --suggest",
     cat: "audit",
-    exit: "0 held · 1 got through · 2 no rule found · 3 unverifiable",
-    desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the smallest edit under each failure. `assay check` runs the same suite on a cloned subnet repo.",
+    exit: "0 held · 1 at least one measured past the line, or one not modelled · 2 no rule found · 3 unverifiable",
+    desc: "Run the seven scenarios (six adversaries + the honest baseline) against a 15-line adapter, then print the edit each criterion implies. `assay check` runs the same suite on a cloned subnet repo.",
     out: suggestTranscript(DEMO),
   },
   {
     cmd: "assay run <adapter> --diff <baseline.json>",
     cat: "audit",
-    exit: "0 held · 1 got through · 3 baseline refused",
+    exit: "0 held · 1 at least one measured past the line, or one not modelled · 3 baseline refused",
     desc: "Re-run the mechanism against a saved run and print what moved, scenario by scenario. The committed baseline is a run of `examples/single_sample.py`; the run under it is `examples/per_coldkey.py`. A baseline measured at another seed, sigma or population is refused rather than subtracted — and when the two mechanisms differ, the tool says so instead of calling it a repair.",
     // Generated: the pair in `assay/docs/evidence/` is a fresh `assay run -f
     // json` of each adapter, and the transcript is the command's own tail.
@@ -175,7 +175,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay conformance",
     cat: "verify",
-    exit: "0 all held · 1 something got through",
+    exit: "0 model holds · 1 diverged",
     desc: "Byte-for-byte btauth/1 golden-vector check on the payload the signature covers.",
     // Generated: `assay conformance`, first eleven lines.
     out: samples.conformance,
@@ -199,7 +199,7 @@ function buildCmds(samples: StudioSamples) {
   {
     cmd: "assay report <json>",
     cat: "verify",
-    exit: "0 all held · 1 something broke",
+    exit: "0 all held · 1 at least one measured past the line, or one not modelled",
     desc: "Render a saved JSON audit artifact as the Markdown table a pull request can carry.",
     // Generated: a real run of the template adapter, re-rendered by
     // `assay report` and cut at the last verdict row.
@@ -280,7 +280,7 @@ jobs:
       - name: Run 7-Adversary Suite
         run: |
           assay check . --format ${ciState.prComment ? "markdown" : "table"}${ciState.uploadJson ? " --out assay-report.json" : ""}
-${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverified live deps)" : "        continue-on-error: false"}${
+${ciState.strictExit ? "        # Blocks PR on exit 1 (THROUGH or NOT MODELLED) or exit 3 (unverified live deps)" : "        continue-on-error: false"}${
     ciState.prComment
       ? `\n      - name: Post PR Verdict Comment\n        uses: marocchino/sticky-pull-request-comment@v2\n        with:\n          path: assay-report.md`
       : ""
@@ -306,10 +306,10 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
               <Terminal size={14} strokeWidth={2.1} aria-hidden />
               <span>Developer Audit Studio</span>
             </div>
-            <h1>Break your reward rule before miners do.</h1>
+            <h1>Test your reward rule before miners do.</h1>
             <p>
               Four scoring rules reproduced from published Bittensor subnet code,
-              what each one measured against a line this project drew, and the smallest
+              what each one measured against a line this project drew, and the
               edit the run says would clear it. Every number below is a recorded
               run — not a screenshot of one.
             </p>
@@ -539,7 +539,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                       style={{ display: "grid", gap: 7 }}
                     >
                       <strong style={{ fontSize: 12.5 }}>
-                        The smallest edit each failure implies
+                        The edit each criterion implies
                       </strong>
                       {failing.map((v) => (
                         <span key={v.scenario}>
