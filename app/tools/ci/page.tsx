@@ -7,7 +7,7 @@ import { studioSamples } from "@/lib/studio-samples";
 export const metadata: Metadata = {
   title: "GitHub Action CI Gate — Automated Mechanism PR Verdicts",
   description:
-    "Drop a 7-adversary deterministic mechanism audit into GitHub Actions with exit codes 0–4 and automatic PR comment verdicts.",
+    "Drop a seven-scenario deterministic mechanism audit into GitHub Actions with exit codes 0–4 and automatic PR comment verdicts.",
 };
 
 export const dynamic = "force-static";

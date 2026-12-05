@@ -226,7 +226,7 @@ export const groups: Group[] = [
               },
               {
                 kind: "p",
-                text: "Assay closes that gap. You wrap your reward function in a small adapter, run one command, and get a table of adversaries that broke it, each with a named design defect and a fix.",
+                text: "Assay closes that gap. You wrap your reward function in a small adapter, run one command, and get a table of scenarios that got through, each with the measured value and the smallest change it implies.",
               },
               {
                 kind: "note",
@@ -609,7 +609,7 @@ make probe       # three reference mechanisms, side by side`,
             body: [
               {
                 kind: "p",
-                text: "Run the seven adversary scenarios against a mechanism.",
+                text: "Run the seven scenarios (six adversaries + the honest baseline) against a mechanism.",
               },
               {
                 kind: "table",
@@ -932,7 +932,7 @@ jobs:
         slug: "scenarios/overview",
         title: "The library",
         nav: "Overview",
-        lede: "Seven adversaries plus a baseline, each with a one-sided assertion.",
+        lede: "Six adversaries plus a baseline, each with a one-sided assertion.",
         sections: [
           {
             id: "principle",

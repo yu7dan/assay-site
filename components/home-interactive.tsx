@@ -592,7 +592,7 @@ export function HomeInteractive({
                     ? `finney · ${asOf} · raw emission view`
                     : chapter === 1
                       ? `finney · ${asOf} · on-chain supply x-ray`
-                      : `assay-bittensor v${FACT_VERSION} · 7-adversary harness`}
+                      : `assay-bittensor v${FACT_VERSION} · seven-scenario harness`}
                 </span>
                 <span
                   className={`stage-badge ${
