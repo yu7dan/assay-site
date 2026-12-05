@@ -1,5 +1,10 @@
 {
   "generated_by": "assay-bittensor 0.9.51",
+  "verdict_language": {
+    "PASS": "HELD",
+    "FAIL": "THROUGH",
+    "INVALID": "NOT MODELLED"
+  },
   "findings": [
     {
       "slug": "the-archived-template-three-of-seven-assertions-do-not-hold",
@@ -9,7 +14,7 @@
       "source": "RaoFoundation/bittensor-subnet-template",
       "adapter": "examples/real/subnet_template.py",
       "adapter_sha256": "7914149affe6036da2dd1126f5c5f4a4b4d6e14362f76cb79fe20e9071e0745a",
-      "why": "The repository was archived upstream on 2026-07-10, so no owner response is possible. Whether the Bittensor docs still point new owners at it was not checked here. Its rule is binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. Each of these is reachable with the seven scripted adversaries; none required a custom attack.",
+      "why": "The repository was archived upstream on 2026-07-10, so no owner response is possible. Whether the Bittensor docs still point new owners at it was not checked here. Its rule is binary reward, exact match or nothing. A copier that resubmits another miner's answer is paid the same as the miner who produced it, an 8-hotkey Sybil farm keeps 59% of honest weight per UID, and a replay of a winning answer never decays. Each of these is reachable with the six scripted adversaries; none required a custom attack.",
       "repro": "assay run examples/real/subnet_template.py",
       "summary": {
         "total": 7,
@@ -19,6 +24,11 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "setup": "whole reward rule (no lane split)",
+      "unmodelled": [
+        "registration and slot cost",
+        "any goal the subnet's repository states for these adversary shapes — none was found when this page was written, and nothing in the harness reads one"
+      ],
       "fragility": [
         {
           "scenario": "sybil_farm",
@@ -144,6 +154,13 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "setup": "generator lane only (16% of emission)",
+      "unmodelled": [
+        "GeneratorQualification: per-hotkey, 7-day, sample-weighted fool-rate gate, n ≥ 20 (our pool has 5)",
+        "registration and slot cost",
+        "miner-side pre-filtering: a farm that submits only what passes has pass_rate 1.0 and would earn ~1.0× an honest miner per hotkey, not 0.545×",
+        "the other 84% of emission (King-of-the-Hill, per modality)"
+      ],
       "fragility": [
         {
           "scenario": "sybil_farm",
@@ -252,6 +269,12 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "setup": "paid-volume rule with a binary pass/fail verdict",
+      "unmodelled": [
+        "the subnet's per-task payload assignment, which is why weight_copying comes back INVALID rather than PASS",
+        "registration and slot cost",
+        "the emission-control hotkey's real share"
+      ],
       "fragility": [
         {
           "scenario": "sybil_farm",
@@ -360,6 +383,12 @@
         "skipped": 0,
         "exit_code": 1
       },
+      "setup": "final_score ** 12 curve, quality 0.65 / speed 0.35",
+      "unmodelled": [
+        "the subnet's own quality model (this harness substitutes a noisy scalar)",
+        "registration and slot cost",
+        "validator stake weighting of the gated lane"
+      ],
       "fragility": [
         {
           "scenario": "weight_copying",

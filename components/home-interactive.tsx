@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { HeroBackground } from "./hero-background";
 import { SubnetAvatar } from "./subnet-avatar";
-import { TaoIcon } from "./tao-icon";
 
 export type HomeSubnet = {
   netuid: number;
@@ -179,9 +178,9 @@ export function HomeInteractive({
 
   const featured: Featured[] = (
     [
-      { id: 19, kind: "rank", cta: "Stake", soft: false },
-      { id: 51, kind: "rank", cta: "Stake", soft: false },
-      { id: 82, kind: "slots", cta: "Stake", soft: false },
+      { id: 19, kind: "rank", cta: "Inspect", soft: false },
+      { id: 51, kind: "rank", cta: "Inspect", soft: false },
+      { id: 82, kind: "slots", cta: "Inspect", soft: false },
       { id: 4, kind: "top1", cta: "Inspect", soft: true },
     ] as const
   ).flatMap(({ id, kind, cta, soft }): Featured[] => {
@@ -279,14 +278,15 @@ export function HomeInteractive({
               <span>Before the miners do.</span>
             </h1>
             <p className="mm-sub">
-              assay runs seven scripted adversaries against a Bittensor
-              subnet&apos;s reward rule — lazy miners, copiers, collusion rings,
-              Sybil farms, stale replays, noise — and reports which ones get
-              through, with the measured ratio against the rule&apos;s own limit.
+              assay runs six scripted adversaries and an honest baseline against
+              a Bittensor subnet&apos;s reward rule — lazy miners, copiers,
+              collusion rings, Sybil farms, stale replays, noise — and reports
+              which ones get through, with the measured ratio against the limit
+              this project chose.
             </p>
             <div className="mm-cta-row">
               <Link href="/docs/evidence/findings" className="mm-btn-dark">
-                <span>See the four defects</span>
+                <span>See the four measurements</span>
                 <ArrowRight size={16} strokeWidth={2.1} aria-hidden />
               </Link>
               <Link href="/docs/quickstart" className="btn-soft lg">
@@ -294,8 +294,8 @@ export function HomeInteractive({
               </Link>
             </div>
             <p className="mm-hero-foot">
-              Reading the network — miner breadth, dated reports, staking from your
-              own wallet — lives in <Link href="/subnets">the markets view</Link>.
+              Reading the network — miner breadth and dated reports — lives in{" "}
+              <Link href="/subnets">the markets view</Link>.
             </p>
           </div>
 
@@ -347,10 +347,6 @@ export function HomeInteractive({
                   <ShieldCheck size={17} strokeWidth={1.9} aria-hidden />
                   <span>Audit</span>
                 </Link>
-                <Link href="/subnets/19" className="dev-act">
-                  <TaoIcon size={18} />
-                  <span>Stake</span>
-                </Link>
               </div>
 
               <div className="dev-rows">
@@ -389,11 +385,11 @@ export function HomeInteractive({
       {/* BEAT 2: 4 Tactile AI-3D Feature Cards + Real-Logo Ticker */}
       <section className="mm-cards-sec">
         <div className="mm-wrap">
-          <h2 className="mm-sec-h2">Built for Bittensor capital &amp; builders.</h2>
+          <h2 className="mm-sec-h2">Built to read the network, and to test its rules.</h2>
           <p className="mm-sec-p">
-            Four cohesive protocol surfaces — discover live subnet markets,
-            inspect real miner breadth, stress-test reward rules against seven
-            adversaries, and stake without custody.
+            Three protocol surfaces — discover live subnet markets, inspect real
+            miner breadth, and stress-test reward rules against six scripted
+            adversaries and an honest baseline.
           </p>
 
           <div className="mm-card-grid">
@@ -409,8 +405,8 @@ export function HomeInteractive({
                 <h3>Subnet Markets</h3>
                 <p>
                   Real-time 3-column trading discovery across New Launches, Open
-                  Slots, and Active Markets with real logos and instant
-                  quick-stake.
+                  Slots, and Active Markets with real logos and on-chain supply
+                  telemetry.
                 </p>
                 <div className="feat-foot">
                   <Link href="/subnets" className="feat-btn">
@@ -466,31 +462,7 @@ export function HomeInteractive({
                   <Link href="/tools/check" className="feat-btn">
                     Open Audit Lab
                   </Link>
-                  <span className="feat-meta">7 adversaries</span>
-                </div>
-              </div>
-            </article>
-
-            <article className="feat-card c-white">
-              <div className="feat-art-wrap">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/art/card-staking.png"
-                  alt="Direct Staking 3D TAO Coins"
-                />
-              </div>
-              <div className="feat-body">
-                <h3>Direct Staking</h3>
-                <p>
-                  Sign native Finney addStake extrinsics directly inside
-                  Bittensor Wallet, Talisman, SubWallet, or Polkadot.js — zero
-                  custody.
-                </p>
-                <div className="feat-foot">
-                  <Link href="/subnets/19" className="feat-btn">
-                    Stake dTAO
-                  </Link>
-                  <span className="feat-meta">Non-custodial</span>
+                  <span className="feat-meta">7 scenarios</span>
                 </div>
               </div>
             </article>

@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     template: "%s — assay",
   },
   description:
-    "Live Bittensor subnet discovery across every registered Finney subnet, direct non-custodial Substrate wallet staking, on-chain miner supply telemetry, and seven scripted adversaries to audit incentive mechanisms before emission leaves.",
+    "Live Bittensor subnet discovery across every registered Finney subnet, on-chain miner supply telemetry, and six scripted adversaries plus an honest baseline to audit incentive mechanisms before emission leaves.",
   openGraph: {
     title: "assay — test a Bittensor subnet's scoring rule before the miners do",
     description:
-      "Live Finney market terminal, direct non-custodial staking, whole-network supply research, and seven adversarial tests for Bittensor incentive mechanisms. Open source, MIT.",
+      "Live Finney market terminal, whole-network supply research, and six adversarial tests plus an honest baseline for Bittensor incentive mechanisms. Open source, MIT.",
     type: "website",
     siteName: "assay",
   },
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "assay — test a Bittensor subnet's scoring rule before the miners do",
     description:
-      "Live Bittensor subnet markets, native wallet staking, and adversarial incentive auditing.",
+      "Live Bittensor subnet markets, whole-network supply telemetry, and adversarial incentive auditing.",
   },
 };
 

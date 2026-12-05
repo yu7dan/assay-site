@@ -45,7 +45,7 @@ function outcome(f: Finding): string {
   if (!failing.length) {
     const held = f.verdicts.length - skipped.length;
     const tail = skipped.length
-      ? `, ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+      ? `, ${skipped.map((v) => v.scenario).join(", ")} not modelled`
       : "";
     return `All ${held} scored scenarios held their criterion${tail}.`;
   }
@@ -53,7 +53,7 @@ function outcome(f: Finding): string {
     .map((v) => `${v.scenario} ${v.measured} vs ≤${limit(v)}`)
     .join(" · ");
   const tail = skipped.length
-    ? ` · ${skipped.map((v) => v.scenario).join(", ")} refused rather than scored`
+    ? ` · ${skipped.map((v) => v.scenario).join(", ")} not modelled`
     : "";
   return `${failing.length} of ${f.summary.total} got through: ${listed}${tail}.`;
 }
@@ -471,7 +471,7 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                 <div className="ide-controls">
                   <span className={`st-pill ${failing.length ? "fail" : "pass"}`}>
                     {failing.length
-                      ? `exit ${sel.summary.exit_code} · ${failing.length}/${sel.summary.total} FAIL`
+                      ? `exit ${sel.summary.exit_code} · ${failing.length}/${sel.summary.total} THROUGH`
                       : `exit ${sel.summary.exit_code} · all held`}
                   </span>
                 </div>
@@ -812,10 +812,10 @@ ${ciState.strictExit ? "        # Blocks PR on exit 1 (broke) or exit 3 (unverif
                                   }}
                                 >
                                   {unscored
-                                    ? "NOT SCORED"
+                                    ? "NOT MODELLED"
                                     : failed
-                                      ? `FAIL (${(v.value / v.threshold).toFixed(2)}×)`
-                                      : "PASS"}
+                                      ? `THROUGH (${(v.value / v.threshold).toFixed(2)}×)`
+                                      : "HELD"}
                                 </td>
                               </tr>
                             );

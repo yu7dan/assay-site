@@ -214,11 +214,8 @@ export function SiteNav({ current = "/" }: { current?: string }) {
               </button>
             </div>
 
-            <Link
-              href={isMarkets ? "/subnets/19" : "/subnets"}
-              className="as-cta-pill"
-            >
-              {isMarkets ? "Stake dTAO" : "Launch Markets"}
+            <Link href="/subnets" className="as-cta-pill">
+              Launch Markets
             </Link>
 
             <button

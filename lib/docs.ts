@@ -56,10 +56,24 @@ export type Group = {
  */
 type Finding = (typeof findingsData)["findings"][number];
 
-const VERDICT_MARK: Record<string, string> = { PASS: "✅", FAIL: "❌" };
+const VERDICT_MARK: Record<string, string> = { PASS: "✅", FAIL: "❌", INVALID: "⚠" };
+//: The human spelling, published by the generator beside the stable codes.
+const VERDICT_LANGUAGE: Record<string, string> = findingsData.verdict_language;
 
 function verdictCell(status: string): string {
-  return `${VERDICT_MARK[status] ?? "⚠"} ${status}`;
+  return `${VERDICT_MARK[status] ?? "⚠"} ${VERDICT_LANGUAGE[status] ?? status}`;
+}
+
+/// The row's outcome as a sentence: what got through, and that the line is ours.
+function outcomeSentence(finding: Finding): string {
+  const { summary } = finding;
+  const parts = [
+    `${summary.failed} of ${summary.total} adversaries got through the line this project chose`,
+  ];
+  if (summary.invalid) {
+    parts.push(`${summary.invalid} scenario${summary.invalid === 1 ? " was" : "s were"} not modelled`);
+  }
+  return `${parts.join("; ")}. The line is ours: a different limit moves which rows are THROUGH.`;
 }
 
 function findingsSections(findings: Finding[]): Section[] {
@@ -69,18 +83,20 @@ function findingsSections(findings: Finding[]): Section[] {
       { kind: "p", text: `Source rule: ${finding.source}` },
       { kind: "p", text: finding.why },
       { kind: "code", lang: "bash", code: finding.repro },
+      { kind: "p", text: `How this was set up: ${finding.setup}.` },
+      { kind: "p", text: outcomeSentence(finding) },
       {
         kind: "stats",
         rows: [
           ["Scenarios", String(summary.total)],
-          ["Broke it", `${summary.failed} of ${summary.total}`],
-          ["Refused to score", String(summary.invalid)],
+          ["Got through", `${summary.failed} of ${summary.total}`],
+          ["Not modelled", String(summary.invalid)],
           ["Adapter", `${finding.adapter.split("/").pop()} · sha256 ${finding.adapter_sha256.slice(0, 12)}…`],
         ],
       },
       {
         kind: "table",
-        head: ["verdict", "scenario", "criterion", "measured"],
+        head: ["verdict", "scenario", "criterion (ours)", "measured"],
         rows: finding.verdicts.map((v) => [
           verdictCell(v.status),
           v.scenario,
@@ -89,17 +105,53 @@ function findingsSections(findings: Finding[]): Section[] {
         ]),
       },
     ];
+    if (finding.unmodelled.length) {
+      body.push({
+        kind: "note",
+        warn: true,
+        text: "Not modelled here — this page cannot give a verdict on these:",
+      });
+      body.push({ kind: "list", items: finding.unmodelled });
+    }
     for (const verdict of finding.verdicts) {
       if (verdict.status === "PASS" || verdict.status === "FAIL") continue;
       body.push({
         kind: "note",
         warn: true,
-        text: `${verdict.scenario} is not scored here — ${verdict.detail}`,
+        text: `${verdict.scenario} is NOT MODELLED here — ${verdict.detail}`,
       });
     }
     return { id: `finding-${index + 1}`, title: `${index + 1}. ${finding.headline}`, body };
   });
   return sections;
+}
+
+/// What was actually reported upstream, as counts rather than a promise that
+/// nobody was contacted. Derived from each finding's own `contact` record so the
+/// sentence cannot drift from the rows above it.
+function contactFact(): string {
+  const contacts = findingsData.findings
+    .map((f) => f.contact)
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const opened = contacts.filter((c) => Boolean(c.opened));
+  const closed = opened.filter((c) => c.state.startsWith("closed without comment"));
+  const silent = opened.filter((c) => c.state === "no response yet");
+  const archived = contacts.length - opened.length;
+  const bits: string[] = [];
+  if (opened.length) {
+    bits.push(`${opened.length} issue${opened.length === 1 ? " was" : "s were"} opened`);
+  }
+  if (closed.length) {
+    const when = closed[0].state.replace("closed without comment after ", "");
+    bits.push(`${closed.length} was closed without comment ${when} later`);
+  }
+  if (silent.length) {
+    bits.push(`${silent.length} ha${silent.length === 1 ? "s" : "ve"} no response yet`);
+  }
+  if (archived) {
+    bits.push(`${archived} repository${archived === 1 ? " is" : "ies are"} archived, so no issue can be opened there`);
+  }
+  return `Not that an owner agrees. ${bits.join("; ")}. A closed issue is recorded as what happened, not as a rebuttal or an acknowledgement.`;
 }
 
 const FINDINGS_PAGE: Page = {
@@ -114,11 +166,15 @@ const FINDINGS_PAGE: Page = {
       body: [
         {
           kind: "p",
-          text: "Each finding is one adapter: a scoring rule transcribed from a subnet's published code, run against the same seven adversaries as any mechanism you write yourself. Nothing here is a model of what a subnet might do — it is the rule that pays its miners, executed.",
+          text: "Each finding is one adapter: a scoring rule transcribed from a subnet's published code, run against the same seven scenarios as any mechanism you write yourself — six scripted adversaries and an honest baseline. Nothing here is a model of what a subnet might do — it is the rule that pays its miners, executed.",
         },
         {
           kind: "p",
-          text: "Two kinds of row appear, and the difference is the point. A FAIL carries a measured value and the threshold it broke. An INVALID is the harness saying it could not score that scenario on this mechanism, with the reason — SN22 assigns each payload to one task, which opaque payloads cannot express.",
+          text: "Three words appear in the tables, and the difference is the point. HELD is a scenario whose value stayed inside the line. THROUGH is a value past the line, with the line printed beside it. NOT MODELLED is the harness saying it could not score that scenario on this mechanism, with the reason — SN22 assigns each payload to one task, which opaque payloads cannot express. The JSON keeps the codes PASS, FAIL and INVALID beside these words.",
+        },
+        {
+          kind: "note",
+          text: "The reference line is this project's choice, not the subnet's. A different limit moves which rows are THROUGH; the measured value does not move with it.",
         },
         {
           kind: "note",
@@ -141,7 +197,7 @@ const FINDINGS_PAGE: Page = {
           kind: "list",
           items: [
             "Not that the subnet is exploitable in production — the pool, the evaluator and the cut-off around the rule are modelled; the rule is not.",
-            "Not that any owner was told. No subnet has been contacted about any row here: findings are published, and that is the whole claim.",
+            contactFact(),
             "Not that the harness is right. Its reward model is checked separately, against what the chain actually paid.",
           ],
         },
@@ -158,7 +214,7 @@ export const groups: Group[] = [
         slug: "introduction",
         title: "Introduction",
         nav: "Introduction",
-        lede: "Assay runs seven scripted adversaries against a Bittensor subnet's incentive mechanism and reports which ones get through.",
+        lede: "Assay runs six scripted adversaries and an honest baseline against a Bittensor subnet's incentive mechanism, and reports which ones get through.",
         sections: [
           {
             id: "what-it-is",
@@ -1239,7 +1295,7 @@ jobs:
               },
               {
                 kind: "p",
-                text: "Correct answers score 1.0, everything else scores 0.0. Run against seven adversaries:",
+                text: "Correct answers score 1.0, everything else scores 0.0. Run against six scripted adversaries and an honest baseline:",
               },
               {
                 kind: "table",
@@ -1294,7 +1350,7 @@ jobs:
               },
               {
                 kind: "p",
-                text: "Reproduced in `examples/real/sn22_paid_volume.py` and run against the same seven adversaries:",
+                text: "Reproduced in `examples/real/sn22_paid_volume.py` and run against the same six adversaries and honest baseline:",
               },
               {
                 kind: "table",
