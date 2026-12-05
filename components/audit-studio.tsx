@@ -55,7 +55,7 @@ function outcome(f: Finding): string {
   const tail = skipped.length
     ? ` · ${skipped.map((v) => v.scenario).join(", ")} not modelled`
     : "";
-  return `${failing.length} of ${f.summary.total} got through: ${listed}${tail}.`;
+  return `${failing.length} of ${f.summary.total} measured past the line: ${listed}${tail}.`;
 }
 
 /** The run the sandbox draws, in the shape the command prints it. */
