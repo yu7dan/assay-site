@@ -288,7 +288,7 @@ export function HomeInteractive({
             </div>
             <p className="mm-hero-foot">
               Reading the network — miner breadth and dated reports — lives in{" "}
-              <Link href="/subnets">the markets view</Link>.
+              <Link href="/reports">the record</Link>.
             </p>
           </div>
 
@@ -301,6 +301,18 @@ export function HomeInteractive({
             <div className="mm-slash" ref={heroSlashRef} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/art/hero-slash.png" alt="" />
+            </div>
+
+            <div className="mm-t2-card">
+              <div className="mm-t2-kicker">The four measurements · official template</div>
+              <h3>3 of 7 measured past the line this project chose.</h3>
+              <div className="mm-t2-rows">
+                <div className="mm-t2-row"><span>honest_baseline</span><span className="mm-t2-pill held">HELD</span><b>0.000</b><span className="mm-t2-limit">≤0.05</span></div>
+                <div className="mm-t2-row"><span>weight_copying</span><span className="mm-t2-pill through">THROUGH</span><b>1.000</b><span className="mm-t2-limit">≤0.25</span></div>
+                <div className="mm-t2-row"><span>sybil_farm</span><span className="mm-t2-pill through">THROUGH</span><b>0.590</b><span className="mm-t2-limit">≤0.40</span></div>
+                <div className="mm-t2-row"><span>stale_replay</span><span className="mm-t2-pill through">THROUGH</span><b>1.000</b><span className="mm-t2-limit">≤0.20</span></div>
+              </div>
+              <p className="mm-t2-note">Every value is the run&apos;s own; the line is this project&apos;s choice.</p>
             </div>
 
             <div className="mm-device" ref={heroDevRef}>
