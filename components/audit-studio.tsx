@@ -60,7 +60,7 @@ function outcome(f: Finding): string {
 
 /** The run the sandbox draws, in the shape the command prints it. */
 function suggestTranscript(f: Finding): string {
-  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios got past the line this project draws:\n`;
+  const head = `$ ${f.repro} --suggest\n\n  ${f.summary.failed} of ${f.summary.total} scenarios measured past the line this project draws:\n`;
   const body = broke(f)
     .map((v) =>
       [
