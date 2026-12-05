@@ -123,6 +123,7 @@ export default function ChangesPage() {
                 <th>Rule</th>
                 <th>State</th>
                 <th>Last successful read</th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody>
@@ -135,6 +136,11 @@ export default function ChangesPage() {
                     {event.source.state}
                   </td>
                   <td className="mono">{event.last_success_at ?? "never"}</td>
+                  <td style={{ fontSize: 13, color: "var(--ink-3)" }}>
+                    {event.source.state === "ok" || event.source.state === "archived"
+                      ? ""
+                      : event.message}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -202,10 +208,28 @@ export default function ChangesPage() {
                 </tbody>
               </table>
             </div>
+            <p className="doc-note" style={{ fontSize: 13, color: "var(--ink-2)" }}>
+              A moved row is a measurement under this suite and the line this
+              project chose, not a production exploit. The line is{" "}
+              {data.line_owner}&apos;s choice; a different limit moves which rows
+              are THROUGH.
+            </p>
+            {entries.every((entry) => entry.rerun.status === "not run") ? (
+              <p className="doc-note" style={{ fontSize: 13, color: "var(--ink-3)" }}>
+                The harness has not re-run this rule; only the source/params
+                change is recorded.
+              </p>
+            ) : null}
           </>
         ) : (
           <div className="res-card" style={{ padding: 18, marginTop: 20 }}>
             <strong>{data.empty_state ?? "No all-clear is possible while a watched source is unread."}</strong>
+            <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--ink-2)" }}>
+              A moved row would be a measurement under this suite and the line
+              this project chose, not a production exploit. The line is{" "}
+              {data.line_owner}&apos;s choice; a different limit moves which rows
+              are THROUGH.
+            </p>
           </div>
         )}
 

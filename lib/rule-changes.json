@@ -1,7 +1,7 @@
 {
   "schema_version": "rulechanges/1",
   "title": "Changes in the four reproduced rules",
-  "generated_at": "2026-12-05T07:09:18Z",
+  "generated_at": "2026-12-05T07:15:01Z",
   "coverage": {
     "watched": 4,
     "panel": 132,
@@ -23,7 +23,7 @@
       "schema_version": "rulechanges/1",
       "kind": "status",
       "adapter_id": "sn22_paid_volume",
-      "observed_at": "2026-12-05T07:09:30Z",
+      "observed_at": "2026-12-05T07:15:10Z",
       "source": {
         "url": "https://github.com/desearch-ai/subnet-22",
         "repo": "desearch-ai/subnet-22",
@@ -34,8 +34,8 @@
       },
       "http_status": null,
       "error_class": null,
-      "checked_at": "2026-12-05T07:09:30Z",
-      "last_success_at": "2026-12-05T07:09:30Z",
+      "checked_at": "2026-12-05T07:15:10Z",
+      "last_success_at": "2026-12-05T07:15:10Z",
       "coverage": {
         "watched": 4,
         "panel": 132,
@@ -56,7 +56,7 @@
       "schema_version": "rulechanges/1",
       "kind": "status",
       "adapter_id": "sn34_generator_pay",
-      "observed_at": "2026-12-05T07:09:27Z",
+      "observed_at": "2026-12-05T07:15:07Z",
       "source": {
         "url": "https://github.com/BitMind-AI/bitmind-subnet",
         "repo": "BitMind-AI/bitmind-subnet",
@@ -67,8 +67,8 @@
       },
       "http_status": null,
       "error_class": null,
-      "checked_at": "2026-12-05T07:09:27Z",
-      "last_success_at": "2026-12-05T07:09:27Z",
+      "checked_at": "2026-12-05T07:15:07Z",
+      "last_success_at": "2026-12-05T07:15:07Z",
       "coverage": {
         "watched": 4,
         "panel": 132,
@@ -89,7 +89,7 @@
       "schema_version": "rulechanges/1",
       "kind": "status",
       "adapter_id": "sn44_score_vision",
-      "observed_at": "2026-12-05T07:09:33Z",
+      "observed_at": "2026-12-05T07:15:12Z",
       "source": {
         "url": "https://github.com/Score-technologies/score-vision",
         "repo": "Score-technologies/score-vision",
@@ -100,8 +100,8 @@
       },
       "http_status": null,
       "error_class": null,
-      "checked_at": "2026-12-05T07:09:33Z",
-      "last_success_at": "2026-12-05T07:09:33Z",
+      "checked_at": "2026-12-05T07:15:12Z",
+      "last_success_at": "2026-12-05T07:15:12Z",
       "coverage": {
         "watched": 4,
         "panel": 132,
@@ -122,7 +122,7 @@
       "schema_version": "rulechanges/1",
       "kind": "status",
       "adapter_id": "subnet_template",
-      "observed_at": "2026-12-05T07:09:20Z",
+      "observed_at": "2026-12-05T07:15:03Z",
       "source": {
         "url": "https://github.com/RaoFoundation/bittensor-subnet-template",
         "repo": "RaoFoundation/bittensor-subnet-template",
@@ -133,8 +133,8 @@
       },
       "http_status": null,
       "error_class": null,
-      "checked_at": "2026-12-05T07:09:20Z",
-      "last_success_at": "2026-12-05T07:09:20Z",
+      "checked_at": "2026-12-05T07:15:03Z",
+      "last_success_at": "2026-12-05T07:15:03Z",
       "coverage": {
         "watched": 4,
         "panel": 132,
@@ -149,7 +149,7 @@
       },
       "disclaimer": "We watch the four rules assay has reproduced. No entry does not mean nothing changed, and the other 128 subnets are not watched.",
       "line_owner": "this project",
-      "message": "archived: read-only; last successful read 2026-12-05T07:09:20Z; no change entry"
+      "message": "archived: read-only; last successful read 2026-12-05T07:15:03Z; no change entry"
     }
   ],
   "entries": [],
