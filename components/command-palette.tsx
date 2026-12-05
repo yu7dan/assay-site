@@ -89,6 +89,12 @@ const NAV_ITEMS = [
     icon: BookOpen,
   },
   {
+    label: "Changes in the four rules",
+    sub: "What changed in the published source of the four reproduced rules",
+    href: "/changes",
+    icon: GitBranch,
+  },
+  {
     label: "Supply Research",
     sub: "Full Finney miner breadth, Gini* & SN2/SN28 reversals",
     href: "/subnets/supply",
