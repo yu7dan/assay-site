@@ -89,6 +89,12 @@ const NAV_ITEMS = [
     icon: BookOpen,
   },
   {
+    label: "Pre-registered tests",
+    sub: "Two claims fixed before their window, with commit and hash",
+    href: "/prereg",
+    icon: GitBranch,
+  },
+  {
     label: "Changes in the four rules",
     sub: "What changed in the published source of the four reproduced rules",
     href: "/changes",
